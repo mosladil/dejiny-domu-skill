@@ -15,6 +15,14 @@ nástroj nic nezmění a vypíše je (pak --sloucit, nebo --prepsat). Python skr
     přidá řádek do deníku data/research_log.md; číslo # přidělí sám (nejvyšší + 1) až pod zámkem těsně před
     zápisem – dvě session na jedné zakázce si čísla nepřepíšou. Datum výchozí dnes. Řádky deníku piš jen takhle.
     Starší deník bez sloupce citace: citace jde do závorky za výsledek („–“ vynechá).
+  zapis.py --prejmenovat <starý klíč> <nový klíč>
+    přejmenuje zápis (třeba když klíč nese číslo jiného domu nebo špatně přečtené jméno) všude v data/ (JSON,
+    domy.py, příběhy, zajímavosti, deník…) i obrázky vyrezy/, zdroje/ a pracovni/ramecek_<klíč>.jpg. Klíč je
+    i adresa /zdroj/<klíč>/: na nasazeném webu přestane platit stará adresa.
+  zapis.py --smazat <klíč>
+    odebere zápis ze zaznamy, prepisy a zvyrazneni. Odkazuje-li na něj něco jiného v data/ (domy.py, příběh, mapa…),
+    nic nesmaže a vypíše kde – nejdřív odkazy oprav. Zápis a jeho obrázky přesune do pracovni/smazane/ (nové
+    stažení by znovu zatížilo archiv).
 Souběžní pomocníci se střídají přes zámek (pracovni/.zamky/), žádný zápis se neztratí. Ostatní nástroje zapisují
 do data/ přes funkci zapis() odsud.
 """
@@ -94,6 +102,13 @@ def zamek(nazev):
             odemkni()
 
 
+def poradi_polozky(nazev, data, poz, klic):
+    """Pořadí položky `klic` v načteném souboru, nebo None."""
+    if nazev in SEZNAMY:
+        return next((n for n, x in enumerate(data) if isinstance(x, dict) and x.get(SEZNAMY[nazev]) == klic), None)
+    return next((n for n, (k, _, _) in enumerate(poz) if k == klic), None)
+
+
 def zapis(nazev, klic, obj, sloucit=False, chranit_pole=False):
     """Přidá nebo nahradí položku `klic` v data/<nazev>.json; vrací True, když ji přidal.
     chranit_pole: náhrada, které chybí pole dosavadní položky, skončí bez zápisu (zapis.py bez --prepsat)."""
@@ -119,10 +134,7 @@ def zapis(nazev, klic, obj, sloucit=False, chranit_pole=False):
             sys.exit(f"data/{nazev}.json nejde přečíst ({e}) – oprav ho nejdřív (git diff ukáže poslední změnu).")
 
         poz = polozky(text) if data else []
-        if seznam:
-            idx = next((n for n, x in enumerate(data) if isinstance(x, dict) and x.get(SEZNAMY[nazev]) == klic), None)
-        else:
-            idx = next((n for n, (k, _, _) in enumerate(poz) if k == klic), None)
+        idx = poradi_polozky(nazev, data, poz, klic)
         stare = None if idx is None else (data[idx] if seznam else data[klic])
         nove = {**stare, **obj} if sloucit and isinstance(stare, dict) else obj
         ztracena = sorted(set(stare) - set(nove)) if chranit_pole and isinstance(stare, dict) and isinstance(nove, dict) else []
@@ -198,7 +210,140 @@ def zapis_denik(zdroj, rozsah, hledano, vysledek, citace, datum=None):
     return cislo
 
 
+KLIC_ZAPISU = re.compile(r"\w[\w-]*")   # klíč je i jméno obrázku a část adresy: žádné lomítko, tečka ani mezera
+DATA_ZAPISU = ("zaznamy", "prepisy", "zvyrazneni")   # soubory, kde je zápis položkou (ne jen odkazem)
+NE_ODKAZY = {"zaznamy.json", "prepisy.json", "zvyrazneni.json", "research_log.md", "STAV.md"}   # záznam práce, ne použití
+OBRAZKY_ZAPISU = (("vyrezy", "{}.jpg"), ("zdroje", "{}.jpg"), ("pracovni", "ramecek_{}.jpg"))
+
+
+def vyskyt(klic):
+    """Klíč jako celé slovo: „lhota_cp12_1890“ ano, „lhota_cp12_1890_2“ ani „x_lhota_cp12_1890“ ne."""
+    return re.compile(r"(?<![\w-])" + re.escape(klic) + r"(?![\w-])")
+
+
+def cti_data(jmeno):
+    with open(os.path.join(ROOT, "data", jmeno), encoding="utf-8-sig") as f:
+        return f.read()
+
+
+def over_klic(klic):
+    if not KLIC_ZAPISU.fullmatch(klic):
+        sys.exit(f"„{klic}“ není platný klíč (jen písmena, číslice, _ a -), nic jsem nezměnil.")
+
+
+def textove_soubory():
+    """Textové soubory data/ (JSON, domy.py, markdown), ve kterých může být klíč zápisu."""
+    slozka = os.path.join(ROOT, "data")
+    return sorted(n for n in os.listdir(slozka) if n.endswith((".json", ".py", ".md"))
+                  and os.path.isfile(os.path.join(slozka, n)))
+
+
+def obrazky(klic):
+    """[(cesta ke stávajícímu obrázku zápisu, šablona jména)]."""
+    return [(p, vzor) for d, vzor in OBRAZKY_ZAPISU if os.path.exists(p := os.path.join(ROOT, d, vzor.format(klic)))]
+
+
+def over_zapis(klic):
+    over_klic(klic)
+    if not any(isinstance(x, dict) and x.get("klic") == klic for x in json.loads(cti_data("zaznamy.json"))):
+        sys.exit(f"Zápis „{klic}“ v data/zaznamy.json není – nic jsem nezměnil.")
+
+
+def prejmenuj(stary, novy):
+    """Přejmenuje zápis ve všech textových souborech data/ a jeho obrázky; vrací seznam změněných souborů."""
+    over_zapis(stary)
+    over_klic(novy)
+    if any(vyskyt(novy).search(cti_data(n)) for n in textove_soubory()) \
+            or any(os.path.exists(os.path.join(ROOT, d, vzor.format(novy))) for d, vzor in OBRAZKY_ZAPISU):
+        sys.exit(f"„{novy}“ už v datech nebo mezi obrázky je – vyber jiný klíč, nic jsem nezměnil.")
+    zmenene, vzor = [], vyskyt(stary)
+    for n in textove_soubory():
+        path = os.path.join(ROOT, "data", n)
+        nazev = n.rsplit(".", 1)[0]
+        with zamek(nazev):   # JSON pod stejným zámkem jako zapis(), souběžný zápis se neztratí
+            text = cti_data(n)
+            novy_text = vzor.sub(novy, text)
+            if novy_text == text:
+                continue
+            if n.endswith(".json"):
+                json.loads(novy_text)   # pojistka: výsledek musí být platný JSON
+            zapis_atomicky(path, novy_text)
+        zmenene.append(f"data/{n}")
+    for p, sablona in obrazky(stary):
+        cil = os.path.join(os.path.dirname(p), sablona.format(novy))
+        os.replace(p, cil)
+        zmenene.append(os.path.relpath(cil, ROOT))
+    return zmenene
+
+
+def odeber(nazev, klic):
+    """Odebere položku `klic` z data/<nazev>.json beze změny formátu zbytku; vrací odebranou hodnotu, nebo None."""
+    path = os.path.join(ROOT, "data", nazev + ".json")
+    if not os.path.exists(path):
+        return None
+    with zamek(nazev):
+        text = open(path, encoding="utf-8-sig").read()
+        data = json.loads(text) if text.strip() else None
+        if not data:
+            return None
+        poz = polozky(text)
+        idx = poradi_polozky(nazev, data, poz, klic)
+        if idx is None:
+            return None
+        hodnota = data[idx] if nazev in SEZNAMY else data[klic]
+        if idx > 0:   # od konce předchozí položky (i s čárkou) po konec této
+            text = text[:poz[idx - 1][2]] + text[poz[idx][2]:]
+        elif len(poz) > 1:   # první z víc: od jejího začátku (u slovníku i s klíčem) po začátek druhé
+            prvni = WS.match(text, WS.match(text).end() + 1).end()
+            druha = WS.match(text, WS.match(text, poz[0][2]).end() + 1).end()   # za čárku
+            text = text[:prvni] + text[druha:]
+        else:
+            text = "[]\n" if nazev in SEZNAMY else "{}\n"
+        json.loads(text)   # pojistka: výsledek musí být platný JSON
+        zapis_atomicky(path, text)
+        return hodnota
+
+
+def smaz(klic):
+    """Odebere zápis z dat a přesune ho i s obrázky do pracovni/smazane/; vrací seznam změněných souborů."""
+    over_zapis(klic)
+    vzor = vyskyt(klic)
+    odkazy = [n for n in textove_soubory() if n not in NE_ODKAZY and vzor.search(cti_data(n))]
+    if odkazy:
+        sys.exit(f"Na zápis „{klic}“ odkazuje {', '.join('data/' + n for n in odkazy)} – nejdřív odkazy oprav "
+                 "(nebo zápis přejmenuj), nic jsem nesmazal.")
+    kos = os.path.join(ROOT, "pracovni", "smazane")
+    os.makedirs(kos, exist_ok=True)
+    zmenene, zaloha = [], {}
+    for nazev in DATA_ZAPISU:
+        if (hodnota := odeber(nazev, klic)) is not None:
+            zaloha[nazev] = hodnota
+            zmenene.append(f"data/{nazev}.json")
+    with open(os.path.join(kos, klic + ".json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(zaloha, f, ensure_ascii=False, indent=1)
+    for p, _ in obrazky(klic):
+        cil = os.path.join(kos, os.path.relpath(p, ROOT))
+        os.makedirs(os.path.dirname(cil), exist_ok=True)
+        os.replace(p, cil)
+        zmenene.append(os.path.relpath(p, ROOT))
+    return zmenene
+
+
 def main():
+    if sys.argv[1:2] == ["--prejmenovat"]:
+        if len(sys.argv) != 4:
+            sys.exit("Použití: zapis.py --prejmenovat <starý klíč> <nový klíč>")
+        zmenene = prejmenuj(*sys.argv[2:])
+        print(f"„{sys.argv[2]}“ → „{sys.argv[3]}“ v: {', '.join(zmenene)}")
+        print(f"Adresa /zdroj/{sys.argv[2]}/ se na webu mění na /zdroj/{sys.argv[3]}/: web sestav a nasaď znovu; "
+              "odkazy, které už někdo má (e-mail, sdílení), povedou na neexistující stránku.")
+        return
+    if sys.argv[1:2] == ["--smazat"]:
+        if len(sys.argv) != 3:
+            sys.exit("Použití: zapis.py --smazat <klíč>")
+        zmenene = smaz(sys.argv[2])
+        print(f"Zápis „{sys.argv[2]}“ odebrán z: {', '.join(zmenene)}. Záloha a obrázky v pracovni/smazane/.")
+        return
     if sys.argv[1:2] == ["denik"]:
         a = sys.argv[2:]
         datum = None

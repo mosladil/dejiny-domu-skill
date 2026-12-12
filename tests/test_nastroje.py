@@ -185,6 +185,79 @@ class TestZapis(Projekt):
         self.assertFalse(os.path.exists(os.path.join(SKILL, "data")))
 
 
+class TestPrejmenovatSmazat(Projekt):
+    STARY, NOVY = ZAZNAM["klic"], "lhota_scitani_cp14_1890"
+
+    def setUp(self):
+        super().setUp()
+        self.napln()
+        p = self.zapis("zaznamy", "lhota_scitani_cp12_1890_2", {**ZAZNAM, "klic": "lhota_scitani_cp12_1890_2", "nazev": "list 2"})
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        with open(self.path("pracovni", f"ramecek_{self.STARY}.jpg"), "wb") as f:
+            f.write(JPEG)
+        with open(self.path("data", "pribeh_dum.md"), "w", encoding="utf-8") as f:
+            f.write(f"Text. [Sčítání 1890](/zdroj/{self.STARY}/)\n")
+
+    def test_prejmenuje_vsude_i_obrazky(self):
+        p = self.nastroj("zapis.py", "--prejmenovat", self.STARY, self.NOVY)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("/zdroj/", p.stdout)   # upozornění na změnu adresy na webu
+        self.assertEqual([z["klic"] for z in self.data("zaznamy")], [self.NOVY, "lhota_scitani_cp12_1890_2"])
+        self.assertEqual(list(self.data("prepisy")), [self.NOVY])
+        self.assertEqual(list(self.data("zvyrazneni")), [self.NOVY])
+        self.assertEqual(self.text("data", "domy.py").count(self.NOVY), 3)
+        self.assertNotIn(self.STARY + '"', self.text("data", "domy.py"))
+        self.assertIn(f"/zdroj/{self.NOVY}/", self.text("data", "pribeh_dum.md"))
+        for d, jmeno in (("vyrezy", "{}.jpg"), ("zdroje", "{}.jpg"), ("pracovni", "ramecek_{}.jpg")):
+            self.assertTrue(os.path.exists(self.path(d, jmeno.format(self.NOVY))))
+            self.assertFalse(os.path.exists(self.path(d, jmeno.format(self.STARY))))
+
+    def test_prejmenovani_odmitne_obsazeny_nebo_neznamy_klic(self):
+        pred = self.text("data", "zaznamy.json")
+        for args in ((self.STARY, "lhota_scitani_cp12_1890_2"), ("neni_1900", self.NOVY), (self.STARY, "../x")):
+            p = self.nastroj("zapis.py", "--prejmenovat", *args)
+            self.assertNotEqual(p.returncode, 0, args)
+        self.assertEqual(self.text("data", "zaznamy.json"), pred)
+        self.assertTrue(os.path.exists(self.path("vyrezy", self.STARY + ".jpg")))
+
+    def test_smazani_odmitne_zapis_s_odkazy(self):
+        p = self.nastroj("zapis.py", "--smazat", self.STARY)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("data/domy.py", p.stdout + p.stderr)
+        self.assertIn("data/pribeh_dum.md", p.stdout + p.stderr)
+        self.assertEqual(len(self.data("zaznamy")), 2)
+
+    def test_smaze_a_presune_do_pracovni(self):
+        os.remove(self.path("data", "pribeh_dum.md"))
+        with open(self.path("data", "domy.py"), "w", encoding="utf-8") as f:
+            f.write(DOMY.replace(self.STARY, "lhota_scitani_cp12_1890_2"))
+        pred = self.text("data", "zaznamy.json")
+        p = self.nastroj("zapis.py", "--smazat", self.STARY)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual([z["klic"] for z in self.data("zaznamy")], ["lhota_scitani_cp12_1890_2"])
+        self.assertEqual(self.data("prepisy"), {})
+        self.assertEqual(self.data("zvyrazneni"), {})
+        # zbytek souboru beze změny formátu: zbylá položka doslova jako předtím
+        self.assertIn(self.text("data", "zaznamy.json").strip()[1:-1].strip(), pred)
+        zaloha = json.loads(self.text("pracovni", "smazane", self.STARY + ".json"))
+        self.assertEqual(zaloha["prepisy"], {"orig": "Novak Josef", "cs": "Novák Josef"})
+        for d, jmeno in (("vyrezy", "{}.jpg"), ("zdroje", "{}.jpg"), ("pracovni", "ramecek_{}.jpg")):
+            self.assertFalse(os.path.exists(self.path(d, jmeno.format(self.STARY))))
+            self.assertTrue(os.path.exists(self.path("pracovni", "smazane", d, jmeno.format(self.STARY))))
+        self.assertEqual(self.nastroj("kontrola.py").returncode, 0)
+
+    def test_smaze_prvni_polozku_slovniku_beze_zmeny_formatu(self):
+        self.zapis("prepisy", "lhota_scitani_cp12_1890_2", {"orig": "b", "cs": "b"})
+        pred = self.text("data", "prepisy.json")
+        os.remove(self.path("data", "pribeh_dum.md"))
+        with open(self.path("data", "domy.py"), "w", encoding="utf-8") as f:
+            f.write(DOMY.replace(self.STARY, "lhota_scitani_cp12_1890_2"))
+        self.assertEqual(self.nastroj("zapis.py", "--smazat", self.STARY).returncode, 0)
+        po = self.text("data", "prepisy.json")
+        self.assertEqual(json.loads(po), {"lhota_scitani_cp12_1890_2": {"orig": "b", "cs": "b"}})
+        self.assertEqual(po, pred[:pred.index(f'"{self.STARY}"')] + pred[pred.index('"lhota_scitani_cp12_1890_2"'):])
+
+
 class TestSoubeh(Projekt):
     """Souběžní pomocníci: zámek v zapis.py a nástroje, které do data/ zapisují přes něj."""
 

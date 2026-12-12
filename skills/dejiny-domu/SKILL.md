@@ -317,7 +317,7 @@ rejstříky, hroby a válečné oběti) najdeš v Mapě pramenů (`reference/pra
 | `mista.py ruian "Osada čp"` / `okoli "Ulice čp/čo"` / `parcely "Osada čp"` / `hledej "dotaz"` / `pridej "Název" …` | dům v RÚIAN (obec, parcela, k. ú., poloha; i „Ulice čo“) / všechny dnešní adresy v okolí (rohové domy, přečíslování) / sousední stavební parcely s odstupem (najdi dům na staré mapě) / souřadnice z OSM / body na mapu |
 | `ocr.py <vstup> / stav / stahni / nastav` | OCR vlastních skenů tisku (PDF, obrázek, složka obrázků) Tesseractem do `pracovni/ocr/` po stranách, dodělá chybějící; model (fraktura `german_print`), staré znaky (ſ, ꝛ, aͤ) v `data/ocr.json`; model stahuje jen po souhlasu (`reference/ocr.md`) |
 | `ocr_hledej.py hledej / kandidati / pridej / odeber / pravidla` | jména v OCR textech `pracovni/` i zkomolená podle `data/ocr_zameny.json`; kandidáti s návrhem pravidla (`reference/ocr.md`) |
-| `zapis.py <soubor> <klíč> <vstup.json> [--sloucit \| --prepsat]` | přidá / změní položku v `zaznamy`, `svazky`, `prepisy`, `mapy`, `web` (pole nastavení webu)… beze změny formátu; náhradu, která by smazala pole, odmítne |
+| `zapis.py <soubor> <klíč> <vstup.json> [--sloucit \| --prepsat]` | přidá/změní položku v `zaznamy`, `svazky`, `prepisy`, `mapy`… beze změny formátu; náhradu se ztrátou pole odmítne; `--prejmenovat`/`--smazat` zápis |
 | `zapis.py denik "<zdroj>" "<rozsah>" "<hledáno>" "<výsledek>" "<citace>"` | řádek deníku `research_log.md` s číslem a datem (pod zámkem, souběžné session) |
 | `kontrola.py` | kontrola dat, soukromí, kdy psát příběh |
 | `pribeh_stranka.py [slug] [--slozka]` | příběh jako jedna čtivá stránka bez webu do `vystup/` (obrázky se zvětšením, poznámky pod čarou jako Zdroje, tisk); `--slozka` lehčí stránka s obrázky zvlášť |
