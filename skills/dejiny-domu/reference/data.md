@@ -69,7 +69,9 @@ ISSUES = [("Kdy dům dostal číslo 12?", "Otevřené: v matrice 1786 je Novák 
   "odkaz": "https://digi.ceskearchivy.cz/DA?…&id=123456&page=65"}]
 ```
 - `klic`: malá písmena bez diakritiky, `obec_druh_cp_kdo_rok` (druh: krest, snatek, umrti, scitani, grunt, katastr,
-  mapa, kronika, kniha…). Je to i název obrázku.
+  mapa, kronika, kniha…). Je to i název obrázku a adresa `/zdroj/<klic>/` na webu. Klíč s číslem jiného domu
+  nebo špatně přečteným jménem oprav `zapis.py --prejmenovat` (změní odkazy i obrázky), zbytečný zápis `--smazat`.
+  Proč: čtenář klíč vidí v adrese a ruční přejmenování mine některý z odkazů (domy, příběhy, výřezy).
 - `souhlas` (volitelně): souhlas archivu se zveřejněním obrázku, kdo a kdy („SOA Třeboň, e-mail 5. 11. 2026“).
   Bez něj obrázek z archivu, který zveřejnění dovoluje jen se souhlasem, nepustí kontrola na otevřený web (`podminky.md`).
   Stejné pole platí v `mapy.json`.
