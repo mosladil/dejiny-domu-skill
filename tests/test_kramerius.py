@@ -129,6 +129,18 @@ class JinaKnihovnaTest(unittest.TestCase):
         _, out, _ = self.spust(kramerius.text, pid, "Gablonz")
         self.assertIn("1 nálezů", out)
 
+    def test_text_stranky_jen_v_nk(self):   # hledání v NK vrátí stránku, kterou ČDK ani jiný Kramerius nezná
+        pid = STRANKA["pid"]
+        nikdo = [(a, {"response": {"docs": []}}) for a in [kramerius.CDK] + [a for a, _ in kramerius.MIMO_CDK.values()]]
+        self.nahrad(nikdo + [(kramerius.NK_API, "Gablonz am Neisse".encode())])
+        _, out, _ = self.spust(kramerius.text, pid, "Gablonz")
+        self.assertIn("1 nálezů", out)
+        self.assertEqual(self.dotazy[-1], f"{kramerius.NK_API}item/{pid}/streams/TEXT_OCR")
+        self.nahrad(nikdo + [(kramerius.NK_API, 404)])
+        with self.assertRaises(SystemExit) as konec:
+            self.spust(kramerius.text, pid)
+        self.assertIn("ani NK", str(konec.exception))
+
     def test_stranky_verejne_v_neverejne_knize(self):   # kniha bez licence, strany „public“ (KVK Liberec)
         kniha = "uuid:00000000-0000-0000-0000-00000000000a"
         strany = [{"pid": f"uuid:p{i}", "page.number": str(i + 1), "rels_ext_index.sort": i,

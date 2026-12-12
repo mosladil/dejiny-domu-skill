@@ -182,11 +182,12 @@ def dekoduj(b):
 
 def text(pid, vzor=None):
     api, x = najdi_pid(pid, "pid,cdk.collection")
-    if not api:
-        sys.exit(f"{pid}: stránku nemá ČDK ani {', '.join(MIMO_CDK)} (nebo ČDK neodpovídá)")
-    # stejný pid mívá víc knihoven s různým přístupem (Reichenberger Zeitung: NK jen DNNT, KVK veřejně)
-    adresy = [adresa_textu(pid, x.get("cdk.collection") or [], api)] + [f"{a}items/{pid}/ocr/text"
-                                                                          for a, _ in MIMO_CDK.values() if a != api]
+    if api:
+        # stejný pid mívá víc knihoven s různým přístupem (Reichenberger Zeitung: NK jen DNNT, KVK veřejně)
+        adresy = [adresa_textu(pid, x.get("cdk.collection") or [], api)] + [f"{a}items/{pid}/ocr/text"
+                                                                              for a, _ in MIMO_CDK.values() if a != api]
+    else:   # stránka z hledání v NK, kterou ČDK nezná nebo neodpovídá (Amtsblatt zur Prager Zeitung 1836; 27. 11. 2026)
+        adresy = [adresa_textu(pid, ["nkp"])]
     for adresa in adresy:
         try:
             t = re.sub(r"\s+", " ", dekoduj(get(adresa)))
@@ -195,6 +196,8 @@ def text(pid, vzor=None):
             if e.code not in (403, 404):
                 raise
     else:
+        if not api:   # neveřejnou položku (403) ohlásí už slusne.py, sem dojde jen 404
+            sys.exit(f"{pid}: stránku nemá ČDK ani {', '.join(MIMO_CDK)}, ani NK (nebo ČDK neodpovídá)")
         sys.exit(f"{pid}: text stránky není veřejný v žádné knihovně (neveřejné čte uživatel sám, reference/portaly.md → DNNT)")
     if not vzor:
         print(t)
