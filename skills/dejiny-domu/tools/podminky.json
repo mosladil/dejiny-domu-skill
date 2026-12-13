@@ -30,6 +30,21 @@
       "proc": "Cloudflare nástrojům vrací 403 i na robots.txt; Acceptable Use Policy (24. 6. 2021) zakazuje automatické a hromadné stahování stránek, textu i metadat; skeny Google jen nekomerčně (13. 12. 2026)",
       "jinak": "Hledej v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop, ověření řeší uživatel), knihu stáhne uživatel tlačítkem Download → Whole item (Text .zip nebo PDF). Postup reference/portaly.md → Kniha, která není online."
     },
+    "dspace.jcu.cz": {
+      "nazev": "Repozitář závěrečných prací JČU (DSpace)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
+      "proc": "nástrojům i prohlížeči bez okna vrací HTTP 429 hned na první dotaz (ochrana proti robotům); podmínky užití nemá, robots.txt API nezakazuje (13. 12. 2026)",
+      "jinak": "Hledej a čti v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop), vytažený text práce místo PDF. Postup reference/portaly.md → Závěrečné práce univerzit."
+    },
+    "dspace.tul.cz": {
+      "nazev": "Repozitář závěrečných prací TUL (DSpace)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
+      "proc": "nástrojům vrací HTTP 429 hned na první dotaz (ochrana proti robotům); podmínky užití nemá, robots.txt API nezakazuje (13. 12. 2026)",
+      "jinak": "Hledej a čti v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop), vytažený text práce místo PDF. Postup reference/portaly.md → Závěrečné práce univerzit."
+    },
+    "dspace.cuni.cz": {
+      "nazev": "Repozitář závěrečných prací UK (DSpace)", "dotazy": true, "obrazky": true, "vyrez": "souhlas",
+      "proc": "nástroj s omezovačem projde; podmínky užití nemá, robots.txt zakazuje jen hledání ve webovém rozhraní (/discover), OpenSearch ne; obrázky v pracích jsou autorská díla (13. 12. 2026)",
+      "jinak": "Obrázek z práce jen se souhlasem autora, do výstupu přepis, fakta a citace."
+    },
     "digi.nacr.cz": {
       "nazev": "Národní archiv (konskripce, policejní přihlášky)", "dotazy": true, "obrazky": true, "vyrez": "neresi",
       "proc": "jen robots.txt (Disallow pro všechny, AI nejmenuje); podmínky ani ochrana nenalezeny (8. 11. 2026) – na žádost badatele smí, jen hledané přihlášky"

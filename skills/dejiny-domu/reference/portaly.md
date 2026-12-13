@@ -994,6 +994,28 @@ Se seznamem stran si uživatel objedná jen kopii. Možné cesty, podle knihy:
 - Weby místních sběratelů a spolků mívají skeny knih, které jinde nejsou. Dej uživateli odkaz, do výstupu jen
   se souhlasem autora.
 
+## Závěrečné práce univerzit (repozitáře DSpace) – prohlížeč, UK i nástrojem
+Bakalářské a diplomové práce o obci, panství, kostele, mlýnu nebo osidlování po roce 1945. Nejcennější jsou
+citace: archiv, fond, inventární číslo a karton jsou hotové další prameny do plánu. Hledej v repozitářích univerzit
+kraje, kde dům stojí, i vyhledávačem („<obec> bakalářská práce“, „diplomová práce“). Každé hledání najde jiné práce:
+repozitář prohledává plné texty, vyhledávač zase repozitáře všech univerzit naráz.
+- **Hledání:** DSpace 7 (např. dspace.jcu.cz, dspace.tul.cz)
+  `https://<repozitář>/server/api/discover/search/objects?query=<obec>&size=20`, starší DSpace (dspace.cuni.cz)
+  `https://<repozitář>/open-search/discover?query=<obec>&rpp=30`. Hledá v plném textu a ve tvarech slova („Lniště“
+  najde i „ve Lništích“), proto bývá polovina výsledků šum (obec jen v seznamu obcí, podobné slovo). Vyber podle
+  názvu a abstraktu.
+- **Čtení:** vytažený text místo PDF. `https://<repozitář>/server/api/core/items/<uuid>/bundles?embed=bitstreams`
+  → svazek `TEXT` → soubor `.txt` (`_links.content.href`). Má nejvýš 100 000 znaků (konec delší práce je jen v PDF)
+  a starší skeny bývají bez háčků. PDF (desítky MB) stáhne uživatel, jen když jsou potřeba obrázky nebo konec práce.
+- **Kdo:** JČU a TUL vracejí nástrojům i prohlížeči bez okna (headless) HTTP 429 hned na první dotaz, tedy ochrana
+  proti robotům, ne přetížení (`podminky.json`). Tam hledáš v prohlížeči uživatele (Claude in Chrome nebo
+  vestavěný prohlížeč Claude desktop). Odkaz na `.txt` prohlížeč stáhne jako soubor, text proto načti přes `fetch`
+  v otevřené stránce repozitáře. UK projde i nástrojem s omezovačem (`slusne.py curl`). theses.cz (registr prací
+  víc univerzit) jen v prohlížeči.
+- **Proč:** repozitáře nemají podmínky užití a robots.txt API nezakazuje, hledání v prohlížeči tempem člověka je
+  proto v pořádku. Ochranu proti robotům ale neobcházej (cookie z odpovědi 429 neposílej skriptem zpátky). Text
+  místo PDF šetří server: po několika stažených PDF vrací 429 i tam, kde hledání prošlo.
+
 ## Ostatní portály – obecný postup
 Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`, ať to příště víš:
 1. Otevři portál v prohlížeči sám (skill `agent-browser`, pasti v `SKILL.md` → Webové aplikace bez API; Claude in Chrome).
