@@ -970,6 +970,19 @@ Se seznamem stran si uživatel objedná jen kopii. Možné cesty, podle knihy:
   text knihy `https://archive.org/download/<identifier>/<identifier>_djvu.txt`. Jen pár dotazů na knihu, nic hromadně.
   Do výstupu fakta s citací, obrázek jen s licencí u položky (`podminky.md`). **Proč:** katalogy DNB a českých
   knihoven online kopii v zahraničí neuvádějí, uživatel by jel do knihovny pro knihu, která je volně na webu.
+- **HathiTrust (babel.hathitrust.org), když kniha není na archive.org:** skeny Harvardu, Michiganu a dalších
+  amerických knihoven, často jiné exempláře než na archive.org (např. čtyřdílné dějiny okresního města z 90. let
+  19. století, které jinde online nejsou). Celé jde číst jen to, co vyšlo mimo USA před víc než 125 lety, tedy zhruba
+  do roku 1900. Pozdější knihy z Evropy jsou z české IP adresy jen „Limited (search only)“: hledání ukáže strany
+  s nálezem, ale ne text. Web chrání Cloudflare, nástroje neprojdou (`podminky.json`), proto hledáš v prohlížeči
+  uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop), ověření řeší uživatel. Katalog
+  `https://catalog.hathitrust.org/Search/Home?lookfor=<název>&ft=ft` (`ft=ft` = jen volně čitelné), plný text
+  `https://babel.hathitrust.org/cgi/ls?q1=<slova>&anyall1=phrase&lmt=ft&a=srchls`. Hledej název okresního města
+  německy, ves jako frázi s okresem: samotný název vsi bývá obecné slovo nebo jméno a najde stovky cizích knih.
+  Knihu stáhne uživatel tlačítkem v prohlížeči (Download → Whole item, Text (.zip) nebo PDF), ty pak prohledáš text.
+  Stránky po jedné neprocházej. **Proč:** podmínky HathiTrust povolují hledání v prohlížeči, zakazují ale
+  automatické a hromadné stahování a rychlé listování knihou blokují. Skeny Google (vodoznak na stránce) jsou jen
+  pro nekomerční užití, přepis, překlad a fakta s citací ale omezené nejsou (`podminky.md`).
 - `kniha.py "<název>" ["<autor>"]`: které knihovny ji mají (Knihovny.cz) a obsah z DNB, když ho naskenovala
   (jen u části knih).
 - Recenze a citace: název knihy ve fulltextu Krameria (`text_ocr:"<název>"`) najde recenze ve vlastivědných
