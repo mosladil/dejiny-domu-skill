@@ -180,6 +180,9 @@ Postup:
 
 Komplikace: Windows – Tesseract instalátor do PATH nedá, `ocr.py` ho najde v `Program Files\Tesseract-OCR`; Poppler
 musí být v PATH (winget ho tam přidá, ale až nový terminál a nové Claude Code ho uvidí – ověř `where pdftoppm`).
+Instalaci přes winget nebo brew, kterou Claude spustit nesmí (režim oprávnění ji odmítne), spustí uživatel sám
+v Claude Code s vykřičníkem (`! winget install --id oschwartz10612.Poppler -e`). **Proč:** jinak Claude hledá náhradní
+cestu k obrázkům stran, která pokryje jen část PDF (JPEG 2000 a JBIG2 bez Poppleru nerozbalí) a může posunout čísla stran.
 Uživatel na Linuxu bez práv `sudo` – příkaz dá správci. Selže stažení modelu – hláška obsahuje adresu a cílovou složku
 pro ruční stažení.
 

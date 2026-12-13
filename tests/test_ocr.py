@@ -215,6 +215,7 @@ class TestDetekce(Zaklad):
             self.assertIn("! sudo", ocr.navod(co, "linux"))
             for plat in ("darwin", "win32"):
                 self.assertIn("po souhlasu smí Claude spustit", ocr.navod(co, plat))
+                self.assertIn("spustí ho uživatel sám", ocr.navod(co, plat))   # když oprávnění instalaci odmítne
                 self.assertNotIn("sudo", ocr.navod(co, plat))
 
     def test_rada_modelu_puvod(self):

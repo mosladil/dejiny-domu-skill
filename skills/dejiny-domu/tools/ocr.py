@@ -35,7 +35,8 @@ MANIFEST = "ocr_manifest.json"
 ZAMEK = ".ocr.lock"
 MIN_MODEL = 100_000   # menší stažený soubor není model (chybová stránka)
 PRO_UZIVATELE = "příkaz pro uživatele (spustí ho sám, v Claude Code `! sudo apt install …`; Claude sudo nespouští)"
-PO_SOUHLASU = "(po souhlasu smí Claude spustit)"
+PO_SOUHLASU = ("(po souhlasu smí Claude spustit; když spuštění nedovolí oprávnění, spustí ho uživatel sám, "
+               "v Claude Code s vykřičníkem: `! <příkaz>`)")
 
 UBMA = "https://ub-backup.bib.uni-mannheim.de/~stweil/tesstrain"
 BEST = "https://github.com/tesseract-ocr/tessdata_best/raw/e12c65a915945e4c28e237a9b52bc4a8f39a0cec"   # připnutý commit
