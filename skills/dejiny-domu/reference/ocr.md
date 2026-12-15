@@ -165,6 +165,9 @@ Z PDF, obrázku nebo složky obrázků udělá text po stranách do `pracovni/oc
 Musí platit všechno:
 - (a) sken **tištěného** textu (kniha, noviny, adresář, kronika tiskem), ne rukopis (Kurrent Tesseract nepřečte);
 - (b) dokument nemá textovou vrstvu a hotové OCR není ani v `kramerius.py text` nebo `dnnt.py ocr`;
+  textovou vrstvu vytáhne `pdftotext -enc UTF-8 -layout` (Poppler; na Windows je i bez Poppleru v Gitu pro Windows,
+  `…\Git\ucrt64\bin` nebo starší `mingw64\bin`, verze Xpdf). **Proč:** PDF z HathiTrust nebo repozitářů prací text mívá
+  a OCR by ho jen zhoršilo;
 - (c) víc než ~10 stran, nebo se hledají jména napříč stranami.
 
 Postup:
