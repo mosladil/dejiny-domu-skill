@@ -1632,6 +1632,21 @@ cuzk_archiv.rady("x")
         self.assertIn("→ export nonstable 1 D1_21__4453-5 | 1 D1_21__4453-6", p.stdout)
         self.assertIn("mapa kultur:\n   → list není naskenovaný", p.stdout)
 
+    def test_otisk_moravskeho_mesta_ve_vice_vydanich(self):   # klad „m1568-1“, složky „1|2|3“
+        klady = {"results": [{"layerId": 16, "layerName": "otisky", "attributes": {
+            "NML": "Město 13-1", "meritko": "1 : 1 000", "SIGN": "B3_3MS", "AEC_CM": "m1568-1",
+            "cislo_sloz": "1|2|3", "list": "13-1"}}]}
+        p = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", f"""
+import sys; sys.path.insert(0, 'tools'); import cuzk_archiv
+cuzk_archiv.mista.stred = lambda m: (49.0, 15.0)
+cuzk_archiv.klady = lambda lat, lon: {klady!r}
+cuzk_archiv.archiv = lambda cesta, params, binary=False: {{"features": [
+    {{"attributes": {{"OBJECTID": 1, "Name": params["where"].split("%")[1]}}}}]}}
+cuzk_archiv.rady("x")
+"""], cwd=self.root, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("1 B3_3MS_1568-1__1_13-1 | 1 B3_3MS_1568-1__2_13-1 | 1 B3_3MS_1568-1__3_13-1", p.stdout)
+
     def test_odkaz_na_list_podle_rady(self):
         p = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", """
 import sys; sys.path.insert(0, 'tools'); import cuzk_archiv

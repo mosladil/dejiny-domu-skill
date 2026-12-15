@@ -441,8 +441,11 @@ def lms(m, nahled=False):
 S1952_S_BUDOVAMI = ("1:5000", "1:10000", "1:25000")   # topografické mapy, na kterých jsou vidět jednotlivé stavby
 # vrstva kladu → (popis, jak z atributů poskládat části názvů rastrů ve službě nonstable)
 RADY = {
-    16: ("otisk katastrální mapy",   # klad „c0131-1“, rastr „B3_3C_131-1__2_25“
-         lambda a: [f"{a['SIGN']}_{re.sub(r'^c0*', '', a['AEC_CM'])}__{a['cislo_sloz']}_{a['list']}"]),
+    # klad „c0131-1“, rastr „B3_3C_131-1__2_25“; Morava „m1568-1“, víc vydání listu ve složkách „1|2|3“
+    # → „B3_3MS_1568-1__1_13-1_1941“, „…__2_13-1_1952_v“
+    16: ("otisk katastrální mapy",
+         lambda a: [f"{a['SIGN']}_{re.sub(r'^[a-z]+0*', '', a['AEC_CM'])}__{slozka}_{a['list']}"
+                    for slozka in a["cislo_sloz"].split("|")]),
     7: ("mapa evidence nemovitostí", lambda a: [a["SIGN_NOMEN"]]),   # Čechy
     8: ("mapa evidence nemovitostí", lambda a: [a["SIGN_NOMEN"]]),   # Morava
     9: ("mapa kultur", lambda a: [a["SKENY"].split("|")[0]]),
