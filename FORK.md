@@ -1,6 +1,6 @@
 # Fork mosladil/dejiny-domu-skill
 
-Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.18.0). Navíc jsou v něm úpravy
+Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.19.0). Navíc jsou v něm úpravy
 pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze forku: `<verze vzohy>+mos.<N>` (soubor
 `skills/dejiny-domu/VERZE`).
 
@@ -26,6 +26,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.19.0+mos.1 | 15. 12. 2026 | sloučený originál 0.19.0, vlastní úpravy beze změny |
 | 0.18.0+mos.1 | 15. 12. 2026 | první verze forku: nastavení webu ve `web.json`, Porta fontium, stránky Jména a Statistiky, `FORK.md` |
 
 ## Jak zapisovat změny
@@ -43,6 +44,6 @@ git fetch --all
 git merge upstream/master        # nová verze originálu
 ```
 
-Po sloučení zvyš verzi (např. `0.19.0+mos.1`) na třech místech: `skills/dejiny-domu/VERZE`,
+Po sloučení zvyš verzi (např. `0.20.0+mos.1`) na třech místech: `skills/dejiny-domu/VERZE`,
 `.claude-plugin/plugin.json` a README. Pak spusť testy (`python3 -m unittest discover tests`, chtějí Pillow) a nástroje
 v projektu obnov přes `python3 -I skills/dejiny-domu/tools/novy_projekt.py <složka projektu>`.
