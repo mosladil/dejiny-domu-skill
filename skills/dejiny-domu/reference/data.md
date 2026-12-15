@@ -56,6 +56,7 @@ ISSUES = [("Kdy dům dostal číslo 12?", "Otevřené: v matrice 1786 je Novák 
 - `drzitele`: jeden řádek = jeden držitel (u manželů „Jan a Marie Novákovi“), `jak` = koupě / dědictví / přiženění / dražba / přídělem.
 - `obyvatele`: lidé, kteří v domě žili (i výměnkáři, čeleď, nájemníci). `f` krátká fakta
   (`* narození`, `× sňatek`, `† úmrtí`). **Žijící jen jméno** (soukromí).
+- Na stránky Jména a Statistiky mají lidé vlastní soubor `lide.json` (narození, úmrtí, pohlaví, rodiče), viz `lide.md`.
 - `cisla`: všechna čísla domu v čase, dvojice (období, číslo). Ztotožnění doložit v `udalosti` nebo `note`.
 - `pribeh` (volitelně): krátký příběh přímo na stránce domu, seznam odstavců; `pribeh_nadpis` (výchozí „Příběh
   domu“). Hodí se u sousedních domů. Delší příběh patří do `data/pribeh_cp<adresa>.md` (`pribehy.md`).

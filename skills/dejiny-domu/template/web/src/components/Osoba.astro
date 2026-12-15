@@ -1,0 +1,7 @@
+---
+// Člověk z lide.json: jméno s odkazem na první zápis, který ho dokládá, a roky.
+import { href } from '../lib/data.js';
+import { osoby } from '../lib/lide.js';
+const o = osoby[Astro.props.id];
+---
+{o && <span class="osoba">{o.r.length ? <a href={href.record(o.r[0])}>{o.jmeno}</a> : o.jmeno}{o.let && <span class="muted"> ({o.let})</span>}</span>}

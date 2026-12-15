@@ -17,7 +17,7 @@ Data se točí kolem **čísla popisného** a jeho držitelů a obyvatel v čase
 - `reference/matriky.md` – jak číst matriky (písmo, latina/němčina, lhůty, pasti)
 - `reference/portaly.md` – portály archivů a nástroje na stahování snímků
 - `reference/podminky.md` – **co se kde smí** (stahovat nástrojem, za peníze, zveřejnit obrázky); nástroje se tím řídí samy
-- `reference/data.md` – formát dat, `reference/web.md` – web, `reference/pribehy.md` – zajímavosti a příběh domu,
+- `reference/data.md` a `lide.md` – formát dat, `reference/web.md` – web, `reference/pribehy.md` – zajímavosti a příběh domu,
   `reference/texty.md` – **jak psát texty na web** (krátce, bez žargonu, pro hosta; platí pro vše, co jde na web),
   `reference/soukromi.md` – soukromí
 - `reference/pomocnici.md` – pomocníci: Opus u rukopisů, hostitel bez volby modelu, jeden na portál

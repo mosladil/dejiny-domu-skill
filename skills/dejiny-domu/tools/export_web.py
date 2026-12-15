@@ -477,6 +477,8 @@ def main():
                            full=os.path.exists(os.path.join(ZDROJE, d["img"] + ".jpg")), **udaje_snimku(d), **rozmery_snimku(d["img"]))
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
 
+    import lide   # stránky Jména a Statistiky (data/lide.json, reference/lide.md); bez dat site nemění
+    lide.pridej(site, DATA)
     write(os.path.join(WEB, "src", "data", "site.json"), json.dumps(site, ensure_ascii=False, indent=1))
     gen_dir = os.path.join(WEB, "src", "generated")
     for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md")):

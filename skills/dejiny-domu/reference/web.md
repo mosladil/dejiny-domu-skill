@@ -39,6 +39,7 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
  "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší zmínka", "text": "1351 – …"}],
  "texty": {"domy": "Úvodní věta stránky Domy", "pribehy": "Úvodní věta stránky Příběhy"},
  "nahled": {"port": 4329, "jmena": ["dum.domaci-sit"]},
+ "lide": {"poznamky": {"matky": "Výklad k číslům"}, "zijici": false},
  "novinky": false,
  "verejny": false
 }
@@ -74,6 +75,7 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
 - `texty`: vlastní úvodní věta stránek Domy a Příběhy, když výchozí nesedí (čísla domů se neměnila, jiné prameny).
 - `nahled`: port náhledu (víc projektů na jednom počítači) a jména, pod kterými ho smí otevřít ostatní v domácí síti
   (`astro preview --host`). Na nasazený web vliv nemá. Upravuj tady, ne v `astro.config.mjs`, ať aktualizace nemá konflikt.
+- `lide`: stránky Jména a Statistiky, viz `lide.md`.
 - `novinky`: `false` = majitel novinky nechce – export stránku „Co je nového“ ani blok na úvodu nevytvoří a Claude
   se na ně už neptá (Novinky níž).
 - `indexovat`: `true` = vyhledávače smí web najít. Bez něj má každá stránka `noindex` (výchozí, chrání soukromí

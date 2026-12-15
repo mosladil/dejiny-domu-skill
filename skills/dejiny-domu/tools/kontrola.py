@@ -299,6 +299,11 @@ def main():
             warn.append("hlavní dům má už 4+ držitele – je čas napsat příběh domu "
                         "(data/pribeh.md, reference/pribehy.md); koncept nejdřív ukaž uživateli v chatu")
 
+    import lide   # jména a statistiky (reference/lide.md)
+    e2, w2 = lide.kontrola(jload("lide.json", {}), jload("pocty.json", {}), D, keys)
+    err += e2
+    warn += w2
+
     # podmínky archivů: obrázky, které se bez souhlasu nesmí zveřejnit (tools/podminky.py, reference/podminky.md)
     import podminky
     platne, odmitnute = podminky.doplnky()

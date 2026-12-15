@@ -1,0 +1,132 @@
+---
+// Statistiky domu. Myšlenka a graf ze stránky Statistiky ve skillu rodokmen (PR #243, arcao, MIT); počítá tools/lide.py.
+import Base from '../../layouts/Base.astro';
+import Hist from '../../components/Hist.astro';
+import Osoba from '../../components/Osoba.astro';
+import RecLinks from '../../components/RecLinks.astro';
+import { lide, pocet, cislo, roky, soucet, grafMZ, nejvic } from '../../lib/lide.js';
+import { houses, velke, pojmy } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return lide ? [{ params: { index: undefined } }] : [];   // bez dat se stránka nevytvoří
+}
+const { cisla: c, narozeni, matky, umrti, svatby, osud, delka, povolani, odkud, domacnosti, obec, poznamky: pozn, min } = lide;
+const jeden = lide.domy.length === 1;
+const cpDomu = (k) => Object.values(houses).find((h) => h.key === k)?.cp ?? k;
+const vDome = jeden ? `v domě čp. ${cpDomu(lide.domy[0])}` : 'v domech, o kterých tu píšeme';
+const n = (l) => osud.find((o) => o.label === l)?.vals.reduce((a, b) => a + b, 0) ?? 0;
+const zname = c.narozeni - n('nevíme');
+const deti = ['chlapci', 'dívky'];
+const zvirata = lide.zvirata.filter((z) => domacnosti.some((d) => d.zvirata?.[z] != null));
+const mesNar = nejvic(narozeni.mesice), mesUmr = nejvic(umrti.mesice);
+const bezNarozeni = narozeni.desetileti.filter((r) => soucet([r]) === 0).map((r) => r.label);
+const show = {
+  rodiny: lide.rodiny.length > 1, narozeni: c.narozeni >= min, matky: matky.length > 0, deti: zname >= min, umrti: c.umrti >= min,
+  svatby: svatby.vek.length > 0, povolani: povolani.length >= 3, domacnosti: domacnosti.length > 0, obec: obec.length > 1,
+};
+const obsah = [['rodiny', 'Rodiny'], ['narozeni', 'Narození'], ['matky', 'Matky'], ['deti', 'Osud dětí'], ['umrti', 'Úmrtí'], ['svatby', 'Svatby'],
+  ['povolani', 'Čím se živili'], ['domacnosti', 'Lidé a zvířata'], ['obec', velke(pojmy.misto)]].filter(([id]) => show[id]);
+---
+<Base title="Statistiky">
+  <h1>Statistiky</h1>
+  <p class="lead">Co o lidech {vDome} prozradí čísla: kolik se tu narodilo dětí, kolik žen tu rodilo, v kolika letech lidé umírali a čím se živili.</p>
+  <div class="stats">
+    <div><strong>{c.lidi}</strong> {c.lidi >= 2 && c.lidi <= 4 ? 'lidé, které známe jménem' : 'lidí, o kterých víme'}</div>
+    <div><strong>{c.narozeni}</strong> narozených dětí{c.narozeni > c.dolozeno && `, z toho ${c.dolozeno} doloženo`}</div>
+    <div><strong>{c.matky}</strong> {c.matky === 1 ? 'žena tu rodila' : c.matky < 5 ? 'ženy tu rodily' : 'žen tu rodilo'}</div>
+    <div><strong>{c.umrti}</strong> úmrtí v domě</div>
+  </div>
+  <p class="small muted">Počítáme jen to, co jsme našli. Z některých období prameny chybí, lidí i dětí tu tedy bylo víc. Klepnutím na řádek grafu uvidíte, o koho jde.{lide.skryto > 0 && ` Lidi, kteří mohou žít, nepočítáme (${lide.skryto}).`}</p>
+  <ul class="st-obsah small">{obsah.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+
+  {show.rodiny && <>
+  <h2 id="rodiny">Rodiny v domě</h2>
+  {pozn.rodiny && <p>{pozn.rodiny}</p>}
+  <div class="table-box"><table class="st-tab">
+    <thead><tr><th>Rodina</th><th>V domě doložena</th><th>Lidí</th><th>Narozeno</th><th>Zemřelo</th></tr></thead>
+    <tbody>{lide.rodiny.map((r) => <tr><td>{velke(r.nazev)}</td><td>{r.nazev === 'ostatní' ? '' : roky(r.od, r.do)}</td><td>{r.kdo.length}</td><td>{r.narozeno || '–'}</td><td>{r.zemrelo || '–'}</td></tr>)}</tbody>
+  </table></div>
+  </>}
+
+  {show.narozeni && <>
+  <h2 id="narozeni">Narození</h2>
+  <p>Známe {pocet(c.narozeni, 'dítě narozené', 'děti narozené', 'dětí narozených')} {vDome}: {pocet(c.chlapci, 'chlapce', 'chlapce', 'chlapců')} a {pocet(c.divky, 'dívku', 'dívky', 'dívek')}.{c.narozeni > c.dolozeno && ` U ${c.dolozeno} to říká přímo některý zápis, u ostatních je to nejspíš tak.`}{mesNar && ` Nejvíc narození připadá na ${mesNar.kde} (${mesNar.n}).`}</p>
+  {pozn.narozeni && <p>{pozn.narozeni}</p>}
+  <h3>Po desetiletích</h3>
+  <Hist {...grafMZ(narozeni.desetileti, deti)} />
+  {bezNarozeni.length > 0 && <p class="small muted">Prázdný řádek znamená, že z těch let žádné narození neznáme. Nemusí to znamenat, že se tu nikdo nenarodil.</p>}
+  {narozeni.mesice.length > 0 && <><h3>Po měsících</h3><Hist {...grafMZ(narozeni.mesice, deti)} /></>}
+  <p class="small muted">Kde známe jen den křtu, počítáme ten. Křtilo se obvykle hned nebo druhý den.</p>
+  </>}
+
+  {show.matky && <>
+  <h2 id="matky">Matky</h2>
+  <p>{velke(vDome)} {c.matky === 1 ? 'rodila' : c.matky < 5 ? 'rodily' : 'rodilo'} {pocet(c.matky, 'žena, kterou', 'ženy, které', 'žen, které')} známe jménem.{matky[0].deti > 1 && <> Nejvíc dětí tu měla <Osoba id={matky[0].id} />: {matky[0].deti}.</>}{c.bez_matky > 0 && ` U ${pocet(c.bez_matky, 'dítěte', 'dětí', 'dětí')} matku neznáme.`}</p>
+  {pozn.matky && <p>{pozn.matky}</p>}
+  <div class="table-box"><table class="st-tab">
+    <thead><tr><th>Matka</th><th>Dětí v domě</th><th>Kdy</th><th>Její věk</th><th>Zemřelo do 1 roku</th></tr></thead>
+    <tbody>{matky.map((m) => <tr><td><Osoba id={m.id} /></td><td>{m.deti}</td><td>{roky(m.od, m.do)}</td><td>{m.vek_od == null ? '?' : `${m.asi ? 'asi ' : ''}${roky(m.vek_od, m.vek_do)}`}</td><td>{m.zemrelo || '–'}</td></tr>)}</tbody>
+  </table></div>
+  {lide.vek_matek.length > 0 && <><h3>Kolik bylo matce, když se dítě narodilo</h3><Hist rows={lide.vek_matek} /></>}
+  </>}
+
+  {show.deti && <>
+  <h2 id="deti">Osud dětí narozených v domě</h2>
+  <p>U {zname} z {c.narozeni} dětí víme, jestli přežily dětství. {pocet(n('do 1 roku'), 'zemřelo', 'zemřely', 'zemřelo')} do jednoho roku, {n('1–14 let')} později v dětství a {n('dospělost')} prokazatelně dospělo.{n('nevíme') > 0 && ` Další osud ${n('nevíme')} dětí neznáme.`}</p>
+  {pozn.deti && <p>{pozn.deti}</p>}
+  <Hist {...grafMZ(osud, deti)} />
+  </>}
+
+  {show.umrti && <>
+  <h2 id="umrti">Úmrtí</h2>
+  <p>Známe {c.umrti} úmrtí {vDome}.{delka.n_muzi >= 3 && delka.n_zeny >= 3 && ` Kdo se dožil aspoň 15 let, žil v průměru ${cislo(Math.round(delka.muzi))} let (muži, ${delka.n_muzi}) a ${cislo(Math.round(delka.zeny))} let (ženy, ${delka.n_zeny}).`}{mesUmr && ` Nejvíc úmrtí připadá na ${mesUmr.kde} (${mesUmr.n}).`}</p>
+  {pozn.umrti && <p>{pozn.umrti}</p>}
+  {umrti.s_vekem >= min && <><h3>V jakém věku</h3><Hist {...grafMZ(umrti.vek)} /></>}
+  <h3>Po desetiletích</h3>
+  <Hist {...grafMZ(umrti.desetileti)} />
+  {umrti.mesice.length > 0 && <><h3>Po měsících</h3><Hist {...grafMZ(umrti.mesice)} /></>}
+  {soucet(umrti.priciny) >= min && <><h3>Příčiny, jak je psala matrika</h3><Hist rows={umrti.priciny} labelW="min(13rem, 42%)" /></>}
+  </>}
+
+  {show.svatby && <>
+  <h2 id="svatby">Svatby</h2>
+  <p>Známe {pocet(c.svatby, 'svatbu', 'svatby', 'svateb')} lidí z domu{c.svatby_v_dome > 0 && `, ${c.svatby_v_dome} z nich přímo v domě`}.{svatby.muzi && svatby.zeny && ` Průměrný věk při svatbě: muži ${cislo(Math.round(svatby.muzi))} let, ženy ${cislo(Math.round(svatby.zeny))} let.`}</p>
+  {pozn.svatby && <p>{pozn.svatby}</p>}
+  <h3>Věk při svatbě</h3>
+  <Hist {...grafMZ(svatby.vek)} />
+  <p class="small muted">U každého počítáme první svatbu, kterou známe. Kde je rok narození jen odhad, může být věk o několik let jiný.</p>
+  </>}
+
+  {show.povolani && <>
+  <h2 id="povolani">Čím se živili</h2>
+  {pozn.povolani && <p>{pozn.povolani}</p>}
+  <Hist rows={povolani} labelW="min(13rem, 42%)" />
+  <p class="small muted">Kdo je v pramenech psaný s víc povoláními, počítá se u každého.</p>
+  {soucet(odkud) >= min && <><h3>Odkud do domu přišli</h3><Hist rows={odkud} labelW="min(13rem, 42%)" /></>}
+  </>}
+
+  {show.domacnosti && <>
+  <h2 id="domacnosti">Lidé a zvířata v domě</h2>
+  {pozn.domacnosti && <p>{pozn.domacnosti}</p>}
+  <div class="table-box"><table class="st-tab">
+    <thead><tr><th>Rok</th>{!jeden && <th>Dům</th>}<th>Lidí</th>{zvirata.map((z) => <th>{velke(z)}</th>)}<th>Pramen</th></tr></thead>
+    <tbody>{domacnosti.map((d) => <tr><td>{d.rok}</td>{!jeden && <td>čp. {cpDomu(d.dum)}</td>}<td>{d.lidi ?? '?'}</td>{zvirata.map((z) => <td>{d.zvirata ? d.zvirata[z] ?? '–' : '?'}</td>)}<td>{d.r?.length ? <RecLinks ids={d.r} /> : d.zdroj}</td></tr>)}</tbody>
+  </table></div>
+  <p class="small muted">Otazník: pramen to neuvádí nebo ho ještě nemáme přečtený.</p>
+  </>}
+
+  {show.obec && <>
+  <h2 id="obec">{velke(pojmy.misto)} kolem domu</h2>
+  {pozn.obec && <p>{pozn.obec}</p>}
+  <div class="table-box"><table class="st-tab">
+    <thead><tr><th>Rok</th><th>Domů</th><th>Obyvatel</th><th>Na jeden dům</th><th>Pramen</th></tr></thead>
+    <tbody>{obec.map((o) => <tr><td>{o.rok}</td><td>{o.domu ?? '?'}</td><td>{o.lidi ?? '?'}</td><td>{o.domu && o.lidi ? cislo(Math.round((o.lidi / o.domu) * 10) / 10) : '–'}</td><td>{o.r?.length ? <RecLinks ids={o.r} /> : o.zdroj}</td></tr>)}</tbody>
+  </table></div>
+  </>}
+</Base>
+<style>
+  .st-obsah { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; list-style: none; padding: 0; margin: 1rem 0 0; }
+  h3 { margin: 1.6rem 0 0.4rem; }
+  .st-tab { max-width: 60rem; }
+  .st-tab th, .st-tab td { padding: 0.4rem 0.7rem; text-align: left; vertical-align: top; }
+</style>

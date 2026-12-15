@@ -1,0 +1,124 @@
+"""Testy tools/lide.py: počítání jmen a statistik z data/lide.json (smyšlení lidé z Horní Lhoty), export a kontrola."""
+import json, os, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_nastroje import DOMY, Projekt, SKILL
+sys.path.insert(0, os.path.join(SKILL, "tools"))
+import lide  # noqa: E402
+
+
+def o(jmeno, pohlavi, nar=None, umr=None, vek=None, **k):
+    p = dict(jmeno=jmeno, prijmeni="Novák" if pohlavi == "M" else "Nováková", pohlavi=pohlavi, rodina="Novákovi", **k)
+    if nar:
+        p["narozeni"] = dict(datum=nar, dum="12", st="doc")
+    if umr:
+        p["umrti"] = dict(datum=umr, dum="12", **({"vek": vek} if vek else {}))
+    return p
+
+
+RODINA = {
+    "jan": o("Jan", "M", umr="3. 2. 1850", vek="60 let", povolani=["tkadlec"], svatby=[dict(datum="1812", s="anna", dum="12")]),
+    "anna": dict(o("Anna", "Z"), rodne="Dvořáková", narozeni=dict(datum="1790"), svatby=[dict(datum="1812", s="jan", dum="12")]),
+    "d1": o("Jan", "M", "5. 1. 1813", "20. 1. 1813", otec="jan", matka="anna"),
+    "d2": o("Jan Evangelista", "M", "1. 6. 1814", otec="jan", matka="anna"),
+    "d3": o("Marie", "Z", "2. 6. 1816", "1. 1. 1820", otec="jan", matka="anna"),
+    "d4": o("Anna", "Z", "3. 6. 1818", otec="jan", matka="anna", svatby=[dict(datum="3. 6. 1840", s_kym="Josef Dvořák")]),
+    "d5": o("Josef", "M", "9. 10. 1820", otec="jan", matka="anna"),
+    "d6": o("Barbora", "Z", "1841", matka="d4"),
+    "tomas": o("Tomáš", "M", dolozen="1880"),
+    "ema": o("Ema", "Z", dolozen="1890"),
+}
+
+
+class Pocty(unittest.TestCase):
+    def test_datum(self):
+        self.assertEqual(lide.datum("15. 11. 1776"), dict(y=1776, m=11, d=15, presne=True))
+        self.assertEqual(lide.datum("11/1776")["m"], 11)
+        self.assertFalse(lide.datum("asi 1746")["presne"])
+        self.assertIsNone(lide.datum("31. 2. 1800"))
+        self.assertIsNone(lide.datum("neznámo"))
+
+    def test_vek_z_textu(self):
+        self.assertEqual(lide.vek_z_textu("64 let"), 64)
+        self.assertAlmostEqual(lide.vek_z_textu("1 rok a 6 měsíců"), 1.5)
+        self.assertLess(lide.vek_z_textu("14 týdnů"), 0.3)
+        self.assertEqual(lide.vek_z_textu("1 hodina"), 0)
+        self.assertIsNone(lide.vek_z_textu(None))
+
+    def test_souhrn(self):
+        s = lide.spocti(RODINA, {}, letos=2026)
+        c = s["cisla"]
+        self.assertEqual((c["lidi"], c["narozeni"], c["chlapci"], c["divky"], c["matky"], c["umrti"]), (10, 6, 3, 3, 2, 3))
+        self.assertEqual((c["svatby"], c["svatby_v_dome"]), (2, 1))   # svatba zapsaná u obou manželů je jedna
+        anna = s["matky"][0]
+        self.assertEqual((anna["id"], anna["deti"], anna["vek_od"], anna["vek_do"], anna["zemrelo"]), ("anna", 5, 23, 30, 1))
+        osud = {r["label"]: sum(r["vals"]) for r in s["osud"]}
+        self.assertEqual(osud, {"do 1 roku": 1, "1–14 let": 1, "dospělost": 1, "nevíme": 3})
+
+    def test_jmena(self):
+        j = lide.spocti(RODINA, {}, letos=2026)["jmena"]
+        self.assertEqual(j["muzi"][0], dict(jmeno="Jan", pocet=3, narozeno=2, kdo=["jan", "d1", "d2"]))
+        self.assertEqual(j["dedeni"], dict(synove=3, po_otci=2, dcery=3, po_matce=1, po_sourozenci=["d2"]))
+
+    def test_desetileti_i_prazdna(self):
+        r = lide.spocti(RODINA, {}, letos=2026)["narozeni"]["desetileti"]
+        self.assertEqual([x["label"] for x in r], ["1810–1819", "1820–1829", "1830–1839", "1840–1849"])
+        self.assertEqual(r[2]["vals"], [0, 0, 0])
+
+    def test_kdo_muze_zit_se_nepocita(self):
+        s = dict(RODINA, zivy=o("Petr", "M", "1980"))
+        self.assertNotIn("zivy", lide.spocti(s, {}, letos=2026)["osoby"])
+        self.assertEqual(lide.spocti(s, {}, letos=2026)["skryto"], 1)
+        self.assertIn("zivy", lide.spocti(s, {}, zijici=True, letos=2026)["osoby"])
+
+    def test_provdana_dcera_se_narodila_u_rodicu(self):
+        s = dict(RODINA, d4=dict(RODINA["d4"], rodina="Dvořákovi", rodne="Nováková", dolozen="1841–1845"))
+        r = {x["nazev"]: x for x in lide.spocti(s, {}, letos=2026)["rodiny"]}
+        self.assertEqual((r["Novákovi"]["narozeno"], r["Dvořákovi"]["narozeno"]), (6, 0))
+        self.assertEqual((r["Dvořákovi"]["od"], r["Dvořákovi"]["do"]), (1841, 1845))
+
+    def test_malo_lidi(self):
+        self.assertIsNone(lide.spocti({"jan": RODINA["jan"]}, {}))
+
+    def test_kontrola(self):
+        spatne = {"a": dict(jmeno="A", pohlavi="F", matka="x", r=["neni"], narozeni=dict(datum="1800", dum="99")),
+                  "b": dict(jmeno="B", pohlavi="M", narozeni=dict(datum="1800"), umrti=dict(datum="1790"), barva=1)}
+        err = "\n".join(lide.kontrola(spatne, {"p": dict(rok="1880", zvirata={"velbloud": 1})}, {"12"}, set())[0])
+        for text in ("pohlavi", "matka „x“", "zápis „neni“", "dům „99“", "úmrtí je před", "barva", "velbloud"):
+            self.assertIn(text, err)
+        self.assertEqual(lide.kontrola(RODINA, {}, {"12"}, set()), ([], []))
+
+
+class NaWebu(Projekt):
+    def pis(self, nazev, data):
+        with open(self.path("data", nazev), "w", encoding="utf-8") as f:
+            f.write(data if isinstance(data, str) else json.dumps(data, ensure_ascii=False))
+
+    def site(self):
+        p = self.nastroj("export_web.py")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        return json.loads(self.text("web", "src", "data", "site.json"))
+
+    def test_bez_dat_se_nic_nezmeni(self):
+        self.pis("domy.py", DOMY.replace(', r=["lhota_scitani_cp12_1890"]', ""))
+        s = self.site()
+        self.assertNotIn("lide", s)
+        self.assertNotIn("navic", s["config"].get("menu") or {})
+
+    def test_s_daty_pribudou_stranky(self):
+        self.pis("domy.py", DOMY.replace(', r=["lhota_scitani_cp12_1890"]', ""))
+        self.pis("lide.json", RODINA)
+        self.pis("web.json", {"nazev": "x", "lide": {"poznamky": {"matky": "Obě Anny."}}})
+        s = self.site()
+        self.assertEqual([x["url"] for x in s["config"]["menu"]["navic"]], ["/jmena/", "/statistiky/"])
+        self.assertEqual(s["lide"]["poznamky"], {"matky": "Obě Anny."})
+        self.assertIn("6 dětí", self.nastroj("lide.py").stdout)
+
+    def test_zapis_a_kontrola(self):
+        self.pis("domy.py", DOMY.replace(', r=["lhota_scitani_cp12_1890"]', ""))
+        p = self.nastroj("zapis.py", "lide", "jan", "-", vstup=json.dumps({"jmeno": "Jan", "pohlavi": "X"}))
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("pohlavi musí být", self.nastroj("kontrola.py").stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
