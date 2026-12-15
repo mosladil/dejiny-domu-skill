@@ -357,6 +357,15 @@
       "proc": "ochrana Anubis (proof-of-work) – nástroj by ji musel obejít (10. 11. 2026)",
       "jinak": "Uživatel hledá německý název obce, otevře stránku okresu (Bezirk …) a pošle text (Ctrl+A, Ctrl+C): literatura i brožury vsí mimo DNB, Heimatkreis a Ortsbetreuer obce."
     },
+    "www.deutschefotothek.de": {
+      "nazev": "Deutsche Fotothek (SLUB Dresden)", "dotazy": false, "obrazky": false, "vyrez": "ano",
+      "proc": "ochrana Anubis vrací Claude-User „Access Denied“ (web AI agenta nechce), stejně jako GenWiki (15. 12. 2026)",
+      "jinak": "Dům přímo u saské nebo pruské hranice: uživatel hledá list podle sousední saské obce (`…/gallery/freitext/Section <obec>`), mapy 1 : 25 000 1870–1930, českou stranu kreslí jen některá vydání. Licence PDM, výřez smí i do PDF."
+    },
+    "fotothek.slub-dresden.de": {
+      "nazev": "Deutsche Fotothek, server dlaždic", "dotazy": false, "obrazky": false, "vyrez": "ano",
+      "proc": "robots.txt zakazuje všem (15. 12. 2026)", "jinak": "Viz www.deutschefotothek.de: snímek stáhne uživatel."
+    },
     "gov.genealogy.net": {
       "nazev": "GOV – Geschichtliches Ortsverzeichnis (Verein für Computergenealogie)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "ochrana Anubis vrací Claude-User „Access Denied“ (web AI agenta nechce), stejně jako GenWiki (6. 12. 2026)",

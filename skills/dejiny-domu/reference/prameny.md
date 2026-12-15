@@ -248,6 +248,7 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
    **III. vojenské mapování**: topografická sekce 1 : 25 000 (`D1_21__…`, originál 1876–80 i pozdější vydání do 1953)
    a speciální mapa 1 : 75 000 (`D1_22__…`, ~20 vydání 1875–1952); **topografická mapa S-1952** 1 : 10 000 a 1 : 25 000
    (`D7_…`, 50.–60. léta, budovy vidět). Vypíše id rastrů pro `export nonstable <id>`.
+   Dům přímo u saské nebo pruské hranice: saské a pruské listy 1 : 25 000 v Deutsche Fotothek, hledá uživatel (`podminky.md`).
    Čísla popisná v nich zpravidla nejsou, jen parcely. Listy vojenských map nejsou georeferencované: okolní názvy
    ukáže `cuzk_archiv.py mapa vm3 "Osada čp" vm3.jpg 1000 1000` (speciální mapa CENIA, jen ke čtení), ves na listu
    najdi `prehled`/`export` po částech (podíly 0–1). Sekce je mapa celé vsi s budovami, cestami a mlýny kolem 1880,
