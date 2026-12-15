@@ -605,7 +605,11 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   a z odpovědi celá adresa `https://images.soalitomerice.cz/…/dao/images/<složka>/<uuid>.jpg` (složka se mění i v knize,
   adresu neskládej). `showZoomify` volej z otevřeného detailu téhož svazku. Odpověď bez adresy („Server Exception“,
   HTTP 200, ~2,8 kB) je chyba aplikace, ne blok: v některých dnech u třetiny dotazů, jindy vůbec (11–12/2026). Zopakuj
-  po 5–10 s, nejvýš 4×, pak detail načti znovu. Adresy celého svazku nesbírej, každá je dotaz na aplikaci (limit níže).
+  po 5–10 s, nejvýš 4×, pak detail načti znovu. Když ani to nepomůže, nebo detail téhož svazku otevřený nemáš, použij
+  `fetch('/digitalnibadatelna/showZoomifySeparate?imageNumberSeparate=<číslo>&myEntityUuid=<entita>&myImageUuid=<id>')`
+  (stejná aplikace jako ZA Opava), odpověď nese tutéž adresu obrázku. Proč: nezávisí na posledním hledání ani
+  otevřeném detailu, stačí platná relace. Entitu a id snímků si proto ulož hned po otevření svazku do
+  `pracovni/<svazek>/`. Adresy celého svazku nesbírej, každá je dotaz na aplikaci (limit níže).
 - Snímky stahuj nástrojem `python3 -I tools/soal_zoomify.py "<celá adresa>" <zmenšení> pracovni/x.jpg` (cookies nepotřebuje):
   `3`–`5` (1–6 dlaždic; větší číslo = nejmenší náhled) jen rozvržení stránky (tabulka, prázdná strana, změna oddílu), text
   nepřečteš; `2` (~12 dlaždic) na hledání oddílu a roku, `1` (~42) na procházení zápisů (čísla domů, jména a rodiče
