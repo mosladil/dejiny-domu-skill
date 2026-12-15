@@ -65,6 +65,10 @@ class DekodujTest(unittest.TestCase):
                   "\ufeff".encode("utf-8") + t.encode("utf-8")):
             self.assertEqual(kramerius.dekoduj(b), t)
 
+    def test_utf16_prevedene_jako_utf8(self):   # KVK Liberec: bajty nad 127 nahradil U+FFFD (Reichenberger Zeitung 1930)
+        b = "\ufeffGemeinden für Häuser".encode("utf-16-le").decode("utf-8", "replace").encode("utf-8")
+        self.assertEqual(kramerius.dekoduj(b), "Gemeinden f?r H?user")
+
 
 class JinaKnihovnaTest(unittest.TestCase):
     """Výpadek ČDK a knihovny mimo ni (KVK Liberec): bez sítě, get() nahrazený."""
@@ -140,6 +144,14 @@ class JinaKnihovnaTest(unittest.TestCase):
         with self.assertRaises(SystemExit) as konec:
             self.spust(kramerius.text, pid)
         self.assertIn("ani NK", str(konec.exception))
+
+    def test_text_strana_bez_ocr(self):   # veřejná strana, kterou OCR nikdo nemá: 404 není „neveřejná“
+        pid = STRANKA["pid"]
+        self.nahrad([(kramerius.CDK, {"response": {"docs": []}}), (KVK + "search", {"response": {"docs": [STRANKA]}}),
+                     ("https://kramerius.", 404)])
+        with self.assertRaises(SystemExit) as konec:
+            self.spust(kramerius.text, pid)
+        self.assertIn("nemá OCR", str(konec.exception))
 
     def test_stranky_verejne_v_neverejne_knize(self):   # kniha bez licence, strany „public“ (KVK Liberec)
         kniha = "uuid:00000000-0000-0000-0000-00000000000a"

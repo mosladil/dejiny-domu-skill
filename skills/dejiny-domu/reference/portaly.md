@@ -902,6 +902,12 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
   KVK Liberec `--knihovna kvkli`, KK Vysočiny `kkvhb`, JVK České Budějovice `cbvk`, SVK Plzeň `svkpk`
   a MSVK Ostrava `svkos` (`vse` = ČDK i ony). Když nástroj hlásí,
   že knihovny zůstaly neprohledané, nález tam není vyloučený: zopakuj později, nebo hledej ručně.
+- **Nula zásahů neznamená, že ročník nemá OCR.** Fulltextový index nemusí znát celé ročníky, i když text stran
+  existuje (KVK Liberec, Reichenberger Zeitung: 1861–1901, 1928, 1930–1931 a 1934–1938 nevrátí ani „und“; strana
+  z 1930 text má, z 1870 ne). Podezřelá je nula u běžného slova nebo v letech, kdy titul jinak nálezy má: ověř
+  `kramerius.py text <pid strany>` u jedné strany ročníku. Bez indexu se hledá jen čtením stran, tak čti čísla
+  z období, které k domu potřebuješ, ne celý titul, a jen kde knihovna soustavné stahování nezakazuje (`podminky.md`).
+  **Proč:** nula vypadá jako „obec v novinách není“ a pramen se odepíše.
 - **Regionální noviny obce** (okresní a krajské týdeníky, nejbližší město; které obec zmiňují, ukáže `--tituly`):
   NK často nemá všechny ročníky, krajská knihovna může mít víc a veřejně (Reichenberger Zeitung: NK 40 ročníků,
   Kramerius KVK Liberec 79). Než v titulu

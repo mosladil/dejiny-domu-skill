@@ -176,6 +176,10 @@ def dekoduj(b):
     if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
         return b.decode("utf-16", "replace")
     if len(b) > 1 and b.count(0) > len(b) // 4:   # bez BOM: každý druhý bajt nula
+        # UTF-16 převedené jako UTF-8: každý bajt nad 127 (BOM, ä, ß) nahradil trojbajtový U+FFFD a text se rozsypal
+        # na „뿯½“ (KVK Liberec, Reichenberger Zeitung 1930; 15. 12. 2026). Jeden bajt „?“ vrátí zarovnání po dvou.
+        b = b.replace(b"\xef\xbf\xbd", b"?")
+        b = b[2:] if b[:2] == b"??" else b   # z BOM
         return b.decode("utf-16-le" if b[1::2].count(0) > b[::2].count(0) else "utf-16-be", "replace")
     return b.decode("utf-8-sig", "replace")
 
@@ -188,6 +192,7 @@ def text(pid, vzor=None):
                                                                               for a, _ in MIMO_CDK.values() if a != api]
     else:   # stránka z hledání v NK, kterou ČDK nezná nebo neodpovídá (Amtsblatt zur Prager Zeitung 1836; 27. 11. 2026)
         adresy = [adresa_textu(pid, ["nkp"])]
+    kody = set()
     for adresa in adresy:
         try:
             t = re.sub(r"\s+", " ", dekoduj(get(adresa)))
@@ -195,9 +200,12 @@ def text(pid, vzor=None):
         except urllib.error.HTTPError as e:
             if e.code not in (403, 404):
                 raise
+            kody.add(e.code)
     else:
         if not api:   # neveřejnou položku (403) ohlásí už slusne.py, sem dojde jen 404
             sys.exit(f"{pid}: stránku nemá ČDK ani {', '.join(MIMO_CDK)}, ani NK (nebo ČDK neodpovídá)")
+        if kody == {404}:
+            sys.exit(f"{pid}: stránka nemá OCR text (HTTP 404), přečíst jde jen obrázek")
         sys.exit(f"{pid}: text stránky není veřejný v žádné knihovně (neveřejné čte uživatel sám, reference/portaly.md → DNNT)")
     if not vzor:
         print(t)
