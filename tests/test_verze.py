@@ -6,7 +6,7 @@ SKILL = open(os.path.join(TOOLS, "..", "VERZE"), encoding="utf-8").read().strip(
 
 
 def vyssi(v):
-    a, b, c = map(int, v.split("."))
+    a, b, c = map(int, v.split("+")[0].split("."))
     return f"{a}.{b + 1}.0"
 
 
@@ -63,6 +63,13 @@ class VerzeTest(unittest.TestCase):
 
     def test_novejsi_projekt(self):
         self.assertIn("PROJEKT_NOVEJSI", self.spust(github=SKILL, projekt=vyssi(SKILL)))
+
+    def test_verze_forku(self):
+        zaklad = SKILL.split("+")[0]
+        self.assertIn("AKTUALNI", self.spust(github=zaklad, projekt=SKILL))   # originál stejné verze není novější
+        if "+" in SKILL:
+            self.assertIn("AKTUALIZUJ_PROJEKT", self.spust(github=zaklad, projekt=zaklad))
+            self.assertIn("git merge upstream/master", self.spust(github=vyssi(SKILL), projekt=SKILL, cely=True))
 
     def test_bez_site_neselze(self):
         self.assertIn("AKTUALNI", self.spust(projekt=SKILL))

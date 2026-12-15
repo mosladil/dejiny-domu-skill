@@ -1,5 +1,8 @@
 # dejiny-domu-skill
 
+Tohle je fork: každou změnu proti originálu zapiš do `FORK.md` (postup tam) a zvyš verzi `+mos.N`.
+**Proč:** při sloučení nové verze originálu je pak jasné, co je naše a co se má zachovat.
+
 ## Commity
 
 Conventional Commits, popis česky:

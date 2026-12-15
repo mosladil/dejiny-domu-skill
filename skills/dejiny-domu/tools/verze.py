@@ -28,9 +28,9 @@ DEN = 24 * 3600
 
 
 def cislo(v):
-    """„v0.10.0“ → (0, 10, 0); nesrozumitelná verze → None."""
-    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", (v or "").strip())
-    return tuple(int(x) for x in m.groups()) if m else None
+    """„v0.10.0“ → (0, 10, 0, 0), fork „0.10.0+mos.2“ → (0, 10, 0, 2); nesrozumitelná verze → None."""
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)(?:\+[a-z]+\.(\d+))?", (v or "").strip())
+    return tuple(int(x or 0) for x in m.groups()) if m else None
 
 
 def cti(cesta):
@@ -120,6 +120,9 @@ def jak_aktualizovat(skill_dir):
     if os.sep + "plugins" + os.sep in skill_dir:
         return ("jako plugin: v Claude Code `/plugin marketplace update dejiny-domu-skill`, pak restart Claude Code "
                 "(natrvalo: v /plugin zapnout automatické aktualizace)")
+    if os.path.exists(os.path.join(os.path.realpath(skill_dir), "..", "..", "FORK.md")):   # fork v gitu
+        return ("fork v gitu: ve složce forku `git fetch --all` a `git merge upstream/master`, zvýšit verzi na "
+                "<nová verze>+mos.1 (postup ve FORK.md) a restartovat Claude Code")
     return (f"ručně nakopírovaný skill ({skill_dir}): stáhnout novou verzi z https://github.com/{REPO} "
             "(Code → Download ZIP), složkou skills/dejiny-domu nahradit tu stávající a restartovat Claude Code")
 

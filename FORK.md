@@ -1,0 +1,48 @@
+# Fork mosladil/dejiny-domu-skill
+
+Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.18.0). Navíc jsou v něm úpravy
+pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze forku: `<verze vzohy>+mos.<N>` (soubor
+`skills/dejiny-domu/VERZE`).
+
+## Co je odkud
+
+| Zdroj | Co přináší |
+|---|---|
+| [PR #237 a #243](https://github.com/sarsonj/rodokmen-skill/pulls) skillu rodokmen (arcao, MIT) | předloha stránek **Jména** (`/jmena/`) a **Statistiky** (`/statistiky/`) a grafu `Hist.astro`. Výpočty jsou napsané znovu (`tools/lide.py`, `data/lide.json`, `data/pocty.json`, návod `reference/lide.md`), protože dějiny domu nemají strom předků, ale lidi, kteří v domě žili |
+| mosladil (vlastní) | **výklad ke statistikám** (`web.json → lide.poznamky`) a volba `lide.zijici` pro neveřejný web |
+| mosladil (vlastní) | texty stránek Domy a Příběhy (`web.json → texty`), port a povolená jména náhledu (`web.json → nahled`). Aktualizace projektu tak nemá konflikty v šabloně |
+| mosladil (vlastní) | neznámý držitel (`unk`) se nepočítá do počtu držitelů |
+| mosladil (vlastní) | verze forku `+mos.N` ve `verze.py`, u forku v gitu rada k aktualizaci přes `git merge upstream/master` |
+
+## V čem se fork liší od originálu
+
+- **Porta fontium**: originál nechává stahování na uživateli. Ve forku smí `portafontium.py` stahovat pro soukromé
+  nevýdělečné bádání, jen čtené snímky a jeden požadavek za 10 s (robots.txt). Zveřejnění obrázků dál jen se souhlasem
+  archivu. Pravidlo je v `tools/podminky.json`, `tools/slusne.py`, `reference/podminky.md` a `reference/portaly.md`.
+- **Bez dat se nic nemění**: stránky Jména a Statistiky, odkazy v menu a vlastní texty se objeví, až když je projekt má
+  v datech.
+
+## Verze
+
+| Verze | Datum | Co je nového |
+|---|---|---|
+| 0.18.0+mos.1 | 15. 12. 2026 | první verze forku: nastavení webu ve `web.json`, Porta fontium, stránky Jména a Statistiky, `FORK.md` |
+
+## Jak zapisovat změny
+
+Každá změna proti originálu má řádek v tabulce „Co je odkud“ (zdroj, co přináší, co se vynechalo). Mění-li chování
+originálu, i bod v části „V čem se fork liší“. Pak zvyš verzi (viz níže) a přidej řádek do tabulky „Verze“. Údaje
+z konkrétního projektu (obec, číslo domu, jména) sem nepatří, fork je veřejný.
+
+## Aktualizace
+
+```bash
+git remote add upstream https://github.com/vzoha/dejiny-domu-skill.git      # jednou
+git config rerere.enabled true
+git fetch --all
+git merge upstream/master        # nová verze originálu
+```
+
+Po sloučení zvyš verzi (např. `0.19.0+mos.1`) na třech místech: `skills/dejiny-domu/VERZE`,
+`.claude-plugin/plugin.json` a README. Pak spusť testy (`python3 -m unittest discover tests`, chtějí Pillow) a nástroje
+v projektu obnov přes `python3 -I skills/dejiny-domu/tools/novy_projekt.py <složka projektu>`.
