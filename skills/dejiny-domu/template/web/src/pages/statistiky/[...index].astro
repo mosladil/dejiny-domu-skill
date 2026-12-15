@@ -4,16 +4,18 @@ import Base from '../../layouts/Base.astro';
 import Hist from '../../components/Hist.astro';
 import Osoba from '../../components/Osoba.astro';
 import RecLinks from '../../components/RecLinks.astro';
-import { lide, pocet, cislo, roky, soucet, grafMZ, nejvic } from '../../lib/lide.js';
+import Prepinac from '../../components/Prepinac.astro';
+import { stranky, vDome as kde, pocet, cislo, roky, soucet, grafMZ, nejvic } from '../../lib/lide.js';
 import { houses, velke, pojmy } from '../../lib/data.js';
 
 export function getStaticPaths() {
-  return lide ? [{ params: { index: undefined } }] : [];   // bez dat se stránka nevytvoří
+  return stranky();   // bez dat se stránka nevytvoří
 }
+const { lide } = Astro.props;
 const { cisla: c, narozeni, matky, umrti, svatby, osud, delka, povolani, odkud, domacnosti, obec, poznamky: pozn, min } = lide;
 const jeden = lide.domy.length === 1;
 const cpDomu = (k) => Object.values(houses).find((h) => h.key === k)?.cp ?? k;
-const vDome = jeden ? `v domě čp. ${cpDomu(lide.domy[0])}` : 'v domech, o kterých tu píšeme';
+const vDome = kde(lide);
 const n = (l) => osud.find((o) => o.label === l)?.vals.reduce((a, b) => a + b, 0) ?? 0;
 const zname = c.narozeni - n('nevíme');
 const deti = ['chlapci', 'dívky'];
@@ -29,6 +31,7 @@ const obsah = [['rodiny', 'Rodiny'], ['narozeni', 'Narození'], ['matky', 'Matky
 ---
 <Base title="Statistiky">
   <h1>Statistiky</h1>
+  <Prepinac stranka="statistiky" dum={lide.dum} />
   <p class="lead">Co o lidech {vDome} prozradí čísla: kolik se tu narodilo dětí, kolik žen tu rodilo, v kolika letech lidé umírali a čím se živili.</p>
   <div class="stats">
     <div><strong>{c.lidi}</strong> {c.lidi >= 2 && c.lidi <= 4 ? 'lidé, které známe jménem' : 'lidí, o kterých víme'}</div>

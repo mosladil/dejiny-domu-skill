@@ -95,7 +95,7 @@ def muze_zit(p, letos):
     if p.get("umrti"):
         return False
     n = narozen(p)
-    roky = [n["y"]] if n else [d["y"] for d in (datum(x) for x in [p.get("dolozen"), *(s.get("datum") for s in p.get("svatby", []))]) if d]
+    roky = [n["y"]] if n else [d["y"] for d in (datum(x) for x in [dolozen(p), *(s.get("datum") for s in p.get("svatby", []))]) if d]
     return not roky or max(roky) > letos - MOZNA_ZIJE
 
 
@@ -135,7 +135,10 @@ def kontrola(lide, pocty, domy, zapisy):
                 err.append(f"{kde}: {co}: dům „{u['dum']}“ není v domy.py")
             if co == "svatba" and u.get("s") and u["s"] not in lide:
                 err.append(f"{kde}: svatba: „{u['s']}“ v lide.json není (jméno cizího člověka patří do s_kym)")
-        for d in p.get("domy", []):
+        for s in p.get("svatby", []):
+            if s.get("z_domu") and s["z_domu"] not in domy:
+                err.append(f"{kde}: svatba: dům „{s['z_domu']}“ není v domy.py")
+        for d in [*p.get("domy", []), *(p["dolozen"] if isinstance(p.get("dolozen"), dict) else [])]:
             if d not in domy:
                 err.append(f"{kde}: dům „{d}“ není v domy.py")
         for r in p.get("r", []):
@@ -158,6 +161,36 @@ def kontrola(lide, pocty, domy, zapisy):
         if cizi := set(x.get("zvirata", {})) - set(ZVIRATA):
             err.append(f"pocty.json {i}: neznámé zvíře {', '.join(sorted(cizi))} (znám: {', '.join(ZVIRATA)})")
     return err, warn
+
+
+def dolozen(p, dum=None):
+    """Kdy je člověk v domě doložený. `dolozen` je text, nebo {klíč domu: text} u toho, kdo žil ve více domech."""
+    d = p.get("dolozen")
+    if isinstance(d, dict):
+        return str(d.get(dum) or "") if dum else ", ".join(str(x) for x in d.values() if x)
+    return str(d or "")
+
+
+def domy_cloveka(p):
+    """Klíče domů, ke kterým člověk patří: `domy`, místa narození, úmrtí a svateb, `dolozen` po domech."""
+    d = p.get("dolozen")
+    return {x for x in [*p.get("domy", []), *(d if isinstance(d, dict) else []), udalost(p, "narozeni").get("dum"),
+                        udalost(p, "umrti").get("dum"), *(s.get("dum") for s in p.get("svatby", []))] if x}
+
+
+def jen_dum(lide, dum):
+    """Lidé jednoho domu; události z jiného domu zůstanou (roky, věk), ale nepočítají se jako události v tomto domě."""
+    out = {}
+    for i, p in lide.items():
+        if dum not in domy_cloveka(p):
+            continue
+        q = dict(p, domy=[dum], dolozen=dolozen(p, dum))
+        for co in ("narozeni", "umrti"):
+            if udalost(p, co).get("dum") not in (None, dum):
+                q[co] = {k: v for k, v in p[co].items() if k != "dum"}
+        q["svatby"] = [s for s in p.get("svatby", []) if (s.get("z_domu") or s.get("dum") or dum) == dum]
+        out[i] = q
+    return out
 
 
 def _pohlavi(p):
@@ -196,11 +229,15 @@ def _prumer(a):
     return round(sum(a) / len(a), 1) if a else None
 
 
-def spocti(lide, pocty, zijici=False, letos=None):
-    """Podklady obou stránek, nebo None, když je lidí málo. zijici=True: počítat i ty, kdo mohou žít (soukromý web)."""
+def spocti(lide, pocty, zijici=False, letos=None, dum=None):
+    """Podklady obou stránek, nebo None, když je lidí málo. dum = klíč domu: jen lidé a události toho domu. zijici=True: počítat i ty, kdo mohou žít (soukromý web)."""
     letos = letos or datetime.date.today().year
     skryto = {i for i, p in lide.items() if not zijici and muze_zit(p, letos)}
-    L = {i: p for i, p in lide.items() if i not in skryto}
+    vse = L = {i: p for i, p in lide.items() if i not in skryto}
+    if dum:
+        L = jen_dum(vse, dum)
+        skryto = {i for i in skryto if dum in domy_cloveka(lide[i])}
+        pocty = {i: x for i, x in pocty.items() if x.get("dum") in (None, dum)}
     if len(L) < MIN_LIDI:
         return None
     nar = [(i, p) for i, p in L.items() if udalost(p, "narozeni").get("dum")]
@@ -233,8 +270,8 @@ def spocti(lide, pocty, zijici=False, letos=None):
     osud = {k: [] for k in ("do 1 roku", "1–14 let", "dospělost", "nevíme")}
     for i, p in nar:
         v = vek_umrti(p)
-        dospel = (v is not None and v >= 15) or p.get("svatby") or any(q.get("otec") == i or q.get("matka") == i for q in L.values()) \
-            or ((d := datum(p.get("dolozen"))) and narozen(p) and d["y"] - narozen(p)["y"] >= 15)
+        dospel = (v is not None and v >= 15) or vse[i].get("svatby") or any(q.get("otec") == i or q.get("matka") == i for q in vse.values()) \
+            or ((d := datum(dolozen(vse[i]))) and narozen(p) and d["y"] - narozen(p)["y"] >= 15)
         osud["dospělost" if dospel else "nevíme" if v is None else "do 1 roku" if v < 1 else "1–14 let"].append((i, p))
 
     veky_u = [(i, p, vek_umrti(p)) for i, p in umr if vek_umrti(p) is not None]
@@ -298,7 +335,7 @@ def spocti(lide, pocty, zijici=False, letos=None):
         """Roky, kdy je rodina v domě doložená: narození a úmrtí v domě a `dolozen` (i rozsah „1848–1853“)."""
         out = []
         for i in ids:
-            out += [int(y) for y in re.findall(r"\d{4}", str(L[i].get("dolozen") or ""))]
+            out += [int(y) for y in re.findall(r"\d{4}", dolozen(L[i]))]
             out += [d["y"] for co, d in (("narozeni", narozen(L[i])), ("umrti", zemrel(L[i])))
                     if d and udalost(L[i], co).get("dum") and rod(i, co) == L[i].get("rodina")]
         return (min(out), max(out)) if out else (9999, None)
@@ -341,21 +378,32 @@ def _roky(p):
     a, b = rok(n), rok(u)
     if a and b:
         return b if a.endswith(b) else f"{a}–{b}"
-    return f"* {a}" if a else f"† {b}" if b else (f"v domě {p['dolozen']}" if p.get("dolozen") else "")
+    return f"* {a}" if a else f"† {b}" if b else (f"v domě {dolozen(p)}" if dolozen(p) else "")
 
 
 def pridej(site, data_dir):
     """Doplní do site.json klíč `lide` a stránky do menu. Bez dat (nebo s málo lidmi) nechá site beze změny."""
     lide, cfg = nacti(data_dir, "lide"), site["config"]
     nast = cfg.get("lide") if isinstance(cfg.get("lide"), dict) else {}
-    vysledek = spocti(lide, nacti(data_dir, "pocty"), zijici=nast.get("zijici") is True) if lide else None
-    if not vysledek:
+    pocty, zijici = nacti(data_dir, "pocty"), nast.get("zijici") is True
+    hlavni = str(cfg.get("hlavni_dum") or "")
+    domy = {d for p in lide.values() for d in domy_cloveka(p)} if nast.get("podle_domu") is True else set()
+    # po domech: první je hlavní dům (adresa /statistiky/), další /statistiky/<slug>/; dům s málo lidmi stránku nemá
+    po_domech = [(d, v) for d in sorted(domy, key=lambda d: (d != hlavni, d)) if (v := spocti(lide, pocty, zijici=zijici, dum=d))]
+    vysledky = po_domech or [(None, v) for v in [spocti(lide, pocty, zijici=zijici)] if v]
+    if not vysledky:
         return
     znama = {r["key"] for r in site["records"]}
-    for o in vysledek["osoby"].values():
-        o["r"] = [r for r in o["r"] if r in znama]
-    vysledek["poznamky"] = {k: str(v) for k, v in (nast.get("poznamky") or {}).items() if v}
-    site["lide"] = vysledek
+    for n, (dum, v) in enumerate(vysledky):
+        for o in v["osoby"].values():
+            o["r"] = [r for r in o["r"] if r in znama]
+        pozn = nast.get("poznamky") if not n else (nast.get("poznamky_domu") or {}).get(dum)
+        v.update(dum=dum, poznamky={k: str(x) for k, x in (pozn or {}).items() if x})
+        if n:
+            v["obec"] = []   # čísla celé obce stačí jednou, u hlavního domu
+    site["lide"] = vysledky[0][1]
+    if len(vysledky) > 1:
+        site["lide_domy"] = [v for _, v in vysledky[1:]]
     menu = dict(cfg.get("menu") or {})
     navic = menu.get("navic") if isinstance(menu.get("navic"), list) else []
     uz = {x.get("url") for x in navic if isinstance(x, dict)}
@@ -386,7 +434,17 @@ def main():
     s = spocti(lide, pocty, zijici=True)
     if not s:
         sys.exit(f"V data/lide.json je {len(lide)} lidí, stránky se ukážou od {MIN_LIDI}.")
+    domy = sorted({d for p in lide.values() for d in domy_cloveka(p)})
+    for d in domy if len(domy) > 1 else []:
+        if v := spocti(lide, pocty, zijici=True, dum=d):
+            c = v["cisla"]
+            print(f"dům {d}: {c['lidi']} lidí, narozeno {c['narozeni']} ({c['dolozeno']} doloženo), zemřelo {c['umrti']}, svateb {c['svatby']}")
+        else:
+            print(f"dům {d}: méně než {MIN_LIDI} lidí, vlastní stránku nemá")
+    if len(domy) > 1 and (bez := [i for i, p in lide.items() if not domy_cloveka(p)]):
+        print("upozornění: bez domu (doplň pole domy):", ", ".join(bez))
     c = s["cisla"]
+    print("celkem: " if len(domy) > 1 else "", end="")
     print(f"{c['lidi']} lidí; v domě narozeno {c['narozeni']} dětí ({c['dolozeno']} doloženo, {c['chlapci']} chlapců, {c['divky']} dívek), "
           f"rodilo {c['matky']} žen; zemřelo {c['umrti']}; svateb {c['svatby']}")
     if sys.argv[1:] == ["matky"]:

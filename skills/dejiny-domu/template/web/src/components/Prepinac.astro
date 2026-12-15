@@ -1,0 +1,16 @@
+---
+// Přepínač domů na stránkách Jména a Statistiky (web.json → lide.podle_domu); s jedním domem se neukáže.
+import { prepinac } from '../lib/lide.js';
+const { stranka, dum } = Astro.props;
+const domy = prepinac(stranka);
+---
+{domy.length > 1 && (
+  <nav class="prepinac" aria-label="Výběr domu">
+    {domy.map((d) => <a href={d.url} aria-current={d.dum === dum ? 'page' : undefined}>{d.nazev}</a>)}
+  </nav>
+)}
+<style>
+  .prepinac { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 1.2rem; }
+  .prepinac a { padding: 0.35rem 0.9rem; border: 1px solid var(--brown); border-radius: 999px; text-decoration: none; color: var(--brown); }
+  .prepinac a[aria-current] { background: var(--brown); color: #fff; }
+</style>

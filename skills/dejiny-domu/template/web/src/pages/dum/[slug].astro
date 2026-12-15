@@ -7,6 +7,7 @@ import Vyhrady from '../../components/Vyhrady.astro';
 import HouseMap from '../../components/HouseMap.astro';
 import Doplnky from '../../components/Doplnky.astro';
 import Gallery from '../../components/Gallery.astro';
+import { strankyDomu } from '../../lib/lide.js';
 import { docs, houses, records, dateKey, village, houseAddress, houseFullTitle, statusClass, config, mainHouse } from '../../lib/data.js';
 
 export function getStaticPaths() {
@@ -14,6 +15,7 @@ export function getStaticPaths() {
 }
 const h = houses[Astro.params.slug];
 const fotky = docs.filter((d) => d.houses.includes(h.slug));
+const [jmena, statistiky] = strankyDomu(h.key);
 const recs = h.records.filter((r) => records[r]).sort((a, b) => dateKey(records[a].date) - dateKey(records[b].date));
 ---
 <Base title={houseFullTitle(h)} description={h.desc}>
@@ -29,6 +31,7 @@ const recs = h.records.filter((r) => records[r]).sort((a, b) => dateKey(records[
       : (config.dalsiPribehy ?? []).some((p) => p.slug === `cp${h.slug}`) ? `/pribehy/cp${h.slug}/` : null;
     return st && <p><a class="btn" href={st}>Přečíst příběh domu →</a></p>;
   })()}
+  {jmena && <p><a href={jmena}>Jména lidí z tohoto domu</a> · <a href={statistiky}>Statistiky tohoto domu</a></p>}
   {h.note && <p class="note">{h.note}</p>}
   {h.story && (
     <section class="house-story">

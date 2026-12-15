@@ -76,6 +76,21 @@ class Pocty(unittest.TestCase):
         self.assertEqual((r["Novákovi"]["narozeno"], r["Dvořákovi"]["narozeno"]), (6, 0))
         self.assertEqual((r["Dvořákovi"]["od"], r["Dvořákovi"]["do"]), (1841, 1845))
 
+    def test_po_domech(self):
+        """Dům se přestěhoval i s číslem: Anna žila v obou, Marie zemřela až v novém."""
+        s = {k: dict(p, domy=["12"]) for k, p in RODINA.items()}
+        s["anna"] = dict(s["anna"], domy=["12", "12-nove"], dolozen={"12": "1812–1820", "12-nove": "1841"},
+                         svatby=[dict(datum="1812", s="jan", dum="12")])
+        s["d3"] = dict(s["d3"], umrti=dict(datum="1. 1. 1820", dum="12-nove"))
+        s["d4"] = dict(s["d4"], domy=["12"], svatby=[dict(datum="3. 6. 1840", s_kym="Josef Dvořák", z_domu="12-nove")])
+        stary, novy = lide.spocti(s, {}, letos=2026, dum="12"), lide.jen_dum(s, "12-nove")
+        self.assertEqual((stary["cisla"]["narozeni"], stary["cisla"]["umrti"], stary["cisla"]["svatby"]), (6, 2, 1))
+        self.assertEqual({r["label"]: sum(r["vals"]) for r in stary["osud"]}["dospělost"], 1)   # svatba z jiného domu pořád dokládá dospělost
+        self.assertEqual(sorted(novy), ["anna", "d3"])
+        self.assertEqual((novy["anna"]["dolozen"], novy["anna"]["svatby"]), ("1841", []))
+        self.assertNotIn("dum", novy["d3"]["narozeni"])
+        self.assertEqual(lide.kontrola(s, {}, {"12", "12-nove"}, set()), ([], []))
+
     def test_malo_lidi(self):
         self.assertIsNone(lide.spocti({"jan": RODINA["jan"]}, {}))
 
@@ -112,6 +127,17 @@ class NaWebu(Projekt):
         self.assertEqual([x["url"] for x in s["config"]["menu"]["navic"]], ["/jmena/", "/statistiky/"])
         self.assertEqual(s["lide"]["poznamky"], {"matky": "Obě Anny."})
         self.assertIn("6 dětí", self.nastroj("lide.py").stdout)
+
+    def test_podle_domu_ma_kazdy_dum_vlastni_stranky(self):
+        self.pis("domy.py", DOMY.replace(', r=["lhota_scitani_cp12_1890"]', ""))
+        druhy = {f"x{k}": json.loads(json.dumps(p).replace('"dum": "12"', '"dum": "7"').replace('"jan"', '"xjan"').replace('"anna"', '"xanna"').replace('"d4"', '"xd4"'))
+                 for k, p in RODINA.items()}
+        vsichni = {**{k: dict(p, domy=["12"]) for k, p in RODINA.items()}, **{k: dict(p, domy=["7"]) for k, p in druhy.items()}}
+        self.pis("lide.json", vsichni)
+        self.pis("web.json", {"nazev": "x", "hlavni_dum": "12", "lide": {"podle_domu": True, "poznamky": {"matky": "A"}, "poznamky_domu": {"7": {"matky": "B"}}}})
+        s = self.site()
+        self.assertEqual((s["lide"]["dum"], s["lide"]["cisla"]["narozeni"], s["lide"]["poznamky"]), ("12", 6, {"matky": "A"}))
+        self.assertEqual([(v["dum"], v["cisla"]["narozeni"], v["poznamky"]) for v in s["lide_domy"]], [("7", 6, {"matky": "B"})])
 
     def test_zapis_a_kontrola(self):
         self.pis("domy.py", DOMY.replace(', r=["lhota_scitani_cp12_1890"]', ""))

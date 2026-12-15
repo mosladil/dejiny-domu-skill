@@ -10,6 +10,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 |---|---|
 | [PR #237 a #243](https://github.com/sarsonj/rodokmen-skill/pulls) skillu rodokmen (arcao, MIT) | předloha stránek **Jména** (`/jmena/`) a **Statistiky** (`/statistiky/`) a grafu `Hist.astro`. Výpočty jsou napsané znovu (`tools/lide.py`, `data/lide.json`, `data/pocty.json`, návod `reference/lide.md`), protože dějiny domu nemají strom předků, ale lidi, kteří v domě žili |
 | mosladil (vlastní) | **výklad ke statistikám** (`web.json → lide.poznamky`) a volba `lide.zijici` pro neveřejný web |
+| mosladil (vlastní) | Jména a Statistiky pro každý dům zvlášť (`web.json → lide.podle_domu`), pro domy, jejichž číslo se přestěhovalo na jiný pozemek |
 | mosladil (vlastní) | texty stránek Domy a Příběhy (`web.json → texty`), port a povolená jména náhledu (`web.json → nahled`). Aktualizace projektu tak nemá konflikty v šabloně |
 | mosladil (vlastní) | neznámý držitel (`unk`) se nepočítá do počtu držitelů |
 | mosladil (vlastní) | verze forku `+mos.N` ve `verze.py`, u forku v gitu rada k aktualizaci přes `git merge upstream/master` |
@@ -26,6 +27,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.19.0+mos.2 | 15. 12. 2026 | Jména a Statistiky pro každý dům zvlášť, přepínač domů |
 | 0.19.0+mos.1 | 15. 12. 2026 | sloučený originál 0.19.0, vlastní úpravy beze změny |
 | 0.18.0+mos.1 | 15. 12. 2026 | první verze forku: nastavení webu ve `web.json`, Porta fontium, stránky Jména a Statistiky, `FORK.md` |
 

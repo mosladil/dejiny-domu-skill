@@ -26,6 +26,8 @@ Nabídni je, když je v domě ~15 doložených křtů a úmrtí. Pak zapisuj **s
 - `svatby`: `[{"datum": "5. 2. 1792", "s": "<id>", "dum": "12"}]`, cizí člověk jménem v `s_kym`. Stačí u obou i u jednoho.
 - `povolani`: seznam (`["krejčí", "domkář"]`), u všech stejné tvary. Manželka „krejčího“ povolání nemá. `odkud` = obec původu.
 - `dolozen`: rok nebo rozsah („1848–1853“), kdy byl v domě. `domy` = klíče domů, když jich projekt má víc.
+- Žil ve dvou domech projektu: `domy` oba, `dolozen` po domech (`{"12": "1812–1820", "12-nove": "1841"}`), u svatby
+  mimo dům `z_domu` = kde tehdy bydlel (jinak se počítá u obou).
 
 `pocty.json` = domácnost a obec v číslech (sčítání lidu, lexikony): `zapis.py pocty <id> …`
 ```json
@@ -38,10 +40,16 @@ Bez `dum` jde o celou obec. Zvířata: skot, ovce, kozy, prasata, koně, slepice
 - `poznamky`: výklad k částem stránek, `{"matky": "…"}`; klíče `jmena`, `rodiny`, `narozeni`, `matky`, `deti`, `umrti`,
   `svatby`, `povolani`, `domacnosti`, `obec`. Piš, **co čísla znamenají** (mezera v matrikách, epidemie, výměna rodiny),
   ne co je v grafu vidět. Bez něj stránka ukáže jen čísla a krátké věty, které si složí sama.
+- `podle_domu`: `true` = každý dům má vlastní Jména a Statistiky (`/statistiky/` je `hlavni_dum`, další
+  `/statistiky/<slug>/`, nahoře přepínač). Výklad k dalším domům: `poznamky_domu: {"<klíč domu>": {"matky": "…"}}`.
+  Bez něj se domy počítají dohromady.
 - `zijici`: `true` = počítat i lidi, kteří mohou žít (bez úmrtí a narození nebo doložení v posledních 110 letech). Jen na
   neveřejný web a na přání uživatele (`soukromi.md`). Bez něj se vynechají a stránka řekne kolik.
 
 ## Pasti
+- **Číslo se přestěhovalo na jiný pozemek** (starý dům zanikl, nový dostal jeho číslo): dva domy v `domy.py`, oba s `cp`
+  a `cisla` s obdobím, a `podle_domu`. Jedna společná statistika by sčítala lidi ze dvou domů. Hranice je první jistý
+  doklad nového domu, zápisy těsně před ní označ jako nejisté.
 - Graf s méně než 5 údaji se neukáže. Pár desítek lidí není vzorek: nepiš „tehdy se vdávaly ve 24“, ale „tady“.
 - Narozené bez úmrtí neber jako přeživší, mohli zemřít jinde. Stránka je má v řádku „nevíme“.
 - Souhlas s `zajimavosti.md`: počet dětí tam i tady musí být stejný (`tools/lide.py` ho vypíše).

@@ -2,12 +2,14 @@
 // Jména lidí z domu. Rozložení karet podle stránky Jména ze skillu rodokmen (PR #237, arcao, MIT).
 import Base from '../../layouts/Base.astro';
 import Osoba from '../../components/Osoba.astro';
-import { lide, osoby, pocet } from '../../lib/lide.js';
-import { houses } from '../../lib/data.js';
+import Prepinac from '../../components/Prepinac.astro';
+import { stranky, vDome as kde, pocet } from '../../lib/lide.js';
 
 export function getStaticPaths() {
-  return lide ? [{ params: { index: undefined } }] : [];   // bez dat se stránka nevytvoří
+  return stranky();   // bez dat se stránka nevytvoří
 }
+const { lide } = Astro.props;
+const { osoby } = lide;
 const BARVY = ['#9a5b22', '#4f7aa8', '#4f8f5a', '#bf6a5d', '#8e6ab5', '#b58a1b', '#3f8c8c', '#a34f7d'];
 const rodiny = lide.rodiny.filter((r) => r.nazev !== 'ostatní');
 const velke = [...rodiny].sort((a, b) => b.kdo.length - a.kdo.length).slice(0, BARVY.length).map((r) => r.nazev);
@@ -17,7 +19,7 @@ const rozpis = (kdo) => [...velke.filter((n) => rodiny.some((r) => r.nazev === n
   .map((nazev) => ({ nazev, kdo: kdo.filter((id) => skupina(id) === nazev) })).filter((r) => r.kdo.length).sort((a, b) => b.kdo.length - a.kdo.length);
 const maOstatni = Object.keys(osoby).some((id) => skupina(id) === 'ostatní');
 const { dedeni: d } = lide.jmena;
-const vDome = lide.domy.length === 1 ? `v domě čp. ${Object.values(houses).find((h) => h.key === lide.domy[0])?.cp ?? lide.domy[0]}` : 'v domech, o kterých tu píšeme';
+const vDome = kde(lide);
 const oddily = [['Mužská jména', lide.jmena.muzi], ['Ženská jména', lide.jmena.zeny]].filter(([, j]) => j.length);
 const nejDeti = (j) => { const m = Math.max(0, ...j.map((x) => x.narozeno)); return m > 1 ? j.filter((x) => x.narozeno === m) : []; };
 const veta = (j) => `${j.map((x) => x.jmeno).join(' a ')} (${j[0].narozeno}×)`;
@@ -25,6 +27,7 @@ const [chl, div] = [nejDeti(lide.jmena.muzi), nejDeti(lide.jmena.zeny)];
 ---
 <Base title="Jména">
   <h1>Jména</h1>
+  <Prepinac stranka="jmena" dum={lide.dum} />
   <p class="lead">Jak se jmenovali lidé, kteří {vDome} žili, a jaká jména tu dostávaly děti. Klepnutím na jméno uvidíte, kdo ho nosil.</p>
   {lide.poznamky.jmena && <p>{lide.poznamky.jmena}</p>}
   {(chl.length > 0 || div.length > 0) && (

@@ -2,7 +2,23 @@
 import site from '../data/site.json';
 
 export const lide = site.lide ?? null;   // null = projekt lide.json nemá (nebo je v něm málo lidí) → stránky se nevytvoří
-export const osoby = lide?.osoby ?? {};
+const dalsi = site.lide_domy ?? [];         // web.json → lide.podle_domu: každý dům má vlastní stránky, první je hlavní dům
+export const osoby = Object.assign({}, ...[...dalsi, lide].filter(Boolean).map((l) => l.osoby));
+/** Adresy stránek (getStaticPaths): /statistiky/ a /statistiky/<slug domu>/ */
+export const stranky = () => [lide, ...dalsi].filter(Boolean).map((l, i) => ({ params: { index: i ? domLidi(l).slug : undefined }, props: { lide: l } }));
+const domLidi = (l) => Object.values(site.houses).find((h) => h.key === l.dum);
+/** Přepínač mezi domy: [{ url, nazev, dum }]; s jedním domem prázdný. */
+export const prepinac = (stranka) => (dalsi.length ? [lide, ...dalsi].map((l, i) => {
+  const h = domLidi(l);
+  return { url: `/${stranka}/${i ? `${h.slug}/` : ''}`, nazev: `čp. ${h.cp}${h.name ? ` – ${h.name}` : ''}`, dum: l.dum };
+}) : []);
+/** Odkazy na stránky jednoho domu (stránka domu), jen při podle_domu. */
+export const strankyDomu = (klic) => ['jmena', 'statistiky'].map((s) => prepinac(s).find((d) => d.dum === klic)?.url).filter(Boolean);
+/** „v domě čp. 12“, u dvou domů se stejným číslem i s názvem */
+export const vDome = (l) => {
+  const h = Object.values(site.houses).find((x) => x.key === (l.dum ?? (l.domy.length === 1 ? l.domy[0] : null)));
+  return h ? `v domě čp. ${h.cp}${dalsi.length && h.name ? ` (${h.name})` : ''}` : 'v domech, o kterých tu píšeme';
+};
 const SERIE = [{ name: 'muži', color: '#4f7aa8' }, { name: 'ženy', color: '#bf6a5d' }, { name: 'pohlaví neznáme', color: '#948a7c' }];
 
 /** 1 dítě, 2 děti, 5 dětí */
