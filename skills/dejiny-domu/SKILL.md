@@ -20,7 +20,7 @@ Data se točí kolem **čísla popisného** a jeho držitelů a obyvatel v čase
 - `reference/data.md` – formát dat, `reference/web.md` – web, `reference/pribehy.md` – zajímavosti a příběh domu,
   `reference/texty.md` – **jak psát texty na web** (krátce, bez žargonu, pro hosta; platí pro vše, co jde na web),
   `reference/soukromi.md` – soukromí
-- `reference/pomocnici.md` – proč pomocníci u rukopisů na Opusu a co dělat, když hostitel model volit nedovolí
+- `reference/pomocnici.md` – pomocníci: Opus u rukopisů, hostitel bez volby modelu, jeden na portál
 - `reference/metodika.md` – když běžný postup nestačí: čím spojit zápisy domu a lidí v čase, kdy zápis patří
   k tomuto domu a kdy jde o tutéž osobu, typické chyby, mrtvé body (vznik domu, staré číslo, před 1770, 20. století),
   prameny a lhůty mimo ČR
@@ -216,7 +216,7 @@ ostatní (tisk, OCR, portály) na Sonnetu (`model: "sonnet"`); Opus je dražší
 do `data/`“. Jejich čtení **vždy ověř sám na snímku** (`tools/overit.py`), místa s „?“ přednostně, než ho zapíšeš jako
 `doc`. V zadání chtěj u každého prošlého snímku, co na něm skutečně přečetli (rok, číslo domu, první jméno), a které z
 rozsahu nečetli. Velké kolo uživateli předem popiš a nech si ho schválit (kredity). Pomocníci na **stejném portálu** se
-o limit dělí (1 dotaz za 2 s pro všechny). Rozděl je po portálech nebo po stažených snímcích.
+dělí o limit (1 dotaz za 2 s) a v jednom prohlížeči tam smí jen jeden. Rozděl je po portálech nebo snímcích.
 
 ### Kdy přestat
 U domu: když se dostaneš před založení gruntu nebo před nejstarší gruntovní knihu (obvykle 16.–17. století).

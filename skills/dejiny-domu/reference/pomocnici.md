@@ -9,3 +9,9 @@ písma rozdíl nebyl. Opus je dražší, u rukopisů se vyplatí.
 **Záložní postup:** hostitel volbu modelu pomocníka nemá, nebo model odmítne? Řekni to uživateli jednou větou, pusť
 pomocníky na výchozím modelu a jejich čtení rukopisů ověřuj pečlivěji (nebo nabídni, že je přečteš sám v hlavní
 konverzaci).
+
+**Jeden pomocník na portál v jednom prohlížeči:** záložky jednoho prohlížeče sdílejí relaci portálu (přihlášení,
+poslední hledání, otevřený svazek). Hledání jednoho pomocníka pak druhému přesměruje detail nebo výsledky na jinou knihu
+(pozorováno v badatelnách SOA Litoměřice a ZA Opava). Další pomocníci proto na tom portálu pracují jen s uloženými
+adresami snímků přes nástroje, nebo na jiném portálu, a každý před čtením ověří signaturu a název knihy. **Proč:** chyba
+je tichá, čtení ze špatné knihy vypadá jako správné.
