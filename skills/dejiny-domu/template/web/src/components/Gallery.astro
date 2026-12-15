@@ -49,7 +49,7 @@ for (const g of groups) g.items = g.items.map((d) => d.pairDoc
                 {[d, d.pairDoc].filter(Boolean).map((x, i) => (
                   <a href={full(x)} target="_blank" rel="noopener" class:list={["ph", { contain: i === 0 }]} data-i={i === 0 ? d.i : d.pi}>
                     <img src={`/img/${x.img}.jpg`} alt={textBezOdkazu(x.caption)} loading="lazy" />
-                    <span class="tag">{i === 0 ? 'tehdy' : 'dnes'}</span>
+                    {d.pairDoc && <span class="tag">{i === 0 ? 'tehdy' : 'dnes'}</span>}
                   </a>
                 ))}
               </div>
