@@ -209,6 +209,19 @@ class SlusneTest(unittest.TestCase):
         self.assertNotEqual(p.returncode, 0)   # i jiný proces
         self.assertIn("STOP", p.stderr)
 
+    def test_po_vyprseni_bloku_pomaleji(self):
+        with open(slusne._soubor("127.0.0.1", "blok"), "w", encoding="utf-8") as f:
+            json.dump({"do": time.time() - 1, "proc": "HTTP 429", "historie": [time.time() - 60]}, f)
+        self.assertIsNone(slusne.blokace("127.0.0.1"))   # blokace vypršela, web jde, ale pomaleji
+        slusne.pockej("127.0.0.1", "dotaz")
+        t = time.time()
+        slusne.pockej("127.0.0.1", "dotaz")
+        self.assertGreaterEqual(time.time() - t, 0.55)   # rozestup 0,3 s × 2 za jeden blok za 24 h
+
+    def test_hlaska_bloku_necha_pramen_cekat(self):
+        h = slusne._hlaska("127.0.0.1", slusne.zablokuj("127.0.0.1", "HTTP 429"), "HTTP 429")
+        self.assertIn("`čeká`", h)   # zdroj se nezapíše jako nedostupný a po bloku se k němu vrátí (#88)
+
     def test_503_zablokuje_i_obrazky(self):
         with self.assertRaises(slusne.Zablokovano):
             self.get("/503/snimek.jpg")

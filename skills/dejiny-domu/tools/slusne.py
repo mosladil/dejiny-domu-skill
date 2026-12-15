@@ -8,7 +8,7 @@ a archivy pak přitvrzují vůči všem. Proto:
   pomalý server by jinak dostal další dotaz hned po dokončení předchozího,
 - po HTTP 429 nebo 503 (a po 403 na dotaz uprostřed práce, po stránce „zablokováno“) se web zablokuje pro všechny
   procesy a nástroj hned skončí – na 30 minut, při druhém bloku během 24 h na 2 hodiny, při dalším na 8 hodin –
-  žádné další pokusy.
+  žádné další pokusy; po vypršení blokace chodí k webu do 24 h od bloku pomaleji (rozestup ×2 za každý blok).
 
 Nástroje v tools/ to mají zapnuté samy (`slusne.instaluj()` na začátku). Vlastní skript nebo curl spouštěj takhle:
   python3 -I tools/slusne.py pracovni/muj_skript.py [argumenty]   -> skript běží se stejným limitem (urllib, requests)
@@ -151,17 +151,21 @@ def blokace(host):
     return b["do"], b.get("proc", "")
 
 
+def _historie(host, ted):
+    """Časy bloků webu za posledních OKNO, i když blokace už vypršela."""
+    try:
+        with open(_soubor(host, "blok"), encoding="utf-8") as f:
+            return [t for t in json.load(f).get("historie", []) if t > ted - OKNO]
+    except (OSError, ValueError):
+        return []
+
+
 def zablokuj(host, proc, sekund=0):
     """Zablokuje web podle počtu bloků za posledních 24 h (STOPKY), nejméně na `sekund` (Retry-After). Vrací do kdy.
     Opakovaný blok = server si nás pamatuje; další pokus po 30 min by ho jen prodloužil (ZA Opava 10. 11. 2026).
     Zápis přes dočasný soubor a os.replace: souběžný proces nikdy nepřečte napůl zapsanou blokaci."""
     cil, ted = _soubor(host, "blok"), time.time()
-    try:
-        with open(cil, encoding="utf-8") as f:
-            historie = [t for t in json.load(f).get("historie", []) if t > ted - OKNO]
-    except (OSError, ValueError):
-        historie = []
-    historie.append(ted)
+    historie = _historie(host, ted) + [ted]
     do = ted + max(sekund, STOPKY[min(len(historie), len(STOPKY)) - 1])
     tmp = f"{cil}.{os.getpid()}.{threading.get_ident()}"
     with open(tmp, "w", encoding="utf-8") as f:
@@ -181,11 +185,20 @@ def sekund_z_retry_after(hodnota):
         return None
 
 
+def _navrat(do):
+    """Kdy a jak se k zablokovanému webu vrátit. Proč: zdroj zapsaný jako „nedostupný“ už nikdo nezkusí,
+    i když druhý den odpovídá (#88)."""
+    c = time.localtime(do)
+    kdy = f"{c.tm_mday}. {c.tm_mon}. {c.tm_hour}:{c.tm_min:02d}"
+    return (f"Vrať se po {kdy}: v Plánu pramenů nech pramen ve stavu `čeká` s poznámkou „blok, znovu po {kdy}“, "
+            f"ne `nic`. Další pokus pomaleji (nástroje zpomalí samy); zablokuje-li web znovu, blokace se prodlouží.")
+
+
 def _hlaska(host, do, proc):
     zbyva = max(1, round((do - time.time()) / 60))
     return (f"STOP: web {host} je zablokovaný ještě {zbyva} min ({proc}). Server dal najevo, že ho zatěžujeme – "
-            f"NEZKOUŠEJ to znovu ani jinou cestou (jiný nástroj, curl, prohlížeč). Pokračuj jiným pramenem "
-            f"a k tomuhle se vrať po {time.strftime('%H:%M', time.localtime(do))}. Řekni to uživateli.")
+            f"NEZKOUŠEJ to znovu ani jinou cestou (jiný nástroj, curl, prohlížeč). Pokračuj jiným pramenem. "
+            f"{_navrat(do)} Řekni to uživateli.")
 
 
 class Fronta(SystemExit):
@@ -288,7 +301,8 @@ def pockej(host, co, nejdele=None, adresa=None):
     zkontroluj_ochranu(adresa)
     podminky.zkontroluj_stahovani(adresa or host, co)
     _zkontroluj_blokaci(host)
-    rozestup = LIMITY.get(host, VYCHOZI)[0 if co == "dotaz" else 1]
+    bloku = min(len(_historie(host, time.time())), len(STOPKY))   # po bloku pomaleji, ať se nezopakuje (#88)
+    rozestup = LIMITY.get(host, VYCHOZI)[0 if co == "dotaz" else 1] * 2 ** bloku
     with open(_soubor(host, co), "a+", encoding="utf-8") as f:
         _zamkni(f)
         try:
@@ -613,7 +627,7 @@ def main(a):
     elif a[0] == "zablokuj" and len(a) > 1:
         host = host_z(a[1])
         do = zablokuj(host, " ".join(a[2:]) or "ručně")
-        print(f"{host}: zablokováno do {time.strftime('%H:%M', time.localtime(do))}")
+        print(f"{host}: zablokováno do {time.strftime('%H:%M', time.localtime(do))}. {_navrat(do)}")
     elif a[0] == "odblokuj" and len(a) > 1:
         host = host_z(a[1])
         p = _soubor(host, "blok")
