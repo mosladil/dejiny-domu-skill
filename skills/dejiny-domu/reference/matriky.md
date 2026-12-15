@@ -64,6 +64,8 @@ do archivu kniha půjde až 2035. Dotaz na úřad zapiš do `archivni_dotazy.md`
   → `<jméno>_porovnani.jpg` (nahoře šedý originál, dole odečtené pozadí a ztmavené písmo). Čti z obou: zesílení
   zvýrazní i skvrny a ztuční přeškrtnutí, sporné písmeno rozhodne originál. Ostrý snímek zesilovat netřeba.
 - Do ~1780 latina nebo čeština, pak hodně němčina (kurent), od ~1860 často čeština, ve 20. století čeština.
+- Velké kurentní **K** vypadá skoro jako Z nebo L. Když jméno v rejstříku není, zkus i tahle písmena a porovnej tvar
+  se slovem na téže stránce, které K začíná jistě. Podpis pod smlouvou bývá čitelnější než jméno v textu.
 - Česká jména v němčině/latině: Johann/Joannes = Jan, Wenzel/Wenceslaus = Václav, Joseph = Josef, Franz/Franciscus = František,
   Maria = Marie, Anna, Katharina = Kateřina, Barbara = Barbora, Magdalena = Majdalena/Magdaléna, Theresia = Terezie,
   Ludmilla = Lidmila, Dorothea = Dorota, Apollonia = Apolena, Georg/Georgius = Jiří, Matthias = Matěj, Adalbert = Vojtěch.

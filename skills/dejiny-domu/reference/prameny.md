@@ -250,7 +250,13 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
    deskách**, ne v pozemkové knize obce (Čechy: Národní archiv, Morava: MZA). Parcely se ale mezi deskami a knihou obce
    převáděly, takže panský dům nebo jeho pozemek může být i ve vložce obce. Hledej v obou. Železniční domek bývá
    v železniční knize.
-5. Online nejsou všechny. Co není, zapiš do `archivni_dotazy.md` (fond, signatura, roky) a navrhni návštěvu badatelny.
+5. **Městské knihy trhové (17.–18. století)** bývají řazené po domech: dům má několik listů a další převody se zapisují
+   na ně, takže kniha nejde po letech a listování podle roku zápis mine. Začni jmenným rejstříkem, hledej kupce
+   i prodávajícího a pak listy kolem nalezeného folia. V rejstříku zkus i zkomolené příjmení, heslo pod **křestním
+   jménem** a u domu z věna nebo dědictví jméno manželky. Tentýž dům může mít zápisy i na vzdálených listech.
+   Před očíslováním domů ho poznáš podle **sousedů** v zápisu: jejich jména si předem sepiš z josefského katastru
+   a z mladších smluv, kde už číslo domu je.
+6. Online nejsou všechny. Co není, zapiš do `archivni_dotazy.md` (fond, signatura, roky) a navrhni návštěvu badatelny.
    Ve kterém archivu fond velkostatku leží a jak se přesně jmenuje: `narp.py "Velkostatek <panství>"`.
 
 ## Stabilní katastr (Archiv ČÚZK, `cuzk_archiv.py`)
@@ -271,6 +277,12 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
    ukáže `cuzk_archiv.py mapa vm3 "Osada čp" vm3.jpg 1000 1000` (speciální mapa CENIA, jen ke čtení), ves na listu
    najdi `prehled`/`export` po částech (podíly 0–1). Sekce je mapa celé vsi s budovami, cestami a mlýny kolem 1880,
    **do PDF smí z ÚAZK** s citací „Ústřední archiv zeměměřictví a katastru, sign. D1/21, sekce 4453/4“.
+   Klad archivu občas k místu přiřadí cizí list (mapa evidence nemovitostí města ukázala sousední ves): než list použiješ,
+   ověř na něm jméno obce nebo parcelu.
+   **Otisk 1 : 1000 města** bývá nejpodrobnější stará mapa domu (dvorní stavby, studna s pumpou) a jde přesně usadit na
+   dnešní mapu: rohy rámu listu 625 × 500 m mají zaokrouhlené souřadnice S-JTSK (bývají na okraji), stačí čtyři rohy
+   a perspektivní transformace, sousední listy se tak i spojí. Císařský otisk pak usadíš podle ~10 rohů domů, které se
+   nezměnily (odchylky kolem 1 m). Se stejným `vyrez` v `mapy.json` je web prolne s leteckým snímkem.
 - **Originální mapa** (om) je nejcennější: zeměměřiči do ní **dokreslovali změny při reambulaci 1869–1882 (změny
   červeně)**. Nová stavba nebo rozdělení parcely je tam i s číslem. Rok reambulace vypíše `listy`.
   **Barvy čísel (originální mapa i císařský otisk):** pozemkové parcely červeně, stavební černě – od mapování, i nové

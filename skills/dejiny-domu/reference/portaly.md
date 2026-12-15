@@ -658,6 +658,10 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   se nenačtou); denní limit asi 50 snímků (rodokmen-skill). Po prvním odmítnutí ten den skonči
   (`python3 -I tools/slusne.py zablokuj digi.archives.cz "denní limit"`) – druhé odmítnutí blokaci prodlouží.
   „Server Exception“ hned po CAPTCHA limit není: otevři znovu `https://digi.archives.cz/da/` nebo adresu snímku.
+- **Limit platí i pro ruční prohlížení:** po večeru s celou matrikou (stovky snímků) archiv uživatele druhý den ráno
+  dočasně zablokoval. Dlouhé listování rozděl na víc dní, při bloku počkej několik hodin.
+- **Kontroluj, že vidíš správnou knihu:** po přechodu přes „Nalezené záznamy“ může prohlížeč ukazovat snímky jiné knihy
+  pod názvem té předchozí. Porovnej místa v zápisech a počet snímků s detailem svazku.
 - **Náhrada na FamilySearch:** matriky ZA Opava (sbírka „Czech Republic, Church Books“, signatury `217000010-…`)
   a pozemkové a gruntovní knihy Opavy a Olomouce („Land Records, 1450–1889“) jsou tam v plném rozlišení bez CAPTCHY.
   Svazek páruj přes „vol. NNNN“ v katalogu FS = inventární číslo ZA Opava (popisky let ve FS bývají chybné). Čísla
@@ -719,6 +723,8 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   Města a obce mají knihy i ve fondech SOkA („Archiv města Telč“: kniha trhová 1606–1753, gruntovní 1758–1887;
   „Archiv obce …“: knihy pozemkové držby 1787–1879).
   Celé hledání bez filtru ukáže i nedigitalizované archiválie (karton jen v badatelně) a panství obce v popisu map.
+- **Městský dům: nejdřív tady.** Josefinský katastr (u měst i „Seznam domů podle čp.“), tereziánský katastr a vceňovací
+  operáty stabilního katastru bývají digitalizované a dají majitele domu 1750–1850 i tam, kde gruntovní kniha chybí.
 - Podmínky jako u Acta Publica: snímky dál využít jen se souhlasem MZA (`podminky.md`), do výstupu přepis a odkaz.
 - **Lánové rejstříky 1656–1679** (fond D 1, 372 svazků, digitalizované 2013–14): svazek = panství nebo statek, ne obec.
   Hledej obec s filtrem digitalizátů, ve výsledcích „Lánový rejstřík panství …“ (Hlína → Kounice a Vlasatice, sign. 181).
