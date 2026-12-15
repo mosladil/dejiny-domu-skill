@@ -178,12 +178,25 @@ def odkazy_na_rok(md, slug, rok):
     return "".join(casti)
 
 
+def rok_stoleti(text):
+    """Rok pro řazení z údaje ve stoletích: „16. století“ → 1501, „polovina 16. stol.“ → 1550, „13.–14. století“ → 1201.
+    0 = století v textu není."""
+    m = re.search(r"(?<!\d)(\d{1,2})\.(?:\s*(?:[–-]|až|a)\s*\d{1,2}\.)?\s*stol", text.lower())
+    if not m:
+        return 0
+    pred = text.lower()[:m.start()]
+    posun = (90 if re.search(r"kon(ec|ce|cem)|závěr", pred) else 51 if re.search(r"(2\.|druh\w+) pol", pred)
+             else 1 if re.search(r"(1\.|prvn\w+) pol", pred) else 50 if re.search(r"polovin|střed", pred) else 1)
+    return (int(m.group(1)) - 1) * 100 + posun
+
+
 def year_key(text):
-    """Řadicí klíč z „1351“, „22. 7. 1351“, „asi 1600“, „1786–1820“ (první čtyřčíslí, pak den a měsíc)."""
+    """Řadicí klíč z „1351“, „22. 7. 1351“, „asi 1600“, „1786–1820“ (první čtyřčíslí, pak den a měsíc).
+    Bez čtyřčíslí ze století („16. století“, „konec 13. stol.“), jinak až za všechny roky."""
     t = str(text or "")
     m = re.search(r"\d{4}", t)
     if not m:
-        return 99999999
+        return rok_stoleti(t) * 10000 or 99999999
     parts = re.findall(r"\d+", t[:m.start()])
     d, mo = (parts + [0, 0])[:2] if len(parts) >= 2 else (0, (parts or [0])[0])
     return int(m.group(0)) * 10000 + int(mo) * 100 + int(d)
@@ -466,10 +479,10 @@ def main():
                    link=e.get("odkaz", ""), linkText=e.get("odkaz_text", ""), approx=bool(e.get("priblizne")))
               for n, e in jload("mista.json", {}).items() if e.get("lat") is not None]
 
-    years = [year_key(e["year"]) // 10000 for e in village_events] + \
-            [year_key(e["year"]) // 10000 for h in houses.values() for e in h["events"]] + \
-            [year_key(owner_year(o)) // 10000 for h in houses.values() for o in h["owners"]]
-    years = [y for y in years if y < 9999]
+    # nejstarší rok na úvod webu: století se do něj nepočítá, 1501 ze „16. století“ je jen pro řazení
+    roky = [e["year"] for e in village_events] + [e["year"] for h in houses.values() for e in h["events"]] + \
+           [owner_year(o) for h in houses.values() for o in h["owners"]]
+    years = [year_key(r) // 10000 for r in roky if re.search(r"\d{4}", str(r or ""))]
     stats = dict(houses=len(houses), records=len(records), maps=len(maps),
                  people=sum(len(h["people"]) for h in houses.values()),
                  owners=sum(1 for h in houses.values() for o in h["owners"] if o["st"] != "unk"), oldest=min(years) if years else None)

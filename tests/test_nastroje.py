@@ -708,6 +708,21 @@ class TestExport(Projekt):
         self.assertEqual(s["houses"], {})
         self.assertIsNone(s["mainHouse"])
 
+    def test_stoleti_bez_roku_se_radi_do_sve_doby(self):
+        roky = ["dnes", "1601", "16. století", "konec 13. století", "1351", "2. pol. 16. stol.", "polovina 16. století",
+                "13.–14. století"]
+        self.napln()
+        with open(self.path("data", "domy.py"), "a", encoding="utf-8") as f:
+            f.write(f"\nD['12']['udalosti'] = [dict(rok=r, text=r, st='fam') for r in {roky!r}]\n"
+                    "D['12']['drzitele'] = []\nOBEC_UDALOSTI = []\n")
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        s = self.site()
+        self.assertEqual([e["year"] for e in s["houses"]["12"]["events"]],
+                         ["13.–14. století", "konec 13. století", "1351", "16. století", "polovina 16. století",
+                          "2. pol. 16. stol.", "1601", "dnes"])
+        self.assertEqual(s["stats"]["oldest"], 1351)   # rok odvozený ze století se neukazuje jako zmínka
+
     def test_klic_mimo_vyrezy_export_odmitne_a_nic_nezverejni(self):
         with open(self.path("soukromy.jpg"), "wb") as f:   # vedle vyrezy/: ../soukromy by vedl sem
             f.write(JPEG)
