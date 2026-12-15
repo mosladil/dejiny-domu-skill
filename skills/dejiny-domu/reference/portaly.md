@@ -621,6 +621,12 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   krocích: stránka „!“ (HTTP 200, ~116 B), pak 35 minut nic neposílej. Za 9 dní tempem člověka (11–12/2026) jsme ho
   neviděli, jen ověření „jste člověk“ na začátku relace a po pauze delší než ~30 min (relace vyprší; projde jím
   uživatel). V prohlížeči proto jen najdi knihu a cestu k obrázkům, pak už jen nástroj. Pomocníkům to napiš do zadání.
+- **Adresáře 1834–1949 (jen Ústecký a Liberecký kraj)**: okresní adresáře, Orientierungsbücher, seznamy obyvatel
+  a podniků (328 svazků, hlavně 1900–1939). Hledání v badatelně je nenajde, jen seznam
+  `https://images.soalitomerice.cz/vademecum-proarchiv-resources/html/cs/seznam.html` (obce česky i německy, rok,
+  odkaz na ZIP). Seznam stáhni jednou `slusne.py curl`, vyber řádky s obcí v obou jménech a stáhni ZIP jen k roku,
+  který potřebuješ; text ze snímků dá `ocr.py` (německé tisky často frakturou, `ocr.md`). Proč: ZIP je celý svazek
+  (stovky MB), každý navíc zbytečně zatíží server. Čísla domů uvádí jen část adresářů, ověř na prvních stranách obce.
 
 ## ZA Opava (severní Morava, Slezsko, Olomoucko, Litovelsko) – jen v prohlížeči
 - Pozor na hranici: obce na Litovelsku a Olomoucku patří pod **ZA Opava**, ne pod MZA Brno.
