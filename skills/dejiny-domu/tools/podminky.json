@@ -203,8 +203,13 @@
       "proc": "obrázky jen na objednávku s účelem, na web nejvýš 500 px s vodoznakem", "jinak": ""
     },
     "www.digitale-sammlungen.de": {
-      "nazev": "Digitale Sammlungen Bayerische Staatsbibliothek (BSB)", "dotazy": true, "obrazky": true, "vyrez": "nekomercne",
-      "proc": "staré tisky (Schaller, Sommer) s licencí NoC-NC: bez autorských práv, ale jen nevýdělečně; IIIF API api.digitale-sammlungen.de (26. 11. 2026)", "jinak": ""
+      "nazev": "Digitale Sammlungen Bayerische Staatsbibliothek (BSB), web", "dotazy": false, "obrazky": false, "vyrez": "nekomercne",
+      "proc": "ochrana Anubis vrací Claude-User „Access Denied“ (15. 12. 2026); nástroje čtou API api.digitale-sammlungen.de",
+      "jinak": "Odkaz `…/view/<bsb>?page=<snímek>` otevře uživatel v prohlížeči."
+    },
+    "api.digitale-sammlungen.de": {
+      "nazev": "Digitale Sammlungen BSB, IIIF a OCR API", "dotazy": true, "obrazky": true, "vyrez": "nekomercne",
+      "proc": "veřejné API bez ochrany a bez robots.txt, cíleně s omezovačem; staré tisky (Schaller, Sommer) s licencí NoC-NC: bez autorských práv, ale jen nevýdělečně (26. 11. a 15. 12. 2026)", "jinak": ""
     },
     "data.matricula-online.eu": {
       "nazev": "Matricula", "dotazy": true, "obrazky": true, "vyrez": "nekomercne",

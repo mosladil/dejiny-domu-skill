@@ -948,6 +948,10 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
   `https://api.digitale-sammlungen.de/iiif/presentation/v2/<bsb>/manifest` (popisek snímku = číslo strany, snímek
   ≠ strana), text stránky `https://api.digitale-sammlungen.de/ocr/<bsb>/<snímek>` (hOCR), odkaz
   `https://www.digitale-sammlungen.de/view/<bsb>?page=<snímek>`; obrázek jen nevýdělečně (`podminky.json`).
+  Obec v knize (i v jiné knize MDZ) najdi hledáním, ne čtením po stranách (díl má stovky stran):
+  `https://api.digitale-sammlungen.de/iiif/services/search/v1/<bsb>?q=<slovo>` vrátí výskyty s okolím a snímkem
+  (`on` … `/canvas/<snímek>`), 50 na stránku (`&page=`). OCR švabachu čte dlouhé s jako f: nic nenalezeno ještě
+  neznamená, že obec v knize není, zkus i tvar s f.
 - okresní vlastivědy a čítanky.
 - **místní dějiny s domy** (paměti, dějiny města nebo obce): `python3 -I tools/kramerius.py knihy <kmen>` najde knihy
   s obcí v názvu (kmen chytí i přídavné jméno: „Paměti žamberské“ → `žamber`). Soupis domů v nich hledej
