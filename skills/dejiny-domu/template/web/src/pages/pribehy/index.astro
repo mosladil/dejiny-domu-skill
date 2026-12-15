@@ -18,7 +18,7 @@ const jenJeden = pribehy.length === 0;
   ) : (
     <>
       <h1>Příběhy</h1>
-      <p class="lead">Co jsme o {pojmy.vlastni ? `domech a dějinách ${pojmy.misto_2}` : 'domech a vsi'} vyčetli ze starých map, gruntovních knih, matrik a novin – vyprávěné od začátku do dneška.</p>
+      <p class="lead">{config.texty?.pribehy || `Co jsme o ${pojmy.vlastni ? `domech a dějinách ${pojmy.misto_2}` : 'domech a vsi'} vyčetli ze starých map, gruntovních knih, matrik a novin – vyprávěné od začátku do dneška.`}</p>
       <div class="story-cards">
         {pribehy.map((p) => (
           <a class="story-card" href={`/pribehy/${p.slug}/`}>

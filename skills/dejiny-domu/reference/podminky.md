@@ -22,7 +22,7 @@ Vždy uveďte archiv, fond, signaturu, číslo snímku a trvalý odkaz. Zjiště
 | Archiv | Čtení | Pro sebe | Za peníze | Obrázky | Výsledky | Poznámka |
 |---|---|---|---|---|---|---|
 | SOA Třeboň (DigiArchiv) | Jen číst | ano | jen prohlížet | souhlas | ano | Snímky jen k prohlížení online, kopírovat se nesmí. Nástroj skillu archiv blokuje |
-| SOA Plzeň (Porta fontium) | Ručně | ano | **ne** | souhlas | ano | Prohlížení i popisy z katalogu jen „vyjma výdělečných účelů“. Web blokuje skripty. Za peníze jen badatelna nebo objednané skeny (25 Kč) |
+| SOA Plzeň (Porta fontium) | Nástroj | ano | **ne** | souhlas | ano | Prohlížení i popisy z katalogu jen „vyjma výdělečných účelů“. Nástroj jen pro soukromé bádání, jeden požadavek za 10 s (robots.txt); když web odmítne, snímky ručně. Za peníze jen badatelna nebo objednané skeny (25 Kč) |
 | SOA Litoměřice | Prohlížeč | ano | neřeší | souhlas | ano | Zveřejnit jen se souhlasem. Knihu najde AI ve vašem prohlížeči (ověření řešíte vy), snímky stáhne nástroj. Po rychlých kliknutích hrozí blok (jiný skill hlásí 25–100 kroků) |
 | ZA Opava | Ručně | ano | neřeší | souhlas | ano | Od listopadu 2026 nepouští skripty ani k obrázkům, snímky ukládáte vy v prohlížeči. Ověření „nejsem robot“ řešíte vy |
 | MZA Brno (Acta publica) | Ručně | ano | neřeší | souhlas | ano | Snímky nezveřejňovat a dál nevyužívat bez písemného souhlasu. Ověření řešíte vy |
@@ -118,7 +118,7 @@ Vždy uveďte archiv, fond, signaturu, číslo snímku a trvalý odkaz. Zjiště
 | Mapire (Arcanum) | Jen číst | ano | prohlížet ano | souhlas | ano | Roboti zakázáni, uložená data za peníze jen se smlouvou. Prohlížet a popsat smíte, snímky obrazovky ne |
 
 ## Jak se tím řídí nástroje skillu
-- `tools/podminky.json` je stejná tabulka pro nástroje. `slusne.py` ji kontroluje před každým požadavkem: portál, který stahování nedovoluje, skončí hláškou „PODMÍNKY: …“ s návodem, jak dál. Takhle stojí `trebon.py`, `portafontium.py`, `ebadatelna.py` a v `mza.py` vše kromě hledání knih (stránku knihy chrání ALTCHA). Zůstávají ve skillu pro případ, že archiv dá souhlas.
+- `tools/podminky.json` je stejná tabulka pro nástroje. `slusne.py` ji kontroluje před každým požadavkem: portál, který stahování nedovoluje, skončí hláškou „PODMÍNKY: …“ s návodem, jak dál. Takhle stojí `trebon.py`, `ebadatelna.py` a v `mza.py` vše kromě hledání knih (stránku knihy chrání ALTCHA). Zůstávají ve skillu pro případ, že archiv dá souhlas.
 - Pravidla platí i pro část webu (`vyjimky` podle adresy). Přesměrování na ověření proti robotům (`/challenge`, `/captcha`) nástroj zastaví hláškou „OCHRANA: …“, nikdy ho neřeší.
 - `python3 -I tools/podminky.py <adresa>` vypíše pravidla pro portál.
 - Portál, který tabulka nemá: přečtěte jeho podmínky a robots.txt, uživateli řekněte, co z nich plyne, a s jeho souhlasem doplňte položku do `data/podminky_projekt.json` (`{"portaly": {"doména": {…}}}`, tvar jako v `tools/podminky.json`, do `proc` odkaz na podmínky a datum). Aktualizace nástrojů ho nepřepíše. Platí jen pro domény, které skill nezná. `kontrola.py` doplněné portály vypíše. Když se doplněk osvědčí, pošlete ho jako issue nebo PR do skillu.

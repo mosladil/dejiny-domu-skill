@@ -47,6 +47,7 @@ LIMITY = {
     "kramerius.msvk.cz": (3.0, 0.25),   # Kramerius MSVK Ostrava mimo ČDK, jako KVK (5. 12. 2026)
     "kramerius.svkpk.cz": (3.0, 0.25),   # Kramerius SVK Plzeň mimo ČDK, jako KVK (5. 12. 2026)
     "kramerius.kvkli.cz": (3.0, 0.25),   # Kramerius KVK Liberec mimo ČDK: krajská knihovna, šetřit jako ČDK (5. 12. 2026)
+    "www.portafontium.eu": (10.0, 10.0),   # robots.txt: Crawl-delay 10 (jako skill rodokmen)
     "images.soalitomerice.cz": (2.0, 0.5),   # SOA Litoměřice: 28. 11. 2026 HTTP 429 při výchozích 20/s, hranice je odhad
 }
 # Obrázkové servery, které počítají požadavky za delší okno: nejvýš N obrázků za S sekund, pak nástroj počká (nespadne).

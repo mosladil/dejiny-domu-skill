@@ -7,7 +7,7 @@ Matriky jsou online u osmi státních archivů – podle toho, **kde dům stojí
 |---|---|---|---|
 | SOA Zámrsk | východní Čechy (Hradecký a Pardubický kraj) | ARON – aron.vychodoceskearchivy.cz | **ano – hotové nástroje** |
 | SOA Praha | střední Čechy | eBadatelna – ebadatelna.soapraha.cz | **částečně** – `ebadatelna.py` hledá knihy a obsah, snímky uloží uživatel v prohlížeči (celá kniha jako ZIP po registraci) |
-| SOA Plzeň | západní Čechy | Porta fontium – portafontium.eu | **ručně** – snímek uloží uživatel (firewall proti skriptům, jen nevýdělečně) |
+| SOA Plzeň | západní Čechy | Porta fontium – portafontium.eu | `portafontium.py` (jen soukromé nevýdělečné bádání, 10 s mezi požadavky) |
 | SOA Třeboň | jižní Čechy | digi.ceskearchivy.cz | **jen číst** – snímky jen k prohlížení online, čte uživatel |
 | SOA Litoměřice | severní Čechy | Digitální badatelna – digi.soalitomerice.cz | **částečně – `soal_zoomify.py`** (knihu najdi v prohlížeči) |
 | AHMP | hl. m. Praha | Archivní katalog – digi.ahmp.cz | **částečně – `soal_zoomify.py`** (svazek a snímek najdi v prohlížeči) |
@@ -518,10 +518,9 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   dobrovolnický rejstřík (`trebon.py rejstrik 12304 N`). Dobrá cesta, když farní matrika mlčí. V `svazky "Obec"`
   se neukážou (patří okresu, ne obci) – id knihy najdi na portálu.
 
-## SOA Plzeň (Porta fontium, portafontium.eu) – ručně
-- **Podmínky:** prohlížení i popisy archiválií jen „vyjma výdělečných účelů“, web blokuje skripty firewallem. `portafontium.py`
-  proto stojí (`podminky.md`). Pro soukromé bádání snímek uloží uživatel v prohlížeči do `pracovni/` a ty ho přečteš.
-- Níže je popis nástroje pro případ, že archiv souhlas dá:
+## SOA Plzeň (Porta fontium, portafontium.eu) – `portafontium.py`
+- **Podmínky:** prohlížení i popisy archiválií jen „vyjma výdělečných účelů“. Nástroj používej jen pro soukromé bádání, stahuj
+  jen snímky, které čteš (10 s mezi požadavky hlídá `slusne.py`). Po 403/429 přestaň: snímek uloží uživatel v prohlížeči do `pracovni/`.
 - `portafontium.py fara <fara>` → knihy fary: kniha | obce | roky a druhy (`*` N, `oo` O, `+` Z, `i` index) | popis.
   `<fara>` je název římskokatolické fary („Dolní Bělá“, „Mýto“ – diakritiku nástroj odstraní) nebo přímo část
   její adresy (`dolni-bela` =

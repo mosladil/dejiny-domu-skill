@@ -441,7 +441,7 @@ def main():
     years = [y for y in years if y < 9999]
     stats = dict(houses=len(houses), records=len(records), maps=len(maps),
                  people=sum(len(h["people"]) for h in houses.values()),
-                 owners=sum(len(h["owners"]) for h in houses.values()), oldest=min(years) if years else None)
+                 owners=sum(1 for h in houses.values() for o in h["owners"] if o["st"] != "unk"), oldest=min(years) if years else None)
 
     has_story = os.path.exists(os.path.join(DATA, "pribeh.md"))
     public_cfg = {k: v for k, v in cfg.items() if k != "prihlaseni"}

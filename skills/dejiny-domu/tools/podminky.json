@@ -7,8 +7,8 @@
       "jinak": "Snímky čte uživatel v prohlížeči a ty radíš (co hledat, jak číst písmo). Snímek si můžete objednat u archivu (25 Kč) nebo požádat o souhlas: digi@ceskearchivy.cz."
     },
     "www.portafontium.eu": {
-      "nazev": "SOA Plzeň (Porta fontium)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
-      "proc": "firewall blokuje skripty; vše jen „vyjma výdělečných účelů“",
+      "nazev": "SOA Plzeň (Porta fontium)", "dotazy": true, "obrazky": true, "vyrez": "souhlas",
+      "proc": "jen soukromé nevýdělečné bádání („vyjma výdělečných účelů“), pauza 10 s podle robots.txt, stahovat jen čtené snímky; po 403/429 přestat",
       "jinak": "Pro soukromé bádání: uživatel snímek uloží v prohlížeči do pracovni/ a ty ho přečteš. Za peníze portál použít nejde – jen badatelna nebo objednané skeny."
     },
     "ebadatelna.soapraha.cz": {

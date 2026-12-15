@@ -127,7 +127,7 @@ Základní smyčka pro každý pramen:
    `reference/sdileni.md`, tam i jednorázový dotaz na sdílení zpět). Jinak:
    sčítání a matriky jsou na stejných portálech (ARON `aron_search.py`, Acta Publica `mza.py`,
    AHMP a Litoměřice přes `soal_zoomify.py`, Opava jen v prohlížeči…). Gruntovní knihy hledej ve fondu velkostatku.
-   **Než sáhneš na portál, podívej se do `reference/podminky.md`.** Kde nástroj nesmí (Třeboň, Porta fontium,
+   **Než sáhneš na portál, podívej se do `reference/podminky.md`.** Kde nástroj nesmí (Třeboň,
    Digitální badatelna NA, snímky MZA), snímek uloží uživatel do `pracovni/` (jako soubor, ne ze schránky do chatu:
    zmenší se) a ty ho přečteš, nebo čte sám a ty radíš.
    Ověř lhůty (`matriky.md`): zápis smí vidět kdokoli 100/75/30 let od zápisu (narození/sňatek/úmrtí), do archivu
