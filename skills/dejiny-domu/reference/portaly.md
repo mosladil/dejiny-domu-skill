@@ -835,7 +835,9 @@ Ruční dotazy, když nástroj nestačí:
 
 ## DNNT – díla nedostupná na trhu (ndk.cz): tisk 20. století z domova – `tools/dnnt.py`
 Adresáře, ročenky, odborné časopisy a noviny zhruba 1900–2000 jsou v Krameriu NK „private“. Většina z nich má ale
-`dnnt: true` – kdokoli je přečte z domova po přihlášení na **ndk.cz**. Pro dějiny městských domů je to hlavní zdroj.
+`dnnt: true` – kdokoli je přečte z domova po přihlášení na **ndk.cz**. Pro dějiny městských domů je to hlavní zdroj,
+u venkovského domu okresní vlastivědy, noviny a místopisné slovníky po roce 1945: nabídni přihlášení vždy, když
+`hledej` najde obec v DNNT dílech.
 - **Podmínky NDK:** díla nedostupná na trhu jsou jen pro osobní čtení registrovaného čtenáře; stahovat, ukládat
   a robotizovaně vytěžovat je zakázáno (`podminky.md`). Nástroj proto jen hledá a dává úryvky.
 - **Postup s nástrojem:** `dnnt.py hledej 'text_ocr:"Dlouhá 14"' --ulozit dl14` → `dnnt.py kontext <pid> 'slova'`
@@ -854,7 +856,8 @@ Adresáře, ročenky, odborné časopisy a noviny zhruba 1900–2000 jsou v Kram
   `https://ndk.cz/knihinst.json` (sloupce: knihovna, eduID / identity NDK, odkaz na vzdálenou registraci, kraj).
   Ověřeno (2026): Městská knihovna v Praze – levná registrace online přes Bank iD, pak přihlášení eduID. Na dálku
   dále např. NK ČR (bankovní identita), MZK Brno (Bank iD / MojeID, i krátkodobě) a několik krajských knihoven;
-  ostatní chtějí jednu návštěvu. Ceny a možnosti ověř na webu knihovny.
+  ostatní chtějí jednu návštěvu. Ceny a možnosti ověř na webu knihovny. Na ndk.cz se přihlašuje volbou
+  „knihovním účtem / eduID“ a výběrem své knihovny; „ID NDK“ je zvláštní účet, který čtenář knihovny nemá.
 - Metadata a nadřazené číslo: `/search/api/v5.0/item/<pid>`.
 - Trvalý odkaz do `zaznamy.json`: `https://ndk.cz/uuid/<pid>`. Přepis ze skenu = `doc`; jen z OCR textu = `lit`.
 - Užitečné tituly: Adresář Republiky československé pro průmysl, živnosti… (1927–1938, podle oborů), Adresář hl. m. Prahy
