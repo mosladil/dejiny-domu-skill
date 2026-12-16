@@ -3,7 +3,9 @@
 Všechna data jsou v `data/`. Web se z nich generuje (`npm run data`), nikdy needituj `web/src/data/site.json` ručně.
 Po změnách spusť `python3 -I tools/kontrola.py`.
 Položky do JSON souborů přidávej a měň přes `python3 -I tools/zapis.py` (zachová formát souboru, viz SKILL.md).
-`domy.py` a markdown uprav nástrojem pro úpravu souborů.
+Co `zapis.py` neumí (soubor, který nezná, třeba `podminky_projekt.json`; smazání mapy, dokumentu nebo místa), `domy.py`
+a markdown uprav nástrojem pro úpravu souborů, vždy jen dotčené místo. Proč: přepsání celého souboru smaže, co mezitím
+zapsala jiná session nebo uživatel, a může rozbít formát.
 
 ## Stavy doložení (`st`)
 | stav | význam |
