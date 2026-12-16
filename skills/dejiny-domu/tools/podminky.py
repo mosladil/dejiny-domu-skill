@@ -6,7 +6,8 @@ Použití (z kořene projektu):
   podminky.py <adresa | doména>   -> pravidla pro portál (stahování stránek, snímků, obrázky ve výstupu)
   podminky.py obrazky             -> výřezy ve vyrezy/, které podle podmínek potřebují souhlas archivu
 Portál, který skill nezná, doplní projekt do data/podminky_projekt.json ({"portaly": {doména: položka}}, stejný tvar
-jako tools/podminky.json); aktualizace nástrojů ho nepřepíše. Platí jen pro domény, které tools/podminky.json nemá.
+jako tools/podminky.json); aktualizace nástrojů ho nepřepíše. U domény, kterou zná i tools/podminky.json, platí
+přísnější z obou: projekt pravidlo archivu neuvolní, ale jeho přísnější zápis nezmizí, když portál přidá nová verze skillu.
 Nástroje to volají samy: slusne.py před každým požadavkem, vyrez.py, kontrola.py a export_web.py.
 """
 import json, os, sys, urllib.parse
@@ -20,13 +21,34 @@ SOUBOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "podminky.json
 PROJEKT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "podminky_projekt.json")
 VOLNE = ("ano", "neresi")
 VYREZ = ("ano", "neresi", "nekomercne", "souhlas", "ne")
+_PRISNOST = {"ano": 0, "neresi": 0, "nekomercne": 1, "souhlas": 2, "ne": 3}
 _tabulka_skillu = None
 _doplnky = None
 
 
+def _klic(tabulka, host):
+    """Klíč domény v tabulce i s www. a bez něj, jinak None."""
+    for k in (host, host[4:] if host.startswith("www.") else "www." + host):
+        if k in tabulka:
+            return k
+    return None
+
+
 def _najdi(tabulka, host):
     """Položka pro doménu i s www. a bez něj, jinak None."""
-    return tabulka.get(host) or tabulka.get(host[4:] if host.startswith("www.") else "www." + host)
+    k = _klic(tabulka, host)
+    return tabulka[k] if k else None
+
+
+def _prisnejsi(p, projekt):
+    """Položka p, v níž vyrez, dotazy a obrazky zpřísní zápis projektu tam, kde je přísnější; volnější ignoruje."""
+    p = dict(p)
+    if _PRISNOST[projekt["vyrez"]] > _PRISNOST.get(p.get("vyrez"), 0):
+        p["vyrez"] = projekt["vyrez"]
+    for k in ("dotazy", "obrazky"):
+        if not projekt.get(k, True):
+            p[k] = False
+    return p
 
 
 def chyba_polozky(x):
@@ -41,7 +63,8 @@ def chyba_polozky(x):
 
 def doplnky():
     """(platné, odmítnuté) z data/podminky_projekt.json: {doména: položka}, [(doména, důvod)]. Doménu, kterou skill zná,
-    projekt nepřepíše: doplněk by jinak mohl uvolnit pravidlo archivu (stahování nebo zveřejnění)."""
+    projekt jen zpřísní (položka skillu s přísnějšími poli projektu, klíč jako ve skillu): doplněk nesmí uvolnit
+    pravidlo archivu (stahování nebo zveřejnění), ale jeho přísnější zápis nesmí zmizet s novou verzí skillu."""
     global _doplnky
     if _doplnky is None:
         try:
@@ -54,12 +77,15 @@ def doplnky():
         platne, odmitnute = {}, []
         for host, x in data.items():
             host = host_z(host)
-            if _najdi(tabulka_skillu(), host):
-                odmitnute.append((host, "skill tento portál zná, platí jeho pravidlo"))
-            elif c := chyba_polozky(x):
+            klic = _klic(tabulka_skillu(), host)
+            if c := chyba_polozky(x):
                 odmitnute.append((host, c))
-            else:
+            elif not klic:
                 platne[host] = x
+            elif (skill := tabulka_skillu()[klic]) == _prisnejsi(skill, x):
+                odmitnute.append((host, "skill tento portál zná a jeho pravidlo je stejně přísné nebo přísnější, platí jeho"))
+            else:
+                platne[klic] = dict(_prisnejsi(skill, x), projekt=x)
         _doplnky = platne, odmitnute
     return _doplnky
 
@@ -77,8 +103,8 @@ def tabulka_skillu():
 
 
 def portaly():
-    """Portály skillu a k nim doplňky projektu pro domény, které skill nezná."""
-    return {**doplnky()[0], **tabulka_skillu()}
+    """Portály skillu a k nim doplňky projektu: nové domény a přísnější zápis u domén, které skill zná."""
+    return {**tabulka_skillu(), **doplnky()[0]}
 
 
 def host_z(adresa):
@@ -100,7 +126,7 @@ def pravidlo(adresa, text=""):
         if v["obsahuje"] in hledat:
             p.update({k: v[k] for k in v if k != "obsahuje"})
             break
-    return p
+    return _prisnejsi(p, p["projekt"]) if "projekt" in p else p   # výjimka skillu nesmí uvolnit přísnější zápis projektu
 
 
 class Zakazano(SystemExit):   # SystemExit: nástroje chytají Exception, tohle neproklouzne do opakování
@@ -202,6 +228,8 @@ def main(a):
           f"\n  obrázek do výstupu: {p['vyrez']}\n  proč: {p.get('proc', '')}")
     if p.get("jinak"):
         print(f"  jak dál: {p['jinak']}")
+    if "projekt" in p:
+        print("  zpřísněno zápisem projektu (data/podminky_projekt.json)")
 
 
 if __name__ == "__main__":

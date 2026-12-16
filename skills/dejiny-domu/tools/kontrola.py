@@ -330,7 +330,8 @@ def main():
     rows = sum(1 for l in open(log, encoding="utf-8-sig") if re.match(r"^\| \d+ \|", l)) if os.path.exists(log) else 0
     print(f"{len(D)} domů, {len(ns.get('OBEC_UDALOSTI', []))} událostí obce, {len(zaz)} zápisů, {len(svazky)} svazků, {rows} řádků deníku")
     if platne:   # ať uživatel ví, že pravidla těchto portálů nejsou ze skillu, ale doplnil je projekt
-        print(f"Podmínky doplněné v projektu (data/podminky_projekt.json): {', '.join(sorted(platne))}")
+        print(f"Podmínky doplněné v projektu (data/podminky_projekt.json, u portálu skillu platí přísnější z obou): "
+              f"{', '.join(sorted(platne))}")
     for e in err:
         print("CHYBA:", e)
     for w in warn:

@@ -128,6 +128,26 @@ class PodminkyTest(unittest.TestCase):
         self.assertIsNone(podminky.pravidlo("spatny.cz"))
         self.assertEqual([h for h, _ in podminky.doplnky()[1]], ["www.digi.ceskearchivy.cz", "spatny.cz"])
 
+    def skill_zna(self, polozka):   # smyšlený portál v tabulce skillu, jako by ho přidala nová verze
+        self.addCleanup(setattr, podminky, "_tabulka_skillu", None)
+        podminky._tabulka_skillu = {"mapy.archiv.example": polozka}
+
+    def test_prisnejsi_doplnek_plati_i_u_portalu_skillu(self):   # #97: nová verze skillu nesmí zápis projektu uvolnit
+        self.skill_zna({"nazev": "Skill", "dotazy": True, "obrazky": True, "vyrez": "ano",
+                        "vyjimky": [{"obsahuje": "/volne/", "vyrez": "neresi"}]})
+        self.doplnek({"www.mapy.archiv.example": {"nazev": "Projekt", "obrazky": False, "vyrez": "souhlas"}})
+        p = podminky.pravidlo("https://mapy.archiv.example/x")
+        self.assertEqual((p["nazev"], p["vyrez"], p["dotazy"], p["obrazky"]), ("Skill", "souhlas", True, False))
+        self.assertEqual(podminky.pravidlo("https://mapy.archiv.example/volne/x")["vyrez"], "souhlas")   # výjimka skillu taky ne
+        self.assertEqual(podminky.doplnky()[1], [])
+
+    def test_volnejsi_doplnek_u_portalu_skillu_se_nepouzije(self):
+        self.skill_zna({"nazev": "Skill", "dotazy": False, "obrazky": True, "vyrez": "souhlas"})
+        self.doplnek({"mapy.archiv.example": {"nazev": "Projekt", "dotazy": True, "vyrez": "ano"}})
+        p = podminky.pravidlo("mapy.archiv.example")
+        self.assertEqual((p["vyrez"], p["dotazy"], p["obrazky"]), ("souhlas", False, True))
+        self.assertEqual([h for h, _ in podminky.doplnky()[1]], ["mapy.archiv.example"])
+
 
 if __name__ == "__main__":
     unittest.main()
