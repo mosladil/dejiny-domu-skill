@@ -110,7 +110,10 @@ Bez přihlášení vidíš jen úryvky ve vyhledávání.
     připojených vsí, 1978–79 sjednocení). Starší čp. pak bývá jen v archivu obce (SOkA, fond MNV).
 - **Pasti, které vypadají jako stejný nebo jiný dům:**
   - Čp. zbořeného domu směla obec dát novému domu **až do 1. 7. 2010** (od novely 227/2009 zakázáno). Stejné čp.
-    v různých letech může být jiný dům, i na jiném místě. Ověř přes parcelu.
+    v různých letech může být jiný dům, i na jiném místě. Ověř přes parcelu. Dům, který na skice stabilního katastru
+    chybí nebo je dokreslený později, a přesto má nízké čp., to číslo nejspíš převzal. Než začneš číst matriky
+    podle čp., najdi, kde staré číslo stálo (skica i sousedního katastru, sběrný arch sčítání „jetzt Nr. …“), a jeho
+    dnešní dům (`mista.py ruian`).
   - Sloučené domy nesly víc čísel naráz (zákon 266/1920, dodnes Brno), rozdělený grunt má dvě čísla.
   - Židovské domy měly do 70. let 19. stol. vlastní řadu římskými čísly (Turnov do 1875, místy déle):
     „II“ není čp. 2.
