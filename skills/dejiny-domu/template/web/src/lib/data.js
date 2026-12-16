@@ -43,17 +43,23 @@ export function dateKey(date) {
 export const houseTitle = (h) => `${h.part ? `${h.part} ` : ''}čp. ${h.cp}${h.name ? ` – ${h.name}` : ''}`;
 export const houseAddress = (h) => `${h.part || village.name} čp. ${h.cp}`.trim();
 export const houseFullTitle = (h) => `${houseAddress(h)}${h.name ? ` – ${h.name}` : ''}`;
-// Text se zdrojem po kusech: odkaz [text](https://…) → { text, href }, zbytek → { text }. Jen http(s), takže z dat
-// nejde na stránku nic jiného než odkaz; ostatní zápisy zůstanou doslova jako text.
+// Krátký text z dat po kusech: odkaz [text](adresa) → { text, href, ven }, zbytek → { text }. Adresa podle pravidla
+// platnost.chyba_odkazu (reference/data.md → Adresy odkazů): http(s)://… (ven = nová záložka), stránka webu /… nebo
+// kotva #…; zpětné lomítko jako lomítko, jak ho čte prohlížeč („/\x“ = „//x“, cizí server). Jinak celý zápis zůstane
+// doslova textem (kontrola.py ho hlásí). Text se nikdy nestane HTML: šablona ho vypisuje přes {…}.
 export function odkazyVTextu(text) {
-  const s = String(text), kusy = [];
+  const s = String(text ?? ''), kusy = [];
   let konec = 0;
-  for (const m of s.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)) {
+  for (const m of s.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
+    const href = m[2].replace(/\\/g, '/');
+    if (!/^(?:https?:\/\/|\/(?!\/)|#)/i.test(href)) continue;
     if (m.index > konec) kusy.push({ text: s.slice(konec, m.index) });
-    kusy.push({ text: m[1], href: m[2] });
+    kusy.push({ text: m[1], href, ven: /^https?:/i.test(href) });
     konec = m.index + m[0].length;
   }
   if (konec < s.length) kusy.push({ text: s.slice(konec) });
   return kusy;
 }
+// Týž text bez značek odkazů (alt obrázku, popis stránky pro vyhledávače).
+export const textBezOdkazu = (text) => odkazyVTextu(text).map((k) => k.text).join('');
 export const statusClass = (st) => ({ doc: 'st-doc', lit: 'st-fam', prob: 'st-prob', fam: 'st-fam' })[st] ?? 'st-unk';

@@ -2,7 +2,8 @@
 // Galerie fotek a dokumentů (data/dokumenty.json). Volitelná pole: skupina, poradi, par (img dvojice „tehdy – dnes“),
 // format: "sirka". Názvy, úvody a pořadí skupin: web.json → galerie.skupiny. Fotky bez skupiny jdou na konec.
 // items: jen některé fotky (stránka domu, obce); bez něj všechny.
-import { docs, config } from '../lib/data.js';
+import { docs, config, textBezOdkazu } from '../lib/data.js';
+import TextSOdkazy from './TextSOdkazy.astro';
 import UdajeSnimku from './UdajeSnimku.astro';
 
 const { items = docs } = Astro.props;
@@ -47,12 +48,12 @@ for (const g of groups) g.items = g.items.map((d) => d.pairDoc
               <div class="pair-imgs">
                 {[d, d.pairDoc].filter(Boolean).map((x, i) => (
                   <a href={full(x)} target="_blank" rel="noopener" class:list={["ph", { contain: i === 0 }]} data-i={i === 0 ? d.i : d.pi}>
-                    <img src={`/img/${x.img}.jpg`} alt={x.caption} loading="lazy" />
+                    <img src={`/img/${x.img}.jpg`} alt={textBezOdkazu(x.caption)} loading="lazy" />
                     <span class="tag">{i === 0 ? 'tehdy' : 'dnes'}</span>
                   </a>
                 ))}
               </div>
-              <figcaption>{d.caption}<UdajeSnimku d={d} />{d.pairDoc && <><br /><span class="muted">{d.pairDoc.caption}</span><UdajeSnimku d={d.pairDoc} /></>}</figcaption>
+              <figcaption><TextSOdkazy text={d.caption} /><UdajeSnimku d={d} />{d.pairDoc && <><br /><span class="muted"><TextSOdkazy text={d.pairDoc.caption} /></span><UdajeSnimku d={d.pairDoc} /></>}</figcaption>
             </figure>
           ))}
         </div>
@@ -60,8 +61,8 @@ for (const g of groups) g.items = g.items.map((d) => d.pairDoc
         <div class="gal-grid">
           {g.items.map((d) => (
             <figure>
-              <a href={full(d)} target="_blank" rel="noopener" class="ph" data-i={d.i}><img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" /></a>
-              <figcaption>{d.caption}<UdajeSnimku d={d} /></figcaption>
+              <a href={full(d)} target="_blank" rel="noopener" class="ph" data-i={d.i}><img src={`/img/${d.img}.jpg`} alt={textBezOdkazu(d.caption)} loading="lazy" /></a>
+              <figcaption><TextSOdkazy text={d.caption} /><UdajeSnimku d={d} /></figcaption>
             </figure>
           ))}
         </div>
@@ -76,9 +77,9 @@ for (const g of groups) g.items = g.items.map((d) => d.pairDoc
   {snimky.map(({ d, stitek }) => (
     <figure class="snimek">
       <div class="snimek-obr" style={d.w && d.h ? `--pomer: ${d.w} / ${d.h}` : undefined}>
-        <img src={`/img/${d.img}.jpg`} alt={d.caption} loading="lazy" />
+        <img src={`/img/${d.img}.jpg`} alt={textBezOdkazu(d.caption)} loading="lazy" />
       </div>
-      <figcaption>{stitek && <span class="prohl-stitek">{stitek}</span>}{d.caption}<UdajeSnimku d={d} />{d.full && <a class="prohl-plne" href={`/zdroje/${d.img}.jpg`} target="_blank" rel="noopener">Plné rozlišení</a>}</figcaption>
+      <figcaption>{stitek && <span class="prohl-stitek">{stitek}</span>}<TextSOdkazy text={d.caption} /><UdajeSnimku d={d} />{d.full && <a class="prohl-plne" href={`/zdroje/${d.img}.jpg`} target="_blank" rel="noopener">Plné rozlišení</a>}</figcaption>
     </figure>
   ))}
   <button type="button" class="prohl-sipka prohl-pred" aria-label="Předchozí fotografie"><span aria-hidden="true">‹</span></button>

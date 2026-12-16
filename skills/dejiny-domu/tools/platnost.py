@@ -107,6 +107,19 @@ def chyba_adresy_menu(url):
     return None
 
 
+# Odkaz [text](adresa) v krátkém textu z dat (událost, popis domu, shrnutí zápisu, popisek fotky, zajímavost na úvodu).
+# Stejný výraz jako odkazyVTextu v šabloně (web/src/lib/data.js): adresa bez mezer a bez „)“.
+ODKAZ_V_TEXTU = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+
+
+def chyby_odkazu_v_textu(text):
+    """Odkazy [text](adresa) mimo pravidlo chyba_odkazu: web je ukáže doslova jako text, ne jako odkaz.
+    Hlásí jen adresu, která vypadá jako pokus o odkaz (má „:“, „/“ nebo „\\“). Přepisová značka „[…](?)“
+    (nečitelné místo, nejisté čtení, reference/data.md) ani „[1850](1850)“ odkaz není."""
+    return [f"[{m.group(1)[:30]}](…): {c}" for m in ODKAZ_V_TEXTU.finditer(str(text or ""))
+            if re.search(r"[:/\\]", m.group(2)) and (c := chyba_odkazu(m.group(2)))]
+
+
 def chyba_polohy(x):
     """lat a lon buď obě chybí, nebo jsou obě čísla v rozsahu. Jen jedna nebo text rozbije export a mapy."""
     lat, lon = x.get("lat"), x.get("lon")

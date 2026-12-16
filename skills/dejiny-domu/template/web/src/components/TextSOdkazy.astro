@@ -1,0 +1,9 @@
+---
+// Krátký text z dat s odkazy [text](adresa) (lib/data.js → odkazyVTextu). Odkaz ven v nové záložce, na stránku webu
+// ve stejné. Text i adresa jdou přes {…}, takže je Astro escapuje; z dat se nestane HTML.
+import { odkazyVTextu } from '../lib/data.js';
+const { text } = Astro.props;
+---
+{odkazyVTextu(text).map((k) => k.href
+  ? (k.ven ? <a href={k.href} target="_blank" rel="noopener">{k.text}</a> : <a href={k.href}>{k.text}</a>)
+  : k.text)}
