@@ -15,7 +15,7 @@ if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze 
              f"Spusť projektovou kopii z kořene projektu: python3 -I tools/{os.path.basename(__file__)} …")
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from platnost import bez_brany, chyba_adresy_menu, chyba_odkazu, chyba_odpovedi, chyby_vyhrad, chyba_polohy, chyba_vyrezu, chyby_adres_domu, chyby_cisel_domu, cislo_domu, nemozna_data, obracene_rozpeti, obraceny_interval, otevreny_web, pristup_nerozhodnuty, proc_neprolinat, skupiny_map  # noqa: E402
+from platnost import bez_brany, chyba_adresy_menu, chyba_odkazu, chyba_odpovedi, chyby_odkazu_v_textu, chyby_vyhrad, chyba_polohy, chyba_vyrezu, chyby_adres_domu, chyby_cisel_domu, cislo_domu, nemozna_data, obracene_rozpeti, obraceny_interval, otevreny_web, pristup_nerozhodnuty, proc_neprolinat, skupiny_map  # noqa: E402
 from platnost import nacti_domy, nacti_json  # noqa: E402
 STAVY = ("doc", "lit", "prob", "fam", "unk")
 DRUHY = set("NOZISGKMCLJ")
@@ -259,6 +259,22 @@ def main():
     if len(vyplnene) == 1:   # šablona by chybějící tvar vzala z „obec“ / „obce“ a míchala by je („Enkláva“, ale „Dějiny obce“)
         chybi = "misto_2" if vyplnene == ["misto"] else "misto"
         warn.append(f"web.json: pojmy.{vyplnene[0]} je vyplněné, pojmy.{chybi} ne – web bude míchat tvary; vyplň oba")
+
+    # Odkazy [text](adresa) v krátkých textech, které šablona umí ukázat jako odkaz (lib/data.js → odkazyVTextu).
+    # Adresu mimo pravidlo web nechá doslova jako text.
+    uvod = cfg.get("uvod") if isinstance(cfg.get("uvod"), dict) else {}
+    karty = cfg.get("zajimavosti_na_uvodu") if isinstance(cfg.get("zajimavosti_na_uvodu"), list) else []
+    kratke = [("OBEC popis", OBEC.get("popis"))]
+    kratke += [(f"událost obce {e.get('rok')} {pole}", e.get(pole)) for e in ns.get("OBEC_UDALOSTI", []) for pole in ("text", "zdroj")]
+    for cp, d in D.items():
+        kratke.append((f"dům {cp} popis", d.get("popis")))
+        kratke += [(f"dům {cp}, událost {e.get('rok')} {pole}", e.get(pole)) for e in d.get("udalosti", []) for pole in ("text", "zdroj")]
+    kratke += [(f"zápis {z.get('klic', '?')} shrnuti", z.get("shrnuti")) for z in zaz]
+    kratke += [(f"dokument {d.get('img')} popis", d.get("popis")) for d in jload("dokumenty.json", []) if not d.get("skryt")]
+    kratke += [("web.json uvod.foto_popis", uvod.get("foto_popis"))]
+    kratke += [(f"web.json zajimavosti_na_uvodu {k.get('nadpis')}", k.get("text")) for k in karty if isinstance(k, dict)]
+    for kde, text in kratke:
+        err.extend(f"{kde}: {c} – web ho ukáže jako text" for c in chyby_odkazu_v_textu(text))
 
     # Obyvatelé posledních ~100 let jsou možná žijící nebo jejich děti ano – soukromí (reference/soukromi.md).
     rok = re.compile(r"\b(1[89]\d\d|20\d\d)\b")

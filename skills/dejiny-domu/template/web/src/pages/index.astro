@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import HouseMap from '../components/HouseMap.astro';
 import Doplnky from '../components/Doplnky.astro';
 import Timeline from '../components/Timeline.astro';
-import { stats, config, village, mainHouse, houseList, href, houseAddress, houseFullTitle, pojmy, velke } from '../lib/data.js';
+import TextSOdkazy from '../components/TextSOdkazy.astro';
+import { stats, config, village, mainHouse, houseList, href, houseAddress, houseFullTitle, pojmy, velke, odkazyVTextu, textBezOdkazu } from '../lib/data.js';
 import { frontmatter as pribeh } from '../generated/pribeh.md';
 import { Content as Novinky } from '../generated/novinky_nove.md';
 const uvod = config.uvod ?? {};
@@ -26,8 +27,8 @@ const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribe
     </div>
     {uvod.foto && (
       <figure class="hero-img">
-        <a href={config.maPribeh ? '/pribehy/' : `/zdroje/${uvod.foto}.jpg`}><img src={`/img/${uvod.foto}.jpg`} alt={uvod.foto_popis || ''} /></a>
-        {uvod.foto_popis && <figcaption>{uvod.foto_popis}</figcaption>}
+        <a href={config.maPribeh ? '/pribehy/' : `/zdroje/${uvod.foto}.jpg`}><img src={`/img/${uvod.foto}.jpg`} alt={textBezOdkazu(uvod.foto_popis || '')} /></a>
+        {uvod.foto_popis && <figcaption><TextSOdkazy text={uvod.foto_popis} /></figcaption>}
       </figure>
     )}
   </section>
@@ -49,7 +50,7 @@ const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribe
           <h2><a href={href.house(mainHouse.slug)}>{mainHouse.name || `čp. ${mainHouse.cp}`}</a></h2>
         </div>
       </div>
-      {mainHouse.desc && <p class="lead">{mainHouse.desc}</p>}
+      {mainHouse.desc && <p class="lead"><TextSOdkazy text={mainHouse.desc} /></p>}
       {mainHouse.events.length > 0 && <Timeline events={mainHouse.events.slice(0, 6)} />}
       <p><a class="btn" href={href.house(mainHouse.slug)}>Celé dějiny domu →</a></p>
       <Doplnky misto="uvod-dum" />
@@ -74,7 +75,9 @@ const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribe
       </div>
       <div class="grid2">
         {cards.map((c) => (
-          <a class="card card-link" href="/zajimavosti/"><h3>{c.nadpis}</h3><p class="small muted">{c.text}</p></a>
+          odkazyVTextu(c.text).some((k) => k.href)
+            ? <div class="card"><h3><a href="/zajimavosti/">{c.nadpis}</a></h3><p class="small muted"><TextSOdkazy text={c.text} /></p></div>
+            : <a class="card card-link" href="/zajimavosti/"><h3>{c.nadpis}</h3><p class="small muted">{c.text}</p></a>
         ))}
       </div>
     </>
@@ -88,7 +91,7 @@ const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribe
           <h2><a href="/obec/">{village.name}</a></h2>
         </div>
       </div>
-      {village.desc && <p class="lead">{village.desc}</p>}
+      {village.desc && <p class="lead"><TextSOdkazy text={village.desc} /></p>}
       <p><a class="btn" href="/obec/">Dějiny {pojmy.misto_2} →</a></p>
     </>
   )}

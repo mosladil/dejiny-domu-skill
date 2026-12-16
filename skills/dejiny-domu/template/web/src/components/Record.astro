@@ -1,6 +1,7 @@
 ---
 import { records, href } from '../lib/data.js';
 import HouseLink from './HouseLink.astro';
+import TextSOdkazy from './TextSOdkazy.astro';
 const { id, showHouses = false, exclude, open = false } = Astro.props;
 const r = records[id];
 ---
@@ -9,7 +10,7 @@ const r = records[id];
     <div>
       <div class="meta"><span class="kind">{r.kindName}</span>{r.date} · {r.archive && r.volume ? r.volume : r.vdesc}{r.scan && <> · snímek {r.scan}</>}</div>
       <div class="title"><a href={href.record(r.key)}>{r.title}</a></div>
-      <div class="small">{r.summary}</div>
+      <div class="small"><TextSOdkazy text={r.summary} /></div>
       {showHouses && r.houses.filter((s) => s !== exclude).length > 0 && (
         <div class="small muted">Týká se: {r.houses.filter((s) => s !== exclude).map((s, i) => <>{i > 0 && ', '}<HouseLink slug={s} /></>)}</div>
       )}

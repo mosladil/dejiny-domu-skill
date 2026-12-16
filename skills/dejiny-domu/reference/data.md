@@ -170,6 +170,14 @@ Jedno pravidlo pro všechna pole s adresou (`zaznamy.odkaz`, `svazky.json` `url`
 nebo kotva `#…`. Ne `//…` ani `/\…` (prohlížeč obojí čte jako odkaz na cizí server), ne `javascript:` a jiné.
 `menu.navic` ve `web.json` jen `/…`. Hlídá to `kontrola.py` i export (`platnost.chyba_odkazu`, `chyba_adresy_menu`).
 
+Odkaz `[text](adresa)` jde zapsat i do krátkých textů: `text` a `zdroj` události (dům i `OBEC_UDALOSTI`), `popis`
+domu a `OBEC`, `shrnuti` zápisu, `popis` v `dokumenty.json`, ve `web.json` `uvod.foto_popis` a `text`
+v `zajimavosti_na_uvodu`. Např. `"1899 vyhořela [kaple](/zajimavosti/#kaple-na-návsi)."`. Adresa podle stejného
+pravidla, bez mezer; odkaz na stránku webu (`/…`, `#…`) se otevře ve stejné záložce, `https://…` v nové. Adresu mimo
+pravidlo web ukáže doslova jako text a `kontrola.py` ji vypíše jako chybu. Události, popisky fotek a shrnutí se
+ukazují na víc stránkách, proto v nich piš celou adresu `/zajimavosti/#kotva`, ne jen `#kotva`. Jiný markdown (tučné, seznam) tyto texty
+neumí, ten patří do příběhů a zajímavostí.
+
 ## Co jde na web
 Celé, jak jsou: `research_log.md`, `archivni_dotazy.md`, `zajimavosti.md`, `novinky.md`, příběhy a `note` v `domy.py`
 (dům, držitel, obyvatel, událost). Piš je pro čtenáře, bez cest k souborům a nástrojů. Pracovní poznámku (odkud co
