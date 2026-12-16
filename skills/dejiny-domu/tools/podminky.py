@@ -20,8 +20,8 @@ for _s in (sys.stdout, sys.stderr):
 SOUBOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "podminky.json")
 PROJEKT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "podminky_projekt.json")
 VOLNE = ("ano", "neresi")
-VYREZ = ("ano", "neresi", "nekomercne", "souhlas", "ne")
-_PRISNOST = {"ano": 0, "neresi": 0, "nekomercne": 1, "souhlas": 2, "ne": 3}
+_PRISNOST = {"ano": 0, "neresi": 0, "nekomercne": 1, "souhlas": 2, "ne": 3}   # vyrez: čím vyšší, tím přísnější
+VYREZ = tuple(_PRISNOST)
 _tabulka_skillu = None
 _doplnky = None
 
@@ -83,7 +83,7 @@ def doplnky():
             elif not klic:
                 platne[host] = x
             elif (skill := tabulka_skillu()[klic]) == _prisnejsi(skill, x):
-                odmitnute.append((host, "skill tento portál zná a jeho pravidlo je stejně přísné nebo přísnější, platí jeho"))
+                odmitnute.append((host, "skill portál zná a jeho pravidlo je stejně přísné nebo přísnější"))
             else:
                 platne[klic] = dict(_prisnejsi(skill, x), projekt=x)
         _doplnky = platne, odmitnute
