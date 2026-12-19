@@ -102,7 +102,7 @@ Mapa slučuje datové PR automaticky, index ručně správcem. Co už odešlo, j
 ## Podporované archivy
 
 Mapa: SOA Plzeň (Porta fontium), SOA Praha (eBadatelna), SOA Zámrsk (ARON), SOA Třeboň, SOA Litoměřice, ZA Opava
-(digitální badatelny), MZA (Acta Publica) a AHMP. Index: SOA Plzeň, SOA Praha a AHMP; zápisy z ostatních archivů do indexu
+(digitální badatelny), MZA (Acta Publica) a AHMP. Index: SOA Plzeň, SOA Praha, SOA Třeboň a AHMP; zápisy z ostatních archivů do indexu
 nejdou, jejich orientační body do mapy ano. Knihy z dalších archivů `prehled` vypíše a vynechá – u nich zatím jen čtení
 (mapa a index je mohou mít od jiných přispěvatelů).
 

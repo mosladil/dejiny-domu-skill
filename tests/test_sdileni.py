@@ -49,10 +49,10 @@ class SdileniTest(unittest.TestCase):
         self.assertIsNone(sdileni.kniha_z_url("https://www.mza.cz/actapublica/"))
 
     def test_kniha_z_url_dalsi_archivy(self):
-        # archivy, které sběrná schránka mapy přijímá od mapa-matrik#121; index matrik je zatím nemá
+        # archivy, které sběrná schránka mapy přijímá od mapa-matrik#121; index matrik má zatím jen Třeboň
         for url, cekam in [
-            ("https://digi.ceskearchivy.cz/127297", ("soa-trebon", None, "127297")),
-            ("https://digi.ceskearchivy.cz/DA?lang=cs&id=123456&page=65", ("soa-trebon", None, "123456")),
+            ("https://digi.ceskearchivy.cz/127297", ("soa-trebon", "soatrebon", "127297")),
+            ("https://digi.ceskearchivy.cz/DA?lang=cs&id=123456&page=65", ("soa-trebon", "soatrebon", "123456")),
             ("https://www.mza.cz/actapublica/matrika/detail/3877", ("mza-brno", None, "3877")),
             ("https://digi.archives.cz/da/permalink?xid=30C10FB1ABF54A70AC9B3E54E52E3FD9", ("za-opava", None, "30c10fb1-abf5-4a70-ac9b-3e54e52e3fd9")),
             ("https://digi.archives.cz/da/permalink?xid=be930f8c-f13c-102f-8255-0050568c0263",   # mapa má xid s pomlčkami
@@ -115,12 +115,15 @@ class SdileniTest(unittest.TestCase):
         self.assertEqual(poslano[0]["nastroj"], "dejiny-domu/sdileni.py")
 
     def test_zapisy_jen_z_archivu_indexu(self):
-        json.dump({"tr": {"url": "https://digi.ceskearchivy.cz/127297", "svazek": "Rynárec 2, N, O, Z 1757–1849"}},
+        json.dump({"tr": {"url": "https://digi.ceskearchivy.cz/127297", "svazek": "Rynárec 2, N, O, Z 1757–1849"},
+                   "lt": {"url": "https://digi.soalitomerice.cz/da/permalink?xid=6e4224c5253a499fa16337279f1a0daf", "svazek": "Úštěk 5, N 1790–1810"}},
                   open(f"{sdileni.DATA}/svazky.json", "w"))
-        json.dump([{"klic": "t1", "svazek": "tr", "snimek": 12, "druh": "N", "datum": "1. 1. 1800"}], open(f"{sdileni.DATA}/zaznamy.json", "w"))
-        json.dump({"t1": {"orig": "…"}}, open(f"{sdileni.DATA}/prepisy.json", "w"))
+        json.dump([{"klic": "t1", "svazek": "tr", "snimek": 12, "druh": "N", "datum": "1. 1. 1800"},
+                   {"klic": "l1", "svazek": "lt", "snimek": 7, "druh": "N", "datum": "2. 2. 1800"}], open(f"{sdileni.DATA}/zaznamy.json", "w"))
+        json.dump({"t1": {"orig": "…"}, "l1": {"orig": "…"}}, open(f"{sdileni.DATA}/prepisy.json", "w"))
         b, z, mimo, _ = sdileni.nove()
-        self.assertEqual(([x["svazek"] for x in b], z, mimo), (["tr"], [], set()))   # bod do mapy ano, do indexu ne
+        # bod do mapy z obou, zápis do indexu jen z Třeboně (Litoměřice index nemá)
+        self.assertEqual(([x["svazek"] for x in b], [x["klic"] for x in z], mimo), (["tr", "lt"], ["t1"], set()))
 
     def test_odhad(self):
         body = [{"scan": 10, "year": 1800}, {"scan": 30, "year": 1810}, {"scan": 40, "year": 1812, "year_to": 1813}]
