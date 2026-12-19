@@ -807,7 +807,10 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   `value01`–`value13`, `pageValue01`, `pageValue02`, `pageName`, `search=Search` (i prázdná, jinak prázdná stránka);
   `value06` okres, `value07` obec německy a v různých zápisech (Březí = Birken), spolehlivější příjmení a okres.
   Oba dají ročník, domovskou obec, druh ztráty a datum, ne číslo domu: shodu s obyvatelem ověř jménem a věkem.
-  Seznamy nejsou úplné, „nenalezeno“ neznamená, že muž nesloužil.
+  Oba indexy nejsou úplné, „nenalezeno“ neznamená, že muž nesloužil. Celé Verlustliste 1914–1919 (všechny pluky)
+  jsou ve fulltextu Digitální studovny MO (digitalnistudovna.army.cz): příjmení a německý název obce v jednom dotazu
+  (`Bilder Birken`), výsledek ukáže řádek s plukem, okresem, ročníkem a stavem. Jen v prohlížeči: server neposílá
+  mezilehlý certifikát a nástroje spojení odmítnou (ověření nevypínat).
 - **Legionáři** – databáze ČsOL (csol.cz/legionar/, data VÚA): `?birthplace=<obec>` hledá i část názvu (Lniště najde
   i Smolniště), dál `lastname`, `birthday`. Karta má narození, domovskou obec, povolání, zajetí a službu v legiích,
   číslo domu ne: obec narození nemusí být bydliště rodiny, shodu s domem ověř křtem v matrice. Fotky jen odkazem.
