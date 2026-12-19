@@ -45,21 +45,26 @@ class SdileniTest(unittest.TestCase):
         self.assertEqual(sdileni.kniha_z_url("https://katalog.ahmp.cz/pragapublica/permalink?xid=144286C6CCB648968F0C7879316827D0"),
                          ("ahmp", "ahmp", "144286C6CCB648968F0C7879316827D0"))
         self.assertEqual(sdileni.kniha_indexu(("ahmp", "ahmp", "144286C6CCB648968F0C7879316827D0")), "144286c6")   # index: 8 znaků
+        self.assertEqual(sdileni.kniha_indexu(("za-opava", "zaopava", "be8ab328-f13c-102f-8255-0050568c0263")), "be8ab328")
+        self.assertEqual(sdileni.kniha_indexu(("soa-zamrsk", "vca", "002dab6e-b678-4d6c-951d-88b48a88a844")), "002dab6e")
+        self.assertEqual(sdileni.kniha_indexu(("soa-trebon", "soatrebon", "10374")), "10374")
         self.assertIsNone(sdileni.kniha_z_url("https://aron.vychodoceskearchivy.cz/apu/abc"))
         self.assertIsNone(sdileni.kniha_z_url("https://www.mza.cz/actapublica/"))
 
     def test_kniha_z_url_dalsi_archivy(self):
-        # archivy, které sběrná schránka mapy přijímá od mapa-matrik#121; index matrik má zatím jen Třeboň
+        # archivy, které sběrná schránka mapy přijímá od mapa-matrik#121; index matrik z nich má Třeboň, Zámrsk (vca) a Opavu
         for url, cekam in [
             ("https://digi.ceskearchivy.cz/127297", ("soa-trebon", "soatrebon", "127297")),
             ("https://digi.ceskearchivy.cz/DA?lang=cs&id=123456&page=65", ("soa-trebon", "soatrebon", "123456")),
             ("https://www.mza.cz/actapublica/matrika/detail/3877", ("mza-brno", None, "3877")),
-            ("https://digi.archives.cz/da/permalink?xid=30C10FB1ABF54A70AC9B3E54E52E3FD9", ("za-opava", None, "30c10fb1-abf5-4a70-ac9b-3e54e52e3fd9")),
+            ("https://digi.archives.cz/da/permalink?xid=30C10FB1ABF54A70AC9B3E54E52E3FD9", ("za-opava", "zaopava", "30c10fb1-abf5-4a70-ac9b-3e54e52e3fd9")),
             ("https://digi.archives.cz/da/permalink?xid=be930f8c-f13c-102f-8255-0050568c0263",   # mapa má xid s pomlčkami
-             ("za-opava", None, "be930f8c-f13c-102f-8255-0050568c0263")),
+             ("za-opava", "zaopava", "be930f8c-f13c-102f-8255-0050568c0263")),
+            ("https://digi.archives.cz/da/permalink/be8ab328-f13c-102f-8255-0050568c0263",   # permalink, který dává badatelna
+             ("za-opava", "zaopava", "be8ab328-f13c-102f-8255-0050568c0263")),
             ("https://digi.soalitomerice.cz/da/permalink?xid=6e4224c5253a499fa16337279f1a0daf", ("soa-litomerice", None, "6e4224c5-253a-499f-a163-37279f1a0daf")),
             ("https://aron.vychodoceskearchivy.cz/apu/1b2c3d4e-0000-4a5b-8c9d-0123456789ab",
-             ("soa-zamrsk", None, "1b2c3d4e-0000-4a5b-8c9d-0123456789ab")),
+             ("soa-zamrsk", "vca", "1b2c3d4e-0000-4a5b-8c9d-0123456789ab")),
             ("https://katalog.ahmp.cz/pragapublica/permalink?xid=168D806EE15440A2BA47401D7F3EAA53&scan=1", ("ahmp", "ahmp", "168D806EE15440A2BA47401D7F3EAA53")),
             ("https://digi.ahmp.cz/pragapublica/permalink/168D806EE15440A2BA47401D7F3EAA53/ebb6aac847754e21b6d49b68b20ee5f7",   # nový katalog 11/2026
              ("ahmp", "ahmp", "168D806EE15440A2BA47401D7F3EAA53")),

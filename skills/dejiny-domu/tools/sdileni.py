@@ -87,19 +87,21 @@ def slug(text):
 # ---------- kniha v projektu -> mapa a index ----------
 
 # Archivy mapy (tabulka ARCHIVY_MAPY sběrné schránky): portál a adresy svazku -> id knihy. Archiv indexu jen u těch,
-# které index matrik zná (ARCHIVY_INDEXU schránky). Kniha AHMP je v mapě pod celým xid velkými, v indexu pod prvními 8 znaky malými.
+# které index matrik zná (ARCHIVY_INDEXU schránky). Kniha AHMP, Zámrsku a Opavy je v mapě pod celým xid, v indexu pod prvními 8 znaky malými.
 Archiv = collections.namedtuple("Archiv", "portal index vzory")
 ARCHIVY = {k: Archiv(*v) for k, v in {
     "soa-plzen": ("portafontium", "portafontium", (r"portafontium\.eu/register/soap-pn/([a-z0-9-]+)",
                                                    r"portafontium\.eu/iipimage/\d+/([a-z0-9-]+)_\d")),
     "soa-praha": ("ebadatelna", "soapraha", (r"ebadatelna\.soapraha\.cz/(?:d/|pages/MatrikaPage/matrikaId/)(\d+)",)),
-    "soa-zamrsk": ("aron", None, (r"aron\.vychodoceskearchivy\.cz/apu/([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",)),
+    "soa-zamrsk": ("aron", "vca", (r"aron\.vychodoceskearchivy\.cz/apu/([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",)),
     "soa-trebon": ("digi-ceskearchivy", "soatrebon", (r"digi\.ceskearchivy\.cz/(\d+)(?:[/?#]|$)", r"digi\.ceskearchivy\.cz/DA\?.*?\bid=(\d+)")),
     "soa-litomerice": ("digi-soalitomerice", None, (r"digi\.soalitomerice\.cz/.*?[?&]xid=([0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12})",)),
-    "za-opava": ("digi-archives", None, (r"digi\.archives\.cz/.*?[?&]xid=([0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12})",)),
+    "za-opava": ("digi-archives", "zaopava", (r"digi\.archives\.cz/.*?(?:[?&]xid=|/permalink/)([0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12})",)),
     "mza-brno": ("actapublica", None, (r"mza\.cz/actapublica/matrika/detail/(\d+)",)),
     "ahmp": ("pragapublica", "ahmp", (r"ahmp\.cz/.*?(?:xid=|permalink/)([0-9a-fA-F]{32})",)),
 }.items()}
+
+KNIHA_INDEXU_8 = {"ahmp", "soa-zamrsk", "za-opava"}
 
 
 def kniha_z_url(url):
@@ -112,8 +114,8 @@ def kniha_z_url(url):
 
 
 def kniha_indexu(k):
-    """Id knihy v indexu matrik z (archiv mapy, archiv indexu, kniha v mapě): u AHMP prvních 8 znaků xid malými."""
-    return k[2][:8].lower() if k[0] == "ahmp" else k[2]
+    """Id knihy v indexu matrik z (archiv mapy, archiv indexu, kniha v mapě): u xid (AHMP, Zámrsk, Opava) prvních 8 znaků malými."""
+    return k[2][:8].lower() if k[0] in KNIHA_INDEXU_8 else k[2]
 
 
 def uuid_s_pomlckami(kniha):
