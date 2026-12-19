@@ -801,6 +801,16 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   do Digitální studovny VÚA (kartotéka padlých, matriky pluků, Verlustliste). Podle obce hledat nejde, jen podle
   jména; obec a jméno bývají německy. Číslo domu evidence nemá: shodu s obyvatelem ověř podle věku a obce. Server občas
   vrátí chybu 500, nástroj zopakuje. Fotky v evidenci jen odkazem (úřady je nahrávají bez licence).
+- **Seznamy ztrát 1914–1918 podle obce** – velkavalka.info/seznamyztrat/ (přepisy 14 pluků, IR 91, IR 3, LIR 8…):
+  `?obec=<obec>&okres=<okres>` (nebo `prijmeni`, `rok_nar`), obec česky, bez okresu nic nevrátí. Ostatní pluky doplní index
+  Verlustlisten DES (des.genealogy.net/ou1wk/search/index): GET chce všechna pole `lastname`, `firstname`,
+  `value01`–`value13`, `pageValue01`, `pageValue02`, `pageName`, `search=Search` (i prázdná, jinak prázdná stránka);
+  `value06` okres, `value07` obec německy a v různých zápisech (Březí = Birken), spolehlivější příjmení a okres.
+  Oba dají ročník, domovskou obec, druh ztráty a datum, ne číslo domu: shodu s obyvatelem ověř jménem a věkem.
+  Seznamy nejsou úplné, „nenalezeno“ neznamená, že muž nesloužil.
+- **Legionáři** – databáze ČsOL (csol.cz/legionar/, data VÚA): `?birthplace=<obec>` hledá i část názvu (Lniště najde
+  i Smolniště), dál `lastname`, `birthday`. Karta má narození, domovskou obec, povolání, zajetí a službu v legiích,
+  číslo domu ne: obec narození nemusí být bydliště rodiny, shodu s domem ověř křtem v matrice. Fotky jen odkazem.
 
 ## Ortofota po letech (ČÚZK a kraje) – `tools/ortofota.py`
 - `python3 -I tools/ortofota.py serie "Osada čp" 100 --zapsat dum` → ročníky do `pracovni/ortofota/`, výřezy a `mapy.json`
