@@ -35,6 +35,7 @@ ZDROJ = "IPR Praha, Geoportál hl. m. Prahy (geoportalpraha.cz)"
 # klíč: (rok, název, typ, služba nebo id vrstvy)
 VRSTVY = {
     "stabilni_katastr": ("1840", "Stabilní katastr – císařský otisk", "img", "stabilni_katastr_cisarske_otisky_2880"),
+    "podrobny_720": ("1856", "Podrobný plán stabilního katastru 1:720 (s čísly popisnými)", "img", "stabilni_katastr_podrobny_720"),
     "herget_1791": ("1791", "Plán Prahy (Herget)", "img", "plan_herget_1791"),
     "juttner_1816": ("1816", "Plán Prahy (Jüttner)", "img", "plan_juttner_1816"),
     "mayr_1869": ("1869", "Plán Prahy (Mayr)", "img", "plan_mayr_1869"),

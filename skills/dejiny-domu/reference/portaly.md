@@ -833,7 +833,8 @@ v S-JTSK (EPSG 5514) → stejný výřez pro celou sérii = prolínání map na 
   série do `pracovni/ipr/`, výřezy a `mapy.json` se skupinou; pak doplň popisy. `ipr_praha.py vrstvy` = seznam.
 Ruční dotazy, když nástroj nestačí:
 - Plány: `https://gs-pub.praha.eu/imgs/rest/services/arch/<služba>/ImageServer/exportImage?bbox=x0,y0,x1,y1&bboxSR=5514&imageSR=5514&size=1200,1200&format=jpg&f=image`.
-  Služby: `stabilni_katastr_cisarske_otisky_2880`, `stabilni_katastr_originaly_1440`, `plan_pav_1889`, `plan_orient_1909`,
+  Služby: `stabilni_katastr_cisarske_otisky_2880`, `stabilni_katastr_originaly_1440`, **`stabilni_katastr_podrobny_720`
+  (1856, jen centrum: u domu číslo popisné a parcela)**, `plan_pav_1889`, `plan_orient_1909`,
   `plan_vysko_1920`, **`plan_orient_1938` (s čísly popisnými a orientačními)**, `plan_prahy_1944`, `byvaly_pozemkovy_katastr`.
   Herget 1791, Jüttner 1816, Mayr 1869, polohopisné 1884 a 1891 pokrývají jen centrum (mimo něj vrátí prázdný obrázek ~23 kB).
 - Letecké snímky: `https://gs-pub.praha.eu/arcgis/rest/services/ort/ortofotomapa_archiv/MapServer/export?bbox=…&bboxSR=5514&imageSR=5514&size=…&format=jpg&f=image&layers=show:<id>`
