@@ -143,7 +143,7 @@ Bez přihlášení vidíš jen úryvky ve vyhledávání.
   - **Hromadná změna v matrikách:** v jednom roce „se přestěhuje“ víc rodin naráz a pořadí sousedů zůstane =
     přečíslování; mění-li číslo jen jedna rodina, je to spíš stěhování. Dvě nezávislé rodiny posunuté podle
     stejného pravidla (o konstantu, jeden konec vsi) přečíslování potvrdí.
-  - **Počet domů proti nejvyššímu čp.:** počty domů ze sčítání (ČSÚ od 1869, Sommer 1833–49, Schaller 1785–91;
+  - **Počet domů proti nejvyššímu čp.:** počty domů ze sčítání (ČSÚ od 1869, Sommer 1833–49, Schaller 1785–91; Morava: Wolný 1835–42;
     Slezsko: Kneifl, *Topographie des k. k. Antheils von Schlesien* 1804–05, a Ens, *Das Oppaland* 1835–37, u Ense
     i počet kamenných a dřevěných domů – obojí v MDZ/BSB) proti nejvyššímu čp. v matrice; skok bez výstavby nebo čp.
     vysoko nad počtem domů = podezření. Jen vodítko.

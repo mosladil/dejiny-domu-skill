@@ -952,7 +952,12 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
   `https://api.digitale-sammlungen.de/iiif/services/search/v1/<bsb>?q=<slovo>` vrátí výskyty s okolím a snímkem
   (`on` … `/canvas/<snímek>`), 50 na stránku (`&page=`). OCR švabachu čte dlouhé s jako f: nic nenalezeno ještě
   neznamená, že obec v knize není, zkus i tvar s f.
-- okresní vlastivědy a čítanky.
+- **Wolný, *Die Markgrafschaft Mähren*** (1835–1842, po krajích; u obce panství, fara, počet domů a obyvatel) je
+  moravská obdoba Sommera. V Krameriu není, všech 6 krajů má Bavorská státní knihovna: Přerov `bsb10011826`,
+  Brno `bsb10011827` a `bsb10011828`, Znojmo `bsb10011829`, Hradiště `bsb10011830`, Olomouc `bsb10011831`,
+  Jihlava `bsb10011832`. Obec najdi stejným hledáním jako u Schallera, obrázek jen nevýdělečně.
+- okresní vlastivědy a čítanky; pro Moravu *Vlastivěda moravská* (Místopis Moravy po okresech, 1897–1921, část
+  volně v MZK): dějiny a držitelé obce, `root_title:"Vlastivěda moravská" AND text_ocr:"Obec"`.
 - **místní dějiny s domy** (paměti, dějiny města nebo obce): `python3 -I tools/kramerius.py knihy <kmen>` najde knihy
   s obcí v názvu (kmen chytí i přídavné jméno: „Paměti žamberské“ → `žamber`). Soupis domů v nich hledej
   `root_title:"<název>" AND text_ocr:<čp. nebo jméno>`, v okolí strany čti celý oddíl (staré číslo, jiné jméno).
