@@ -9,14 +9,16 @@ a rozhodujete.
 i na Moravě, na Linuxu i na Windows. Pořád se vyvíjí a nové verze vycházejí zhruba každý týden. Když narazíte
 na chybu, dejte mi vědět.
 
+## Dějiny domu na objednávku
+
 > [!TIP]
-> **Dějiny domu i bez bádání.** Pošlete mi adresu a já dům projdu v archivech. Dostanete PDF s příběhem domu,
-> majiteli, obyvateli a starými mapami, u každého údaje s odkazem na pramen. Od 1 900 Kč, ověření zdarma.
+> Pošlete mi adresu a já dům projdu v archivech. Dostanete PDF s příběhem domu, majiteli, obyvateli a starými
+> mapami, u každého údaje s odkazem na pramen. Od 1 900 Kč, ověření zdarma.
 >
 > **[Zeptat se na svůj dům →](https://www.historiedomu.cz/poptavka/?utm_source=github)** ·
 > [ukázky PDF](https://www.historiedomu.cz/?utm_source=github#ukazka)
 
-## Co dostanete
+## Co skill umí
 
 - **Příběh domu** od nejstaršího zápisu do dneška a zajímavosti z pramenů (soudy, požáry, svatby, živnosti).
 - **Držitele a obyvatele domu** v čase, ze sčítání lidu, matrik, katastrů a gruntovních knih.
