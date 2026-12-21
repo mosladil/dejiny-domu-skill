@@ -1,5 +1,6 @@
 """Úrovně Zoomify v soal_zoomify.py: zmenšení na dlaždice bez sítě."""
-import os, sys, unittest
+import os, sys, unittest, urllib.error
+from unittest import mock
 
 TOOLS = os.path.join(os.path.dirname(__file__), "..", "skills", "dejiny-domu", "tools")
 sys.path.insert(0, TOOLS)
@@ -22,6 +23,26 @@ class Urovne(unittest.TestCase):
     def test_zmenseni_nula_je_plne_rozliseni(self):
         dims = sz.urovne(4542, 2128, 256)
         self.assertEqual(sz.uroven(dims, 0), len(dims) - 1)
+
+
+class Chyby(unittest.TestCase):
+    def test_404_se_neopakuje(self):
+        chyba = urllib.error.HTTPError("https://x/ImageProperties.xml", 404, "Not Found", {}, None)
+        with mock.patch.object(sz.urllib.request, "urlopen", side_effect=chyba) as urlopen, \
+                mock.patch.object(sz.time, "sleep"):
+            with self.assertRaises(urllib.error.HTTPError):
+                sz.get("https://x/ImageProperties.xml")
+        self.assertEqual(urlopen.call_count, 1)
+
+    def test_po_chybe_dalsi_dlazdice_nezacne(self):
+        zkousene = []
+
+        def dlazdice(n):
+            zkousene.append(n)
+            raise ValueError(n)
+        with self.assertRaises(ValueError):
+            sz.stahni_dlazdice(dlazdice, range(500), vlaken=1)
+        self.assertLess(len(zkousene), 500)
 
 
 if __name__ == "__main__":
