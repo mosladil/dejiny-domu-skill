@@ -106,9 +106,10 @@ Mapa slučuje datové PR automaticky, index ručně správcem. Co už odešlo, j
 ## Podporované archivy
 
 Mapa: SOA Plzeň (Porta fontium), SOA Praha (eBadatelna), SOA Zámrsk (ARON), SOA Třeboň, SOA Litoměřice, ZA Opava
-(digitální badatelny), MZA (Acta Publica) a AHMP. Index: všechny kromě SOA Litoměřice (schránka je pro index nebere),
-jejich orientační body do mapy ano. Knihy z dalších archivů (FamilySearch, sčítání MZA mimo Acta Publica) `prehled`
-vypíše a vynechá – u nich zatím jen čtení (mapa a index je mohou mít od jiných přispěvatelů).
+(digitální badatelny), MZA (Acta Publica) a AHMP. Index: všechny kromě SOA Litoměřice (index pro ně nemá dohodnuté
+označení knih, matriky-index#285), jejich orientační body do mapy ano. Knihy z dalších archivů (FamilySearch,
+sčítání MZA mimo Acta Publica) `prehled` vypíše a vynechá – u nich zatím jen čtení
+(mapa a index je mohou mít od jiných přispěvatelů).
 
 Body sčítání a pozemkových knih zatím jen přes účet GitHub (`kanal gh`): sběrná schránka neumí druh knihy (`kind`,
 `years`, mapa-matrik#511) a založila by knihu jako matriku. Při `kanal schranka` zůstanou čekat a `prehled` to řekne.
