@@ -15,12 +15,13 @@ class SdileniTest(unittest.TestCase):
         self.puvodni = os.getcwd()
         self.projekt = tempfile.mkdtemp(prefix="sdileni_test_")
         os.makedirs(os.path.join(self.projekt, "data"))
-        self.cesty = {k: getattr(sdileni, k) for k in ("ROOT", "DATA", "NASTAVENI", "FRONTA", "NAVRH")}
+        self.cesty = {k: getattr(sdileni, k) for k in ("ROOT", "DATA", "NASTAVENI", "FRONTA", "NAVRH", "KLIC_SCHRANKY")}
         sdileni.ROOT = self.projekt
         sdileni.DATA = os.path.join(self.projekt, "data")
         sdileni.NASTAVENI = os.path.join(sdileni.DATA, "sdileni.json")
         sdileni.FRONTA = os.path.join(self.projekt, "pracovni", "sdileni", "body.jsonl")
         sdileni.NAVRH = os.path.join(self.projekt, "pracovni", "sdileni")
+        sdileni.KLIC_SCHRANKY = os.path.join(self.projekt, "config", "sdileni_klic")   # ne do ~/.config
         d = sdileni.DATA
         json.dump({"pf_k22": {"url": PF, "svazek": "Kožlany 22, Matrika zemřelých"},
                    "aron_x": {"url": "https://aron.vychodoceskearchivy.cz/apu/x"}}, open(f"{d}/svazky.json", "w"))
@@ -121,6 +122,8 @@ class SdileniTest(unittest.TestCase):
         self.assertEqual((tr["archive"], tr["portal_id"], tr["url"], tr["signature"]),
                          ("soa-trebon", "127297", "https://digi.ceskearchivy.cz/127297", "Rynárec 7"))
         self.assertEqual(poslano[0]["nastroj"], "dejiny-domu/sdileni.py")
+        self.assertRegex(poslano[0]["klic"], r"^[A-Za-z0-9_-]{32,128}$")   # pseudonym přispěvatele (schranka/README.md)
+        self.assertEqual(sdileni.klic_schranky(), poslano[0]["klic"])      # klíč se vytvoří jednou
 
     def test_zapisy_jen_z_archivu_indexu(self):
         json.dump({"tr": {"url": "https://digi.ceskearchivy.cz/127297", "svazek": "Rynárec 2, N, O, Z 1757–1849"},
@@ -160,13 +163,13 @@ class SdileniTest(unittest.TestCase):
 
         d = tempfile.mkdtemp(prefix="sdileni_mapa_")
         os.makedirs(os.path.join(d, "data", "soa-trebon"))
-        puvodni = sdileni.klon, sdileni.pr
+        puvodni = sdileni.klon, sdileni.commit, sdileni.pr
         sdileni.klon = lambda repo: (d, "v", "tester")
-        sdileni.pr = lambda *a: "pr"
+        sdileni.commit = sdileni.pr = lambda *a: "pr"
         try:
             sdileni.odeslat_mapu(b, lambda x: f"{x['svazek']}:{x['scan']}")
         finally:
-            sdileni.klon, sdileni.pr = puvodni
+            sdileni.klon, sdileni.commit, sdileni.pr = puvodni
         vol = json.load(open(os.path.join(d, "data", "soa-trebon", "637797.json"), encoding="utf-8"))
         shutil.rmtree(d, ignore_errors=True)
         self.assertEqual((vol["kind"], vol["years"], "records" in vol), ("census", "1890", False))
@@ -181,7 +184,7 @@ class SdileniTest(unittest.TestCase):
             f.write(json.dumps({"svazek": "pf_k22", "scan": 4, "year": 1900, "type": "Z"}) + "\n")
         poslano = []
         puvodni = sdileni.odeslat_schrankou
-        sdileni.odeslat_schrankou = lambda n, body, klic, se_zapisy: poslano.extend(body) or ([], [])
+        sdileni.odeslat_schrankou = lambda n, body, klic, se_zapisy: poslano.extend(body) or ([klic(b) for b in body if not b.get("kind")], [])
         try:
             sdileni.odeslat()
         finally:
@@ -284,6 +287,97 @@ class SdileniTest(unittest.TestCase):
         self.assertEqual(sdileni.nove()[0], [])
         self.assertEqual(len(sdileni.nove(znovu=True)[0]), len(b))   # --znovu pošle i odeslané
 
+    def test_davky_po_knihach(self):
+        polozky = [(f"m:k{i % 20}", "body", {}, i) for i in range(40)] + [("i:x", "zapisy", {}, "z")]
+        davky = sdileni.davky(polozky)
+        self.assertEqual([len({p[0] for p in d}) for d in davky], [15, 6])   # nejvýš 15 knih na požadavek
+        self.assertEqual(sum(len(d) for d in davky), 41)
+        self.assertEqual({p[0] for p in davky[0]} & {p[0] for p in davky[1]}, set())   # kniha jen v jedné dávce
+
+    def test_schranka_chyba_v_druhe_davce(self):
+        sdileni.souhlas("mapa")
+        sdileni.kanal("schranka")
+        sv = {f"t{i}": {"url": f"https://digi.ceskearchivy.cz/{1000 + i}", "svazek": f"Lhota {i}, N 1800–1810"} for i in range(20)}
+        json.dump(sv, open(f"{sdileni.DATA}/svazky.json", "w"))
+        json.dump([{"klic": f"z{i}", "svazek": f"t{i}", "snimek": 5, "druh": "N", "datum": "1. 1. 1805"} for i in range(20)],
+                  open(f"{sdileni.DATA}/zaznamy.json", "w"))
+        pozadavky = []
+
+        class Odpoved:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b'{"mapa": "pr"}'
+
+        def urlopen(req, timeout):
+            pozadavky.append(json.loads(req.data))
+            if len(pozadavky) == 2:
+                raise sdileni.urllib.error.HTTPError(req.full_url, 429, "limit", {}, None)
+            return Odpoved()
+        puvodni = sdileni.urllib.request.urlopen, sdileni.brzda, sdileni.obec_domu
+        sdileni.urllib.request.urlopen, sdileni.brzda, sdileni.obec_domu = urlopen, lambda url: None, lambda n: None
+        try:
+            with self.assertRaises(SystemExit):
+                sdileni.odeslat()
+        finally:
+            sdileni.urllib.request.urlopen, sdileni.brzda, sdileni.obec_domu = puvodni
+        self.assertEqual([len(p["body"]) for p in pozadavky], [15, 5])
+        self.assertEqual(len(sdileni.nastaveni()["odeslano"]["body"]), 15)   # první dávka prošla, znovu nepůjde
+        self.assertEqual(len(sdileni.nove()[0]), 5)
+
+    def test_navrh_text_a_vynechat(self):
+        sdileni.souhlas("ano")
+        sdileni.navrh()
+        cesta = os.path.join(sdileni.NAVRH, "zapisy.jsonl")
+        z = json.loads(open(cesta, encoding="utf-8").readline())
+        self.assertEqual((z["klic"], z["text"], z["vynechat"]), ("stary", "", ""))
+        z.update(datum="1918-01-17", osoby="zemřelý: Jan", jistota="vysoká")
+        open(cesta, "w", encoding="utf-8").write(json.dumps(z) + "\n")
+        os.environ["SDILENI_MODEL"] = "claude-opus-5-5/high"
+        try:
+            with self.assertRaises(SystemExit) as e:
+                sdileni.pripravene_zapisy(sdileni.nastaveni())
+            self.assertIn("text", str(e.exception))                  # index chce u čtení modelem doslovný text
+            z["vynechat"] = "souhrn více pohřbů"
+            open(cesta, "w", encoding="utf-8").write(json.dumps(z) + "\n")
+            n = sdileni.nastaveni()
+            self.assertEqual(sdileni.pripravene_zapisy(n)[0], [])
+        finally:
+            del os.environ["SDILENI_MODEL"]
+        self.assertEqual(n["neposilat"], ["stary"])
+        self.assertEqual(sdileni.nove(n)[1], [])                     # vynechaný se znovu nenabídne
+        n = sdileni.nastaveni()
+        n["odeslano"]["zapisy"] = ["stary"]
+        self.assertEqual([x["klic"] for x in sdileni.nove(n, znovu_zapisy=True)[1]], ["stary"])   # navrh --znovu
+
+    def test_zapis_do_indexu_s_textem(self):
+        json.dump({"tr": {"url": "https://digi.ceskearchivy.cz/127297", "svazek": 'Rynárec 2 "N" 1757\\1849'}},
+                  open(f"{sdileni.DATA}/svazky.json", "w"))
+        d = tempfile.mkdtemp(prefix="sdileni_index_")
+        kd = os.path.join(d, "knihy", "soatrebon", "127297")
+        os.makedirs(kd)
+        hlav = "\t".join(sdileni.HLAVICKA_INDEXU[:-1])
+        open(os.path.join(kd, "precteno.tsv"), "w", encoding="utf-8").write(hlav + "\n1\t1800\tN\t\tdítě: Jan\t\tvysoká\tX\n")
+        z = {"archiv": "soatrebon", "kniha": "127297", "snimek": "5", "datum": "1805-01-01", "typ": "N", "obec": "Lhota 3",
+             "osoby": "dítě: Anna", "ostatni": "", "jistota": "vysoká", "text": "Anna|filia"}
+        zmenene = sdileni.zapis_do_indexu(d, [z, dict(z)], "claude-opus-5-5/high")
+        radky = open(os.path.join(kd, "precteno.tsv"), encoding="utf-8").read().splitlines()
+        shutil.rmtree(d, ignore_errors=True)
+        self.assertEqual(radky[0], hlav + "\ttext")                  # první zápis s textem prodlouží hlavičku
+        self.assertEqual(radky[2].split("\t")[-1], "Anna|filia")
+        self.assertEqual(len(radky), 3)                              # stejný zápis podruhé ne
+        self.assertEqual(zmenene, {"knihy/soatrebon/127297/precteno.tsv", "knihy/soatrebon/127297/kniha.yaml"})
+
+    def test_kniha_yaml_uvozovky(self):
+        json.dump({"tr": {"url": "https://digi.ceskearchivy.cz/127297", "svazek": 'Rynárec "N" 1757\\1849'}},
+                  open(f"{sdileni.DATA}/svazky.json", "w"))
+        d = tempfile.mkdtemp(prefix="sdileni_index_")
+        z = {"archiv": "soatrebon", "kniha": "127297", "snimek": "5", "datum": "1805", "typ": "N", "obec": "", "osoby": "dítě: A",
+             "ostatni": "", "jistota": "vysoká", "text": "A"}
+        sdileni.zapis_do_indexu(d, [z], "m/high")
+        radky = open(os.path.join(d, "knihy", "soatrebon", "127297", "kniha.yaml"), encoding="utf-8").read().splitlines()
+        shutil.rmtree(d, ignore_errors=True)
+        nazev = next(r for r in radky if r.startswith("nazev: "))[7:]
+        self.assertEqual(json.loads(nazev), 'Rynárec "N" 1757\\1849')   # řetězec JSON = platný řetězec YAML
 
 if __name__ == "__main__":
     unittest.main()
