@@ -27,6 +27,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.19.0+mos.3 | 19. 12. 2026 | sloučený vývoj originálu po 0.19.0 (do `40a6dbd`, zatím bez vydané verze): odkazy v krátkých textech, porovnávač map na výšku okna, přísnější podmínky projektu, nové prameny; vlastní úpravy beze změny |
 | 0.19.0+mos.2 | 15. 12. 2026 | Jména a Statistiky pro každý dům zvlášť, přepínač domů |
 | 0.19.0+mos.1 | 15. 12. 2026 | sloučený originál 0.19.0, vlastní úpravy beze změny |
 | 0.18.0+mos.1 | 15. 12. 2026 | první verze forku: nastavení webu ve `web.json`, Porta fontium, stránky Jména a Statistiky, `FORK.md` |

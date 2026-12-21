@@ -19,7 +19,8 @@ Zásady:
 - **Uživatele neotravuj.** Na sdílení se zeptej **jednou** za projekt; pak buď odesílej sám na konci kola, nebo nikdy.
 - **Jen ověřitelné.** Každý bod a zápis vede na konkrétní snímek; nejisté čtení je označené, nic se nedomýšlí.
 - **Nic soukromého.** Žádné výřezy, fotky, údaje od majitele a rodiny, závěry „kdo je kdo“, nic o žijících lidech.
-- **Jen matriky.** Sdílí se zápisy N, O, Z; sčítání lidu, pozemkové knihy a mapy nástroj vynechá.
+- **Do indexu jen matriky.** Přepisy jdou jen ze zápisů N, O, Z. Do mapy jdou i body ze sčítání lidu a pozemkových
+  knih (snímek → číslo domu, bez jmen), mapy a ostatní prameny nástroj vynechá.
 - **Šetrně k archivům i ke sdíleným serverům.** Čtení mapy a indexu jde přes brzdu a na den se ukládá.
 
 ## Čtení (vždy, bez ptaní)
@@ -39,10 +40,13 @@ Nemá-li mapa obec ani knihu, postupuj jako dřív (portály v `portaly.md`).
 ## Zápis (automaticky, bez ptaní)
 
 - **Body ze zápisů** se vytvoří samy: každý zápis v `data/zaznamy.json` (svazek + snímek + druh + rok) je orientační
-  bod. Nic dalšího nedělej.
+  bod. U sčítání (`S`) a pozemkové knihy (`G`) bod „první snímek domu → čp.“, když název zápisu jmenuje jedno číslo domu
+  jistě (`… Lhota čp. 17 …`; „pravděpodobně“ nebo dvě čísla ne). Sčítání Porta fontium vynechá: archiv ho má po domech.
+  Nic dalšího nedělej.
 - **Body z listování** zapiš jen tam, kde se v knize orientuješ a nic nezapisuješ – začátek roku nebo vsi, začátek
   rejstříku, skok ve stránkování: `python3 -I tools/sdileni.py bod <klíč svazku> <snímek> rok=1785 ves=Lhota strana=fol. 12`
-  (`rejstrik=A–C` u rejstříku). Jeden příkaz na snímek, který jsi stejně otevřel; bez jmen osob.
+  (`rejstrik=A–C` u rejstříku; u sčítání a pozemkové knihy `cp=74 kniha=census` nebo `kniha=land_book`). Jeden příkaz
+  na snímek, který jsi stejně otevřel; bez jmen osob.
 - **Obec domu** jde ke knize s kódem části obce z RÚIAN (mapa pak knihu najde i podle obce, i stejnojmenné obce
   rozliší). Nástroj ji vezme z `OBEC` v `data/domy.py` a přidá jen ke knize, kterou obec jmenuje popis svazku
   nebo zápis z ní. Když RÚIAN obec nezná nebo jich zná víc, nástroj to řekne: `python3 -I tools/sdileni.py obec
@@ -102,9 +106,12 @@ Mapa slučuje datové PR automaticky, index ručně správcem. Co už odešlo, j
 ## Podporované archivy
 
 Mapa: SOA Plzeň (Porta fontium), SOA Praha (eBadatelna), SOA Zámrsk (ARON), SOA Třeboň, SOA Litoměřice, ZA Opava
-(digitální badatelny), MZA (Acta Publica) a AHMP. Index: SOA Plzeň, SOA Praha a AHMP; zápisy z ostatních archivů do indexu
-nejdou, jejich orientační body do mapy ano. Knihy z dalších archivů `prehled` vypíše a vynechá – u nich zatím jen čtení
-(mapa a index je mohou mít od jiných přispěvatelů).
+(digitální badatelny), MZA (Acta Publica) a AHMP. Index: všechny kromě SOA Litoměřice (schránka je pro index nebere),
+jejich orientační body do mapy ano. Knihy z dalších archivů (FamilySearch, sčítání MZA mimo Acta Publica) `prehled`
+vypíše a vynechá – u nich zatím jen čtení (mapa a index je mohou mít od jiných přispěvatelů).
+
+Body sčítání a pozemkových knih zatím jen přes účet GitHub (`kanal gh`): sběrná schránka neumí druh knihy (`kind`,
+`years`, mapa-matrik#511) a založila by knihu jako matriku. Při `kanal schranka` zůstanou čekat a `prehled` to řekne.
 
 S bodem jde do mapy i rozsah let knihy z popisu svazku (`Beroun 52, N 1900–1905`), aby ji mapa nabídla pro celý rozsah,
 ne jen pro roky přečtených bodů. Nejednoznačný popis (víc rozsahů, druh neuvedený) se nepošle.

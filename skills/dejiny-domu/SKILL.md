@@ -154,7 +154,7 @@ Základní smyčka pro každý pramen:
 
 Pravidla kvality:
 - **Než něco ohlásíš jako nové, prohledej** `domy.py`, `zaznamy.json` a `research_log.md`.
-- **Zápis do dat:** JSON a deník jen přes `tools/zapis.py`, `domy.py` a ostatní markdown nástrojem pro úpravu souborů. Nikdy `sed -i`
+- **Zápis do dat:** JSON a deník přes `tools/zapis.py`, co neumí, `domy.py` a markdown nástrojem pro úpravu souborů. Nikdy `sed -i`
   ani skript, který přepíše celý soubor.
 - **`doc` jen to, co jsi četl přímo na snímku.** Literatura je `lit` (i dobrá vlastivěda se plete). Shoda bez dokladu je `prob`.
 - **Číslo domu není totožnost domu.** Před ztotožněním čísla přes přečíslování je údaj `prob` s poznámkou.

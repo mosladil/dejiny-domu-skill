@@ -110,7 +110,10 @@ Bez přihlášení vidíš jen úryvky ve vyhledávání.
     připojených vsí, 1978–79 sjednocení). Starší čp. pak bývá jen v archivu obce (SOkA, fond MNV).
 - **Pasti, které vypadají jako stejný nebo jiný dům:**
   - Čp. zbořeného domu směla obec dát novému domu **až do 1. 7. 2010** (od novely 227/2009 zakázáno). Stejné čp.
-    v různých letech může být jiný dům, i na jiném místě. Ověř přes parcelu.
+    v různých letech může být jiný dům, i na jiném místě. Ověř přes parcelu. Dům, který na skice stabilního katastru
+    chybí nebo je dokreslený později, a přesto má nízké čp., to číslo nejspíš převzal. Než začneš číst matriky
+    podle čp., najdi, kde staré číslo stálo (skica i sousedního katastru, sběrný arch sčítání „jetzt Nr. …“), a jeho
+    dnešní dům (`mista.py ruian`).
   - Sloučené domy nesly víc čísel naráz (zákon 266/1920, dodnes Brno), rozdělený grunt má dvě čísla.
   - Židovské domy měly do 70. let 19. stol. vlastní řadu římskými čísly (Turnov do 1875, místy déle):
     „II“ není čp. 2.
@@ -140,7 +143,7 @@ Bez přihlášení vidíš jen úryvky ve vyhledávání.
   - **Hromadná změna v matrikách:** v jednom roce „se přestěhuje“ víc rodin naráz a pořadí sousedů zůstane =
     přečíslování; mění-li číslo jen jedna rodina, je to spíš stěhování. Dvě nezávislé rodiny posunuté podle
     stejného pravidla (o konstantu, jeden konec vsi) přečíslování potvrdí.
-  - **Počet domů proti nejvyššímu čp.:** počty domů ze sčítání (ČSÚ od 1869, Sommer 1833–49, Schaller 1785–91;
+  - **Počet domů proti nejvyššímu čp.:** počty domů ze sčítání (ČSÚ od 1869, Sommer 1833–49, Schaller 1785–91; Morava: Wolný 1835–42;
     Slezsko: Kneifl, *Topographie des k. k. Antheils von Schlesien* 1804–05, a Ens, *Das Oppaland* 1835–37, u Ense
     i počet kamenných a dřevěných domů – obojí v MDZ/BSB) proti nejvyššímu čp. v matrice; skok bez výstavby nebo čp.
     vysoko nad počtem domů = podezření. Jen vodítko.

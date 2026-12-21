@@ -48,24 +48,49 @@ const groups = Object.entries(Object.groupBy ? Object.groupBy(maps.filter((m) =>
   {maps.length === 0 && <p class="muted">Zatím žádné mapy.</p>}
 
   <script>
+    const hlavicka = document.querySelector<HTMLElement>('.site-header');
+    const porovnavace: (() => void)[] = [];
     for (const s of document.querySelectorAll<HTMLElement>('[data-cmp]')) {
       const a = s.querySelector<HTMLSelectElement>('[data-a]')!, b = s.querySelector<HTMLSelectElement>('[data-b]')!;
       const ia = s.querySelector<HTMLImageElement>('[data-ia]')!, ib = s.querySelector<HTMLImageElement>('[data-ib]')!;
       const r = s.querySelector<HTMLInputElement>('[data-r]');
-      // Název a odkaz na originál vybrané mapy; poměr stran první mapy omezí šířku, aby se porovnávač vešel na výšku okna.
+      const ctl = s.querySelector<HTMLElement>('.cmp-ctl')!, jmena = s.querySelector<HTMLElement>('.cmp-names')!;
+      // Název a odkaz na originál vybrané mapy.
       const vyber = (sel: HTMLSelectElement, img: HTMLImageElement, i: number) => {
         const o = sel.selectedOptions[0]?.dataset ?? {}, u = s.querySelector<HTMLAnchorElement>(`[data-u="${i}"]`)!;
         img.src = `/img/${sel.value}.jpg`;
         s.querySelector<HTMLElement>(`[data-n="${i}"]`)!.textContent = o.t ?? '';
         u.hidden = !o.u;
         if (o.u) u.href = o.u;
+        vejit();
       };
-      const pomer = () => ia.naturalHeight && s.style.setProperty('--ar', String(ia.naturalWidth / ia.naturalHeight));
-      ia.addEventListener('load', pomer);
-      pomer();
+      // Porovnávač se vejde na výšku okna: šířku omezí poměr stran mapy (vedle sebe užší z obou) a od výšky okna
+      // se odečte skutečná výška přilepené hlavičky, lišty a názvů pod mapou (--cmp-od, v CSS záloha 10rem).
+      const vejit = () => {
+        if (document.body.classList.contains('nav-open')) return;  // otevřené menu na mobilu hlavičku natáhne
+        const pomery = [ia, ...(r ? [] : [ib])].filter((i) => i.naturalHeight).map((i) => i.naturalWidth / i.naturalHeight);
+        if (pomery.length) s.style.setProperty('--ar', String(Math.min(...pomery)));
+        const h = hlavicka && /sticky|fixed/.test(getComputedStyle(hlavicka).position) && hlavicka.offsetWidth > innerWidth / 2
+          ? hlavicka.offsetHeight : 0;
+        // názvy a lišta se můžou se šířkou zalomit jinak, proto nejvýš třikrát dokola
+        for (let k = 0, od = -1; k < 3; k++) {
+          const nove = Math.ceil(h + jmena.getBoundingClientRect().bottom - ctl.getBoundingClientRect().top
+            - Math.max(ia.offsetHeight, ib.offsetHeight));
+          if (nove === od) break;
+          s.style.setProperty('--cmp-od', `${(od = nove)}px`);
+        }
+      };
+      porovnavace.push(vejit);
+      ia.addEventListener('load', vejit);
+      ib.addEventListener('load', vejit);
+      vejit();
       a.addEventListener('change', () => vyber(a, ia, 0));
       b.addEventListener('change', () => vyber(b, ib, 1));
       if (r) r.addEventListener('input', () => { ib.style.opacity = String(Number(r.value) / 100); r.style.setProperty('--p', `${r.value}%`); });
     }
+    let snimek = 0;
+    const vsechny = () => porovnavace.forEach((f) => f());
+    addEventListener('resize', () => { cancelAnimationFrame(snimek); snimek = requestAnimationFrame(vsechny); });
+    document.fonts?.ready.then(vsechny);
   </script>
 </Base>

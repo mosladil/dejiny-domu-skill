@@ -1,5 +1,5 @@
 """Testy sdileni.py bez sítě: knihy z adres, odhad snímku, body a zápisy z dat projektu, fronta, souhlas.
-Převzato ze skillu rodokmen (sarsonj/rodokmen-skill#185); navíc sčítání se nesdílí a souhlas „jen mapa“."""
+Převzato ze skillu rodokmen (sarsonj/rodokmen-skill#185); navíc body sčítání a pozemkových knih a souhlas „jen mapa“."""
 import json, os, shutil, sys, tempfile, unittest
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
@@ -45,26 +45,34 @@ class SdileniTest(unittest.TestCase):
         self.assertEqual(sdileni.kniha_z_url("https://katalog.ahmp.cz/pragapublica/permalink?xid=144286C6CCB648968F0C7879316827D0"),
                          ("ahmp", "ahmp", "144286C6CCB648968F0C7879316827D0"))
         self.assertEqual(sdileni.kniha_indexu(("ahmp", "ahmp", "144286C6CCB648968F0C7879316827D0")), "144286c6")   # index: 8 znaků
+        self.assertEqual(sdileni.kniha_indexu(("za-opava", "zaopava", "be8ab328-f13c-102f-8255-0050568c0263")), "be8ab328")
+        self.assertEqual(sdileni.kniha_indexu(("soa-zamrsk", "vca", "002dab6e-b678-4d6c-951d-88b48a88a844")), "002dab6e")
+        self.assertEqual(sdileni.kniha_indexu(("soa-trebon", "soatrebon", "10374")), "10374")
         self.assertIsNone(sdileni.kniha_z_url("https://aron.vychodoceskearchivy.cz/apu/abc"))
         self.assertIsNone(sdileni.kniha_z_url("https://www.mza.cz/actapublica/"))
 
     def test_kniha_z_url_dalsi_archivy(self):
-        # archivy, které sběrná schránka mapy přijímá od mapa-matrik#121; index matrik je zatím nemá
+        # archivy, které sběrná schránka mapy přijímá od mapa-matrik#121; index matrik z nich má všechny kromě Litoměřic (mapa-matrik#163)
         for url, cekam in [
-            ("https://digi.ceskearchivy.cz/127297", ("soa-trebon", None, "127297")),
-            ("https://digi.ceskearchivy.cz/DA?lang=cs&id=123456&page=65", ("soa-trebon", None, "123456")),
-            ("https://www.mza.cz/actapublica/matrika/detail/3877", ("mza-brno", None, "3877")),
-            ("https://digi.archives.cz/da/permalink?xid=30C10FB1ABF54A70AC9B3E54E52E3FD9", ("za-opava", None, "30c10fb1-abf5-4a70-ac9b-3e54e52e3fd9")),
+            ("https://digi.ceskearchivy.cz/127297", ("soa-trebon", "soatrebon", "127297")),
+            ("https://digi.ceskearchivy.cz/DA?lang=cs&id=123456&page=65", ("soa-trebon", "soatrebon", "123456")),
+            ("https://www.mza.cz/actapublica/matrika/detail/3877", ("mza-brno", "mza", "3877")),
+            ("https://digi.archives.cz/da/permalink?xid=30C10FB1ABF54A70AC9B3E54E52E3FD9", ("za-opava", "zaopava", "30c10fb1-abf5-4a70-ac9b-3e54e52e3fd9")),
             ("https://digi.archives.cz/da/permalink?xid=be930f8c-f13c-102f-8255-0050568c0263",   # mapa má xid s pomlčkami
-             ("za-opava", None, "be930f8c-f13c-102f-8255-0050568c0263")),
+             ("za-opava", "zaopava", "be930f8c-f13c-102f-8255-0050568c0263")),
+            ("https://digi.archives.cz/da/permalink/be8ab328-f13c-102f-8255-0050568c0263",   # permalink, který dává badatelna
+             ("za-opava", "zaopava", "be8ab328-f13c-102f-8255-0050568c0263")),
             ("https://digi.soalitomerice.cz/da/permalink?xid=6e4224c5253a499fa16337279f1a0daf", ("soa-litomerice", None, "6e4224c5-253a-499f-a163-37279f1a0daf")),
             ("https://aron.vychodoceskearchivy.cz/apu/1b2c3d4e-0000-4a5b-8c9d-0123456789ab",
-             ("soa-zamrsk", None, "1b2c3d4e-0000-4a5b-8c9d-0123456789ab")),
+             ("soa-zamrsk", "vca", "1b2c3d4e-0000-4a5b-8c9d-0123456789ab")),
             ("https://katalog.ahmp.cz/pragapublica/permalink?xid=168D806EE15440A2BA47401D7F3EAA53&scan=1", ("ahmp", "ahmp", "168D806EE15440A2BA47401D7F3EAA53")),
             ("https://digi.ahmp.cz/pragapublica/permalink/168D806EE15440A2BA47401D7F3EAA53/ebb6aac847754e21b6d49b68b20ee5f7",   # nový katalog 11/2026
              ("ahmp", "ahmp", "168D806EE15440A2BA47401D7F3EAA53")),
         ]:
             self.assertEqual(sdileni.kniha_z_url(url), cekam, url)
+        # index má knihy Zámrsku a Opavy pod prvními 8 znaky xid, MZA a Třeboň pod číslem z adresy
+        self.assertEqual(sdileni.kniha_indexu(("soa-zamrsk", "vca", "1b2c3d4e-0000-4a5b-8c9d-0123456789ab")), "1b2c3d4e")
+        self.assertEqual(sdileni.kniha_indexu(("mza-brno", "mza", "3877")), "3877")
 
     def test_rozsah_knihy(self):
         self.assertEqual(sdileni.rozsah_knihy("Beroun 52, N 1900–1905"), {"N": "1900–1905"})
@@ -115,12 +123,72 @@ class SdileniTest(unittest.TestCase):
         self.assertEqual(poslano[0]["nastroj"], "dejiny-domu/sdileni.py")
 
     def test_zapisy_jen_z_archivu_indexu(self):
-        json.dump({"tr": {"url": "https://digi.ceskearchivy.cz/127297", "svazek": "Rynárec 2, N, O, Z 1757–1849"}},
+        json.dump({"tr": {"url": "https://digi.ceskearchivy.cz/127297", "svazek": "Rynárec 2, N, O, Z 1757–1849"},
+                   "lt": {"url": "https://digi.soalitomerice.cz/da/permalink?xid=6e4224c5253a499fa16337279f1a0daf", "svazek": "Úštěk 5, N 1790–1810"}},
                   open(f"{sdileni.DATA}/svazky.json", "w"))
-        json.dump([{"klic": "t1", "svazek": "tr", "snimek": 12, "druh": "N", "datum": "1. 1. 1800"}], open(f"{sdileni.DATA}/zaznamy.json", "w"))
-        json.dump({"t1": {"orig": "…"}}, open(f"{sdileni.DATA}/prepisy.json", "w"))
+        json.dump([{"klic": "t1", "svazek": "tr", "snimek": 12, "druh": "N", "datum": "1. 1. 1800"},
+                   {"klic": "l1", "svazek": "lt", "snimek": 7, "druh": "N", "datum": "2. 2. 1800"}], open(f"{sdileni.DATA}/zaznamy.json", "w"))
+        json.dump({"t1": {"orig": "…"}, "l1": {"orig": "…"}}, open(f"{sdileni.DATA}/prepisy.json", "w"))
         b, z, mimo, _ = sdileni.nove()
-        self.assertEqual(([x["svazek"] for x in b], z, mimo), (["tr"], [], set()))   # bod do mapy ano, do indexu ne
+        # bod do mapy z obou, zápis do indexu jen z Třeboně (Litoměřice index nemá)
+        self.assertEqual(([x["svazek"] for x in b], [x["klic"] for x in z], mimo), (["tr", "lt"], ["t1"], set()))
+
+    def test_cislo_domu(self):
+        self.assertEqual(sdileni.cislo_domu("Sčítání lidu 1900, Lniště čp. 17 – hospodář a bratři"), "17")
+        self.assertEqual(sdileni.cislo_domu("Sčítání lidu 1921, Horní Lhota č. 4, byt 1"), "4")
+        self.assertEqual(sdileni.cislo_domu("Pozemková kniha – statek Nro 7 přebírá zeť"), "7")
+        self.assertEqual(sdileni.cislo_domu("Sčítání 1921, sběrný arch domu Dlouhá 12, čp. 183"), "183")
+        self.assertIsNone(sdileni.cislo_domu("Sčítání lidu 1869, Horní Lhota čp. 19 (pravděpodobně)"))   # nejisté ne
+        self.assertIsNone(sdileni.cislo_domu("Domek č. 3 a dvůr č. 2"))                                # dva domy ne
+        self.assertIsNone(sdileni.cislo_domu("Sčítání lidu 1857 – tabulka cizích"))
+
+    def test_body_scitani_a_pozemkove_knihy(self):
+        TR = "https://digi.ceskearchivy.cz/"
+        json.dump({"s90": {"url": TR + "637797", "svazek": "Sčítání lidu 1890, Horní Lhota"},
+                   "pk": {"url": TR + "720806", "svazek": "Pozemková kniha rychty 1780–1850"},
+                   "pf": {"url": PF, "svazek": "Sčítání lidu 1921, Kožlany"}}, open(f"{sdileni.DATA}/svazky.json", "w"))
+        json.dump([{"klic": "a", "svazek": "s90", "snimek": 46, "druh": "S", "datum": "1890", "nazev": "Sčítání lidu 1890, Horní Lhota čp. 20, 2. list"},
+                   {"klic": "b", "svazek": "s90", "snimek": 45, "druh": "S", "datum": "1890", "nazev": "Sčítání lidu 1890, Horní Lhota čp. 20"},
+                   {"klic": "c", "svazek": "pk", "snimek": 169, "druh": "G", "datum": "1801", "nazev": "Statek Nro 7 přebírá zeť"},
+                   {"klic": "d", "svazek": "pf", "snimek": 3, "druh": "S", "datum": "1921", "nazev": "Sčítání lidu 1921, Kožlany čp. 1"}],
+                  open(f"{sdileni.DATA}/zaznamy.json", "w"))
+        b = sorted(sdileni.nove()[0], key=lambda x: x["scan"])
+        self.assertEqual(b, [{"svazek": "s90", "scan": 45, "house": "20", "kind": "census", "year": 1890},   # první snímek domu
+                             {"svazek": "pk", "scan": 169, "house": "7", "kind": "land_book"}])            # sčítání Porta fontium ne
+        with self.assertRaises(SystemExit):
+            sdileni.bod("s90", "50", "cp=21")                                                              # číslo domu jen s druhem knihy
+
+        d = tempfile.mkdtemp(prefix="sdileni_mapa_")
+        os.makedirs(os.path.join(d, "data", "soa-trebon"))
+        puvodni = sdileni.klon, sdileni.pr
+        sdileni.klon = lambda repo: (d, "v", "tester")
+        sdileni.pr = lambda *a: "pr"
+        try:
+            sdileni.odeslat_mapu(b, lambda x: f"{x['svazek']}:{x['scan']}")
+        finally:
+            sdileni.klon, sdileni.pr = puvodni
+        vol = json.load(open(os.path.join(d, "data", "soa-trebon", "637797.json"), encoding="utf-8"))
+        shutil.rmtree(d, ignore_errors=True)
+        self.assertEqual((vol["kind"], vol["years"], "records" in vol), ("census", "1890", False))
+        self.assertEqual([(p["scan"], p["house"]) for p in vol["points"]], [(45, "20")])
+
+    def test_schranka_bez_scitani(self):
+        sdileni.souhlas("mapa")
+        sdileni.kanal("schranka")
+        os.makedirs(os.path.dirname(sdileni.FRONTA), exist_ok=True)
+        with open(sdileni.FRONTA, "w", encoding="utf-8") as f:
+            f.write(json.dumps({"svazek": "pf_k22", "scan": 3, "house": "5", "kind": "census"}) + "\n")
+            f.write(json.dumps({"svazek": "pf_k22", "scan": 4, "year": 1900, "type": "Z"}) + "\n")
+        poslano = []
+        puvodni = sdileni.odeslat_schrankou
+        sdileni.odeslat_schrankou = lambda n, body, klic, se_zapisy: poslano.extend(body) or ([], [])
+        try:
+            sdileni.odeslat()
+        finally:
+            sdileni.odeslat_schrankou = puvodni
+        zbyle = [json.loads(l) for l in open(sdileni.FRONTA, encoding="utf-8")]
+        self.assertEqual([x.get("house") for x in zbyle], ["5"])     # bod s číslem domu zůstane, schránka ho neumí
+        self.assertTrue(any(x.get("house") for x in poslano))        # odeslat_schrankou ho dostane a sama vynechá
 
     def test_odhad(self):
         body = [{"scan": 10, "year": 1800}, {"scan": 30, "year": 1810}, {"scan": 40, "year": 1812, "year_to": 1813}]

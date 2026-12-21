@@ -3,7 +3,9 @@
 Všechna data jsou v `data/`. Web se z nich generuje (`npm run data`), nikdy needituj `web/src/data/site.json` ručně.
 Po změnách spusť `python3 -I tools/kontrola.py`.
 Položky do JSON souborů přidávej a měň přes `python3 -I tools/zapis.py` (zachová formát souboru, viz SKILL.md).
-`domy.py` a markdown uprav nástrojem pro úpravu souborů.
+Co `zapis.py` neumí (soubor, který nezná, třeba `podminky_projekt.json`; smazání mapy, dokumentu nebo místa), `domy.py`
+a markdown uprav nástrojem pro úpravu souborů, vždy jen dotčené místo. Proč: přepsání celého souboru smaže, co mezitím
+zapsala jiná session nebo uživatel, a může rozbít formát.
 
 ## Stavy doložení (`st`)
 | stav | význam |
@@ -168,6 +170,14 @@ Jedno pravidlo pro všechna pole s adresou (`zaznamy.odkaz`, `svazky.json` `url`
 `mista.odkaz`, `dokumenty.json` `url` a `licence_url`): `https://…` nebo `http://…`, stránka tohoto webu `/…`
 nebo kotva `#…`. Ne `//…` ani `/\…` (prohlížeč obojí čte jako odkaz na cizí server), ne `javascript:` a jiné.
 `menu.navic` ve `web.json` jen `/…`. Hlídá to `kontrola.py` i export (`platnost.chyba_odkazu`, `chyba_adresy_menu`).
+
+Odkaz `[text](adresa)` jde zapsat i do krátkých textů: `text` a `zdroj` události (dům i `OBEC_UDALOSTI`), `popis`
+domu a `OBEC`, `shrnuti` zápisu, `popis` v `dokumenty.json`, ve `web.json` `uvod.foto_popis` a `text`
+v `zajimavosti_na_uvodu`. Např. `"1899 vyhořela [kaple](/zajimavosti/#kaple-na-návsi)."`. Adresa podle stejného
+pravidla, bez mezer; odkaz na stránku webu (`/…`, `#…`) se otevře ve stejné záložce, `https://…` v nové. Adresu mimo
+pravidlo web ukáže doslova jako text a `kontrola.py` ji vypíše jako chybu. Události, popisky fotek a shrnutí se
+ukazují na víc stránkách, proto v nich piš celou adresu `/zajimavosti/#kotva`, ne jen `#kotva`. Jiný markdown (tučné, seznam) tyto texty
+neumí, ten patří do příběhů a zajímavostí.
 
 ## Co jde na web
 Celé, jak jsou: `research_log.md`, `archivni_dotazy.md`, `zajimavosti.md`, `novinky.md`, příběhy a `note` v `domy.py`

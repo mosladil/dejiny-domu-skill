@@ -4,8 +4,9 @@ Převzato ze skillu rodokmen (ondrnovy, sarsonj/rodokmen-skill#185, MIT) a uprav
 Použití (z kořene projektu `python3 -I tools/sdileni.py …`):
   sdileni.py najdi <obec> [rok] [N|O|Z]   -> knihy z Mapy matrik s odhadem snímku a kolik zápisů z knihy už je v indexu
   sdileni.py kniha <klíč svazku | url>     -> orientační body knihy z mapy a zápisy z knihy, které už někdo přečetl
-  sdileni.py bod <klíč svazku> <snímek> [rok=1785] [rok_do=1787] [druh=N] [strana=fol. 12] [ves=Lhota] [rejstrik=A–C]
-                                         -> orientační bod do fronty (rok, ves, začátek rejstříku na snímku, který čteš)
+  sdileni.py bod <klíč svazku> <snímek> [rok=1785] [rok_do=1787] [druh=N] [strana=fol. 12] [ves=Lhota] [rejstrik=A–C] [cp=74]
+                                         -> orientační bod do fronty (rok, ves, začátek rejstříku, u sčítání a pozemkové
+                                            knihy číslo domu na snímku, který čteš)
   sdileni.py prehled                     -> co je nového k nasdílení, souhlas uživatele (data/sdileni.json)
   sdileni.py souhlas <ano|mapa|ne> [jméno] -> rozhodnutí uživatele: ano = mapa i index (jméno nebo přezdívka v indexu;
                                             bez něj anonymně), mapa = jen orientační body bez jmen, ne = nic
@@ -21,7 +22,8 @@ Použití (z kořene projektu `python3 -I tools/sdileni.py …`):
 Čtení jde přes brzdu (tools/slusne.py) a ukládá se na den do ~/.cache/dejiny_domu_sdileni/. Ven jde jen to, co uživatel
 schválí: orientační body (bez jmen) a přepisy zápisů starších zákonných lhůt (narození 100 let, sňatky a úmrtí 75 let),
 bez výřezů, fotek a závěrů o domě a lidech. Podporované archivy: mapa SOA Plzeň, Praha, Zámrsk, Třeboň, Litoměřice,
-ZA Opava, MZA a AHMP; index SOA Plzeň, Praha a AHMP. Ostatní nástroj vynechá a řekne to.
+ZA Opava, MZA a AHMP; index všechny kromě Litoměřic. Do mapy jdou i body ze sčítání lidu a pozemkových knih (snímek ->
+číslo domu), zatím jen s účtem GitHub (schránka druh knihy neumí). Ostatní nástroj vynechá a řekne to.
 """
 import collections, datetime, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata, urllib.error, urllib.parse, urllib.request
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda (tools/slusne.py)
@@ -33,7 +35,8 @@ SCHRANKA = os.environ.get("SDILENI_SCHRANKA", "https://mapa-matrik-schranka.schr
 CACHE = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~/.cache"), "dejiny_domu_sdileni")
 DEN = 24 * 3600
 LHUTA = {"N": 100, "O": 75, "Z": 75}   # lhůty indexu matrik (jeho kontrola.py); úmrtí přísněji než archivy (30 let)
-DRUHY = tuple(LHUTA)   # sdílí se jen matriční zápisy; sčítání (S) ani pozemková kniha do mapy jako druh zápisu nepatří
+DRUHY = tuple(LHUTA)   # matriční zápisy: bod s druhem a rokem, do indexu přepis
+DALSI_KNIHY = {"S": "census", "G": "land_book"}   # sčítání a pozemková kniha: v mapě kniha s kind a bod snímek -> číslo domu
 ROOT = os.getcwd()
 DATA = os.path.join(ROOT, "data")
 NASTAVENI = os.path.join(DATA, "sdileni.json")
@@ -87,19 +90,22 @@ def slug(text):
 # ---------- kniha v projektu -> mapa a index ----------
 
 # Archivy mapy (tabulka ARCHIVY_MAPY sběrné schránky): portál a adresy svazku -> id knihy. Archiv indexu jen u těch,
-# které index matrik zná (ARCHIVY_INDEXU schránky). Kniha AHMP je v mapě pod celým xid velkými, v indexu pod prvními 8 znaky malými.
+# které index matrik přes schránku přijímá (ARCHIVY_INDEXU schránky). Kniha AHMP, Zámrsku a Opavy je v mapě pod celým xid,
+# v indexu pod prvními 8 znaky malými.
 Archiv = collections.namedtuple("Archiv", "portal index vzory")
 ARCHIVY = {k: Archiv(*v) for k, v in {
     "soa-plzen": ("portafontium", "portafontium", (r"portafontium\.eu/register/soap-pn/([a-z0-9-]+)",
                                                    r"portafontium\.eu/iipimage/\d+/([a-z0-9-]+)_\d")),
     "soa-praha": ("ebadatelna", "soapraha", (r"ebadatelna\.soapraha\.cz/(?:d/|pages/MatrikaPage/matrikaId/)(\d+)",)),
-    "soa-zamrsk": ("aron", None, (r"aron\.vychodoceskearchivy\.cz/apu/([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",)),
-    "soa-trebon": ("digi-ceskearchivy", None, (r"digi\.ceskearchivy\.cz/(\d+)(?:[/?#]|$)", r"digi\.ceskearchivy\.cz/DA\?.*?\bid=(\d+)")),
+    "soa-zamrsk": ("aron", "vca", (r"aron\.vychodoceskearchivy\.cz/apu/([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",)),
+    "soa-trebon": ("digi-ceskearchivy", "soatrebon", (r"digi\.ceskearchivy\.cz/(\d+)(?:[/?#]|$)", r"digi\.ceskearchivy\.cz/DA\?.*?\bid=(\d+)")),
     "soa-litomerice": ("digi-soalitomerice", None, (r"digi\.soalitomerice\.cz/.*?[?&]xid=([0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12})",)),
-    "za-opava": ("digi-archives", None, (r"digi\.archives\.cz/.*?[?&]xid=([0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12})",)),
-    "mza-brno": ("actapublica", None, (r"mza\.cz/actapublica/matrika/detail/(\d+)",)),
+    "za-opava": ("digi-archives", "zaopava", (r"digi\.archives\.cz/.*?(?:[?&]xid=|/permalink/)([0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12})",)),
+    "mza-brno": ("actapublica", "mza", (r"mza\.cz/actapublica/matrika/detail/(\d+)",)),
     "ahmp": ("pragapublica", "ahmp", (r"ahmp\.cz/.*?(?:xid=|permalink/)([0-9a-fA-F]{32})",)),
 }.items()}
+
+KNIHA_INDEXU_8 = {"ahmp", "soa-zamrsk", "za-opava"}
 
 
 def kniha_z_url(url):
@@ -112,8 +118,8 @@ def kniha_z_url(url):
 
 
 def kniha_indexu(k):
-    """Id knihy v indexu matrik z (archiv mapy, archiv indexu, kniha v mapě): u AHMP prvních 8 znaků xid malými."""
-    return k[2][:8].lower() if k[0] == "ahmp" else k[2]
+    """Id knihy v indexu matrik z (archiv mapy, archiv indexu, kniha v mapě): u xid (AHMP, Zámrsk, Opava) prvních 8 znaků malými."""
+    return k[2][:8].lower() if k[0] in KNIHA_INDEXU_8 else k[2]
 
 
 def uuid_s_pomlckami(kniha):
@@ -377,13 +383,15 @@ def knihy_obce(ob, sv):
 
 def bod(klic, snimek, *pole):
     zn = {"rok": "year", "rok_do": "year_to", "druh": "type", "strana": "page", "ves": "place", "rejstrik": "letters",
-          "mesice": "months", "pozn": "note"}
+          "mesice": "months", "pozn": "note", "cp": "house", "kniha": "kind"}
     b = {"svazek": klic, "scan": int(snimek)}
     for p in pole:
         k, _, v = p.partition("=")
         if k not in zn:
             sys.exit(f"Neznámé pole {k} (zná: {', '.join(zn)}).")
         b[zn[k]] = int(v) if k in ("rok", "rok_do") else v
+    if ("house" in b) != (b.get("kind") in DALSI_KNIHY.values()):
+        sys.exit(f"Číslo domu (cp=) jen s druhem knihy kniha={'|'.join(DALSI_KNIHY.values())} a naopak.")
     if "letters" in b and "type" in b and not b["type"].startswith("i"):
         b["type"] = "i" + b["type"]
     os.makedirs(os.path.dirname(FRONTA), exist_ok=True)
@@ -391,6 +399,36 @@ def bod(klic, snimek, *pole):
         f.write(json.dumps(b, ensure_ascii=False) + "\n")
     print(f"bod zapsán ({sum(1 for _ in open(FRONTA, encoding='utf-8'))} ve frontě)")
     return 0
+
+
+CISLO_DOMU = re.compile(r"(?<![\w.])(?:č\.\s*p\.|čp\.|č\.|Nro?\.?|Nr\.)\s*(\d{1,4}[a-z]?)(?![\w])")
+
+
+def cislo_domu(nazev):
+    """Číslo domu z názvu zápisu („Sčítání lidu 1900, Lniště čp. 17 – …“), jen jednoznačné a jisté; jinak None."""
+    if re.search(r"pravděpodob|nejist|\?", nazev or ""):
+        return None
+    cisla = set(CISLO_DOMU.findall(nazev or ""))
+    return cisla.pop() if len(cisla) == 1 else None
+
+
+def body_dalsich_knih(zaznamy, sv):
+    """Body sčítání a pozemkových knih: první snímek každého domu v knize (arch domácnosti = jeden bod, FORMAT mapy).
+    Sčítání Porta fontium vynechá – archiv ho má rozdělené po domech, mapa by nic nepřidala."""
+    prvni = {}
+    for z in zaznamy:
+        k = kniha_z_url((sv.get(z.get("svazek")) or {}).get("url"))
+        cp = cislo_domu(z.get("nazev"))
+        if not (k and k[0] and z.get("druh") in DALSI_KNIHY and cp and str(z.get("snimek", "")).isdigit()):
+            continue
+        if z["druh"] == "S" and k[0] == "soa-plzen":
+            continue
+        b = {"svazek": z["svazek"], "scan": int(z["snimek"]), "house": cp, "kind": DALSI_KNIHY[z["druh"]]}
+        if z["druh"] == "S" and (rok := rok_z(z.get("datum"))):
+            b["year"] = rok
+        if (z["svazek"], cp) not in prvni or b["scan"] < prvni[(z["svazek"], cp)]["scan"]:
+            prvni[(z["svazek"], cp)] = b
+    return list(prvni.values())
 
 
 def rok_z(datum):
@@ -417,9 +455,11 @@ def nove(n=None, znovu=False):
             body.append({"svazek": z["svazek"], "scan": int(z["snimek"]), "type": z.get("druh"), "year": rok})
         if k[1] and z["klic"] in prepisy and rok and rok <= datetime.date.today().year - LHUTA.get(z.get("druh"), 100):
             zapisy.append(z)
+    body += body_dalsich_knih(zaznamy, sv)
     if os.path.exists(FRONTA):
         body += [json.loads(l) for l in open(FRONTA, encoding="utf-8") if l.strip()]
-    klic = lambda b: f"{b['svazek']}:{b['scan']}:{b.get('type')}:{b.get('year')}:{b.get('place')}:{b.get('letters')}"
+    klic = lambda b: f"{b['svazek']}:{b['scan']}:{b.get('type')}:{b.get('year')}:{b.get('place')}:{b.get('letters')}" + \
+        (f":{b['house']}" if b.get("house") else "")   # bez čísla domu stejný klíč jako dřív (odeslané se znovu neposílají)
     hotove = set() if znovu else set(n["odeslano"]["body"])
     body = list({klic(b): b for b in body if klic(b) not in hotove}.values())
     zapisy = [z for z in zapisy if z["klic"] not in set(n["odeslano"]["zapisy"])]
@@ -431,6 +471,8 @@ def prehled():
     body, zapisy, mimo, _ = nove(n)
     do_indexu = "" if n.get("souhlas") == "mapa" else f", {len(zapisy)} zápisů do indexu matrik"
     print(f"K nasdílení: {len(body)} orientačních bodů do Mapy matrik{do_indexu}.")
+    if (domy := sum(1 for b in body if b.get("kind"))) and (n.get("kanal") == "schranka" or not ma_github()):
+        print(f"  z toho {domy} bodů sčítání a pozemkových knih jen s účtem GitHub (sběrná schránka druh knihy zatím neumí)")
     if mimo:
         print(f"  (svazky z archivů, které zatím nepodporujeme: {', '.join(sorted(x for x in mimo if x))})")
     stav = {None: "NEROZHODNUTO – zeptej se uživatele jednou (reference/sdileni.md → Jak se zeptat)",
@@ -521,6 +563,14 @@ def pr(d, vetev, login, repo, titulek, telo, soubory):
     return gh("pr", "create", "--repo", repo, "--base", "main", "--head", f"{login}:{vetev}", "--title", titulek, "--body", telo, cwd=d)
 
 
+def rozsah_let(*texty):
+    """Nejmenší a největší rok ze všech textů („1780–1850“, „Sčítání lidu 1890, Lniště“, 1801) jako „1780–1850“ nebo „1890“."""
+    roky = [int(r) for r in re.findall(r"(?<!\d)(1[5-9]\d\d|20\d\d)(?!\d)", " ".join(str(t or "") for t in texty))]
+    if not roky:
+        return ""
+    return f"{min(roky)}–{max(roky)}" if min(roky) != max(roky) else str(min(roky))
+
+
 def odeslat_mapu(body, klic, ob=None):
     sv = svazky()
     d, vetev, login = klon(REPO_MAPA)
@@ -535,29 +585,37 @@ def odeslat_mapu(body, klic, ob=None):
         if os.path.exists(path):
             vol = json.load(open(path, encoding="utf-8"))
         else:
-            podpis = podpis_knihy(s.get("svazek")) or k[2]
-            vol = {"schema": 1, "archive": k[0], "portal": ARCHIVY[k[0]].portal,
+            kind = b.get("kind")   # sčítání, pozemková kniha: kind a years místo records (FORMAT mapy, Další knihy)
+            podpis = ((s.get("svazek") or "")[:120] if kind else podpis_knihy(s.get("svazek"))) or k[2]
+            vol = {"schema": 1, **({"kind": kind} if kind else {}), "archive": k[0], "portal": ARCHIVY[k[0]].portal,
                    "portal_id": k[2], "url": s.get("url"), "signature": podpis,
-                   "parish": farnost_z_podpisu(podpis), "records": {}, "points": [],
+                   "parish": farnost_z_podpisu(podpis), **({} if kind else {"records": {}}), "points": [],
                    "sources": [{"by": login, "date": datetime.date.today().isoformat()}]}
             if s.get("snimku"):
                 vol["scans"] = int(s["snimku"])
-        p = {x: b[x] for x in ("scan", "type", "year", "year_to", "months", "page", "place", "letters", "note") if b.get(x) not in (None, "")}
+        if (vol.get("kind") or None) != b.get("kind"):   # kniha je v mapě jiného druhu (matrika × sčítání): bod k ní nepatří
+            odeslane.append(klic(b))   # vyřízeno, ať ho prehled nehlásí pořád
+            continue
+        p = {x: b[x] for x in ("scan", "type", "year", "year_to", "months", "page", "place", "letters", "house", "note") if b.get(x) not in (None, "")}
         p["by"] = login
         puvodni = json.dumps(vol, sort_keys=True)
-        if not any(all(q.get(x) == p.get(x) for x in ("scan", "type", "year", "place", "letters")) for q in vol["points"]):
+        if not any(all(q.get(x) == p.get(x) for x in ("scan", "type", "year", "place", "letters", "house")) for q in vol["points"]):
             vol["points"].append(p)
             vol["points"].sort(key=lambda q: q["scan"])
         if b["svazek"] in s_obci:   # obec domu ke knize; existující kód se nepřepisuje (jako schránka)
             if ob["nazev"] not in vol.setdefault("places", []):
                 vol["places"].append(ob["nazev"])
             vol.setdefault("place_codes", {}).setdefault(ob["nazev"], ob["kod"])
-        rozsah = rozsah_knihy(s.get("svazek"))   # rozsah z katalogu, aby kniha byla v mapě i pro roky bez bodů
+        if vol.get("kind"):
+            if roky := rozsah_let(vol.get("years"), s.get("svazek"), p.get("year")):
+                vol["years"] = roky
+            rozsah = {}
+        else:
+            rozsah = rozsah_knihy(s.get("svazek"))   # rozsah z katalogu, aby kniha byla v mapě i pro roky bez bodů
         if p.get("type") in ("N", "O", "Z") and p.get("year"):   # i rok bodu, kdyby byl mimo katalog
             rozsah[p["type"]] = f'{rozsah.get(p["type"], "")} {p["year"]}'
         for druh, roky_druhu in rozsah.items():   # existující rozsah se jen rozšíří (jako ve schránce)
-            roky = [int(r) for r in re.findall(r"\d{4}", vol["records"].get(druh, "") + " " + roky_druhu)]
-            vol["records"][druh] = f"{min(roky)}–{max(roky)}" if min(roky) != max(roky) else str(min(roky))
+            vol["records"][druh] = rozsah_let(vol["records"].get(druh), roky_druhu)
         odeslane.append(klic(b))
         if json.dumps(vol, sort_keys=True) == puvodni:   # bod, rozsah i obce už v mapě jsou
             continue
@@ -648,7 +706,7 @@ def odeslat_schrankou(n, body, klic, se_zapisy):
     for b in body:
         s = sv.get(b["svazek"]) or {}
         k = kniha_z_url(s.get("url"))
-        if not k or not k[0]:
+        if not k or not k[0] or b.get("kind"):   # sčítání a pozemkové knihy schránka zatím neumí (kind, years) – zůstanou k odeslání
             continue
         p = {x: b[x] for x in ("scan", "type", "year", "year_to", "months", "page", "place", "letters", "note") if b.get(x) not in (None, "")}
         p.update(archive=k[0], portal_id=k[2], signature=(podpis_knihy(s.get("svazek")) or k[2])[:120], url=s.get("url"))
@@ -705,8 +763,10 @@ def odeslat(co=None, znovu=False):
         uloz_nastaveni(n)
         if zapisy_jsou:
             os.remove(os.path.join(NAVRH, "zapisy.jsonl"))
-        if co in (None, "mapa") and os.path.exists(FRONTA):
-            os.remove(FRONTA)
+        if co in (None, "mapa") and os.path.exists(FRONTA):   # body sčítání a pozemkových knih schránka neposlala, zůstanou ve frontě
+            zbyle = [l for l in open(FRONTA, encoding="utf-8") if l.strip() and json.loads(l).get("kind")]
+            with open(FRONTA, "w", encoding="utf-8") as f:
+                f.writelines(zbyle)
         return 0
     if co in (None, "mapa") and body:
         n["odeslano"]["body"] += odeslat_mapu(body, klic, obec_domu(n))

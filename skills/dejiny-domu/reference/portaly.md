@@ -800,6 +800,19 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   do Digitální studovny VÚA (kartotéka padlých, matriky pluků, Verlustliste). Podle obce hledat nejde, jen podle
   jména; obec a jméno bývají německy. Číslo domu evidence nemá: shodu s obyvatelem ověř podle věku a obce. Server občas
   vrátí chybu 500, nástroj zopakuje. Fotky v evidenci jen odkazem (úřady je nahrávají bez licence).
+- **Seznamy ztrát 1914–1918 podle obce** – velkavalka.info/seznamyztrat/ (přepisy 14 pluků, IR 91, IR 3, LIR 8…):
+  `?obec=<obec>&okres=<okres>` (nebo `prijmeni`, `rok_nar`), obec česky, bez okresu nic nevrátí. Ostatní pluky doplní index
+  Verlustlisten DES (des.genealogy.net/ou1wk/search/index): GET chce všechna pole `lastname`, `firstname`,
+  `value01`–`value13`, `pageValue01`, `pageValue02`, `pageName`, `search=Search` (i prázdná, jinak prázdná stránka);
+  `value06` okres, `value07` obec německy a v různých zápisech (Březí = Birken), spolehlivější příjmení a okres.
+  Oba dají ročník, domovskou obec, druh ztráty a datum, ne číslo domu: shodu s obyvatelem ověř jménem a věkem.
+  Oba indexy nejsou úplné, „nenalezeno“ neznamená, že muž nesloužil. Celé Verlustliste 1914–1919 (všechny pluky)
+  jsou ve fulltextu Digitální studovny MO (digitalnistudovna.army.cz): příjmení a německý název obce v jednom dotazu
+  (`Bilder Birken`), výsledek ukáže řádek s plukem, okresem, ročníkem a stavem. Jen v prohlížeči: server neposílá
+  mezilehlý certifikát a nástroje spojení odmítnou (ověření nevypínat).
+- **Legionáři** – databáze ČsOL (csol.cz/legionar/, data VÚA): `?birthplace=<obec>` hledá i část názvu (Lniště najde
+  i Smolniště), dál `lastname`, `birthday`. Karta má narození, domovskou obec, povolání, zajetí a službu v legiích,
+  číslo domu ne: obec narození nemusí být bydliště rodiny, shodu s domem ověř křtem v matrice. Fotky jen odkazem.
 
 ## Ortofota po letech (ČÚZK a kraje) – `tools/ortofota.py`
 - `python3 -I tools/ortofota.py serie "Osada čp" 100 --zapsat dum` → ročníky do `pracovni/ortofota/`, výřezy a `mapy.json`
@@ -822,7 +835,8 @@ v S-JTSK (EPSG 5514) → stejný výřez pro celou sérii = prolínání map na 
   série do `pracovni/ipr/`, výřezy a `mapy.json` se skupinou; pak doplň popisy. `ipr_praha.py vrstvy` = seznam.
 Ruční dotazy, když nástroj nestačí:
 - Plány: `https://gs-pub.praha.eu/imgs/rest/services/arch/<služba>/ImageServer/exportImage?bbox=x0,y0,x1,y1&bboxSR=5514&imageSR=5514&size=1200,1200&format=jpg&f=image`.
-  Služby: `stabilni_katastr_cisarske_otisky_2880`, `stabilni_katastr_originaly_1440`, `plan_pav_1889`, `plan_orient_1909`,
+  Služby: `stabilni_katastr_cisarske_otisky_2880`, `stabilni_katastr_originaly_1440`, **`stabilni_katastr_podrobny_720`
+  (1856, jen centrum: u domu číslo popisné a parcela)**, `plan_pav_1889`, `plan_orient_1909`,
   `plan_vysko_1920`, **`plan_orient_1938` (s čísly popisnými a orientačními)**, `plan_prahy_1944`, `byvaly_pozemkovy_katastr`.
   Herget 1791, Jüttner 1816, Mayr 1869, polohopisné 1884 a 1891 pokrývají jen centrum (mimo něj vrátí prázdný obrázek ~23 kB).
 - Letecké snímky: `https://gs-pub.praha.eu/arcgis/rest/services/ort/ortofotomapa_archiv/MapServer/export?bbox=…&bboxSR=5514&imageSR=5514&size=…&format=jpg&f=image&layers=show:<id>`
@@ -951,7 +965,12 @@ jména; obec + příjmení ale najde i je (Dějiny obce níže).
   `https://api.digitale-sammlungen.de/iiif/services/search/v1/<bsb>?q=<slovo>` vrátí výskyty s okolím a snímkem
   (`on` … `/canvas/<snímek>`), 50 na stránku (`&page=`). OCR švabachu čte dlouhé s jako f: nic nenalezeno ještě
   neznamená, že obec v knize není, zkus i tvar s f.
-- okresní vlastivědy a čítanky.
+- **Wolný, *Die Markgrafschaft Mähren*** (1835–1842, po krajích; u obce panství, fara, počet domů a obyvatel) je
+  moravská obdoba Sommera. V Krameriu není, všech 6 krajů má Bavorská státní knihovna: Přerov `bsb10011826`,
+  Brno `bsb10011827` a `bsb10011828`, Znojmo `bsb10011829`, Hradiště `bsb10011830`, Olomouc `bsb10011831`,
+  Jihlava `bsb10011832`. Obec najdi stejným hledáním jako u Schallera, obrázek jen nevýdělečně.
+- okresní vlastivědy a čítanky; pro Moravu *Vlastivěda moravská* (Místopis Moravy po okresech, 1897–1921, část
+  volně v MZK): dějiny a držitelé obce, `root_title:"Vlastivěda moravská" AND text_ocr:"Obec"`.
 - **místní dějiny s domy** (paměti, dějiny města nebo obce): `python3 -I tools/kramerius.py knihy <kmen>` najde knihy
   s obcí v názvu (kmen chytí i přídavné jméno: „Paměti žamberské“ → `žamber`). Soupis domů v nich hledej
   `root_title:"<název>" AND text_ocr:<čp. nebo jméno>`, v okolí strany čti celý oddíl (staré číslo, jiné jméno).
