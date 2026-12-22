@@ -115,13 +115,14 @@ a komentář s chybou), oprav zápisy podle ní a pošli je znovu: `sdileni.py n
 ## Podporované archivy
 
 Mapa: SOA Plzeň (Porta fontium), SOA Praha (eBadatelna), SOA Zámrsk (ARON), SOA Třeboň, SOA Litoměřice, ZA Opava
-(digitální badatelny), MZA (Acta Publica) a AHMP. Index: všechny kromě SOA Litoměřice (index pro ně nemá dohodnuté
-označení knih, matriky-index#285), jejich orientační body do mapy ano. Knihy z dalších archivů (FamilySearch,
-sčítání MZA mimo Acta Publica) `prehled` vypíše a vynechá – u nich zatím jen čtení
+(digitální badatelny), MZA (Acta Publica) a AHMP. Index: všechny kromě SOA Litoměřice (index je
+přijímá, ale sběrná schránka zatím ne, matriky-index#285), jejich orientační body do mapy ano. Knihy z dalších
+archivů (FamilySearch, sčítání MZA mimo Acta Publica) `prehled` vypíše a vynechá – u nich zatím jen čtení
 (mapa a index je mohou mít od jiných přispěvatelů).
 
-Body sčítání a pozemkových knih zatím jen přes účet GitHub (`kanal gh`): sběrná schránka neumí druh knihy (`kind`,
-`years`, mapa-matrik#511) a založila by knihu jako matriku. Při `kanal schranka` zůstanou čekat a `prehled` to řekne.
+Body sčítání, pozemkových knih a knih ZA Opava se starším id (`xid=29e3f91ac933f2f4:…`) zatím jen přes účet GitHub
+(`kanal gh`): sběrná schránka neumí druh knihy (`kind`, `years`, mapa-matrik#511), založila by knihu jako matriku,
+a id s dvojtečkami odmítne i s celou dávkou. Při `kanal schranka` zůstanou čekat a `prehled` to řekne.
 
 S bodem jde do mapy i rozsah let knihy z popisu svazku (`Beroun 52, N 1900–1905`), aby ji mapa nabídla pro celý rozsah,
 ne jen pro roky přečtených bodů. Nejednoznačný popis (víc rozsahů, druh neuvedený) se nepošle.
