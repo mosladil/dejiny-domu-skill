@@ -68,6 +68,17 @@ def chyby_poznamek(text):
             + [f"poznámka [^{x}] je definovaná víckrát" for x in sorted({x for x in definice if definice.count(x) > 1})])
 
 
+MESICE = r"(?:ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince)"
+PRESNE_DATUM = re.compile(rf"\b\d{{1,2}}\.\s?(?:\d{{1,2}}\.|{MESICE})\s?\d{{4}}\b")
+
+
+def odstavce_s_daty(text, nejvys=2):
+    """Odstavce čteného textu s víc přesnými daty (den, měsíc, rok), než snese vyprávění (reference/texty.md →
+    Příběh a fakta). Poznámky pod čarou, nadpisy a tabulky se nepočítají."""
+    odstavce = (o.strip() for o in re.split(r"\n\s*\n", telo_pribehu(text)))
+    return [o for o in odstavce if o and o[0] not in "#|[" and len(PRESNE_DATUM.findall(o)) > nejvys]
+
+
 def odstavce_bez_dokladu(text):
     """Odstavce příběhu s letopočtem bez poznámky pod čarou i bez odkazu na zápis (reference/pribehy.md)."""
     odstavce = (o.strip() for o in re.split(r"\n\s*\n", telo_pribehu(text)))
@@ -305,6 +316,12 @@ def main():
     texty_webu = [(fn, open(os.path.join(DATA, fn), encoding="utf-8-sig").read())
                   for fn in pribehy + ["research_log.md", "archivni_dotazy.md", "zajimavosti.md", "novinky.md"]
                   if os.path.exists(os.path.join(DATA, fn))]
+    for kde, text in texty_webu:
+        if kde in ("research_log.md", "archivni_dotazy.md"):
+            continue
+        if husta := odstavce_s_daty(text):
+            warn.append(f"{kde}: {len(husta)} odstavců s víc než dvěma přesnými daty („{husta[0][:60]}…“) – čte se to jako "
+                        f"tabulka; ve vyprávění roční doba, věk nebo odstup, přesné datum patří do faktů (reference/texty.md)")
     for kde, text in texty_webu + list(poznamky_domu(D)):
         if stopy := pracovni_stopy(str(text or "")):
             warn.append(f"{kde}: pracovní poznámka na webu ({', '.join(stopy[:3])}) – čtenáři nepomůže; přepiš ji, nebo dej "

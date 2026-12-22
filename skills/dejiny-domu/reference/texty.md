@@ -11,7 +11,7 @@ zajímavosti, příběh, popisky map a fotek, shrnutí a překlady zápisů (`sh
 1. **Nejdřív to zajímavé, pak podrobnosti.** „V roce 1871 shořela skoro celá ves.“ – ne „Podle zprávy v novinách Budivoj
    z 31. 8. 1871, která uvádí…“. Zdroj patří do `r`/`zdroj`, web ho ukáže jako štítek.
 2. **Krátké věty.** Jedna myšlenka na větu, ideálně do 20 slov. Dlouhé souvětí rozděl.
-3. **Konkrétně.** Jména, roky, čísla, věci: „koza, pět slepic a husa“, „za 138 zlatých i s párem volů“.
+3. **Konkrétně, ale ne datumově.** Jména, roky, čísla, věci (přesná data níže v Příběh a fakta): „koza, pět slepic a husa“, „za 138 zlatých i s párem volů“.
 4. **Bez žargonu.** Archivní slova buď nahraď, nebo vysvětli hned v té větě:
    | místo | piš |
    |---|---|
@@ -33,6 +33,30 @@ zajímavosti, příběh, popisky map a fotek, shrnutí a překlady zápisů (`sh
 9. **Délky:** událost na časové ose 1–2 věty (max ~35 slov). Popis domu 3–4 věty. Zajímavost pár vět, nejvýš ~120 slov (delší je příběh, `pribehy.md`). Úvod 2–3 krátké odstavce.
 10. **Metodiku a pochybnosti** („Ve sčítání 1890 ‚majitel bytu‘ = hlava domácnosti…“) nedávej do popisu – patří do `note`
     nebo do „Co hledáme“, a i tam srozumitelně.
+
+## Příběh a fakta – jak psát, aby se to četlo
+Převzato z rodokmenu (fork rodokmen-skill 0.13.1+mos.2). Web má pro přesné údaje vlastní místa: rok u události,
+fakta u člověka (`f`), shrnutí a přepis u zápisu, tabulky držitelů a obyvatel. Text, který se čte (úvod, popisy,
+události, `note`, zajímavosti, příběh), je **vyprávění** a přesné údaje v něm překážejí.
+1. **Místo dne a měsíce roční doba, věk nebo odstup:** „na jaře 1835“, „bylo jí devatenáct“, „o dva roky později“.
+   V odstavci nejvýš jeden dva letopočty. Přesný den jen tehdy, když je sám pointou (svatba tři měsíce po otcově smrti,
+   dvojí datum v knize). U události na časové ose je rok vlevo, v textu ho neopakuj.
+2. **Krátké věty, jedna myšlenka v každé.** Závorky, značky `* × †`, zkratky „roz.“, „čp.“, „zl.“, „kr.“, „fol.“ do
+   vyprávění nepatří: „dům číslo 9“, „rozená Hurtová“, „za 328 zlatých“.
+3. **Kmotři, svědci, kněží, úředníci, podpisy a podoby jména** jen tehdy, když o nich příběh je (svědek je soused
+   z jiného domu, kmotr spojuje dvě rodiny). Jinak zůstanou ve faktech a v přepisu zápisu.
+4. **Začni tím, co je zvláštní,** ne narozením. Řekni, co údaj znamenal („výbava za 508 zlatých, to bylo víc než
+   cena celé chalupy“) – jen když to víš z pramenů.
+5. **Nic nedomýšlej:** pocity, počasí, důvody, které v zápisu nejsou. Nejistotu řekni slovem („nejspíš“, „podle
+   kroniky“, „nevíme“).
+6. **Věk a odstupy spočítej z dat,** neodhaduj. O smrti piš prostě a citlivě.
+7. **Přepisuješ-li starší text, nic neztrať:** než z něj přesný údaj vypustíš, ověř, že je ve faktech člověka (`f`),
+   v události, ve shrnutí zápisu nebo v poznámce pod čarou příběhu. Chybí-li, doplň ho tam. Odkazy na zápisy
+   (`/zdroj/…`) a poznámky pod čarou zůstávají.
+8. **Člověk na stránce domu:** karta začíná vyprávěním (`note`, 1–3 krátké věty: kdo to byl a co ho s domem
+   spojuje), pod ním jsou fakta (`f`) bod po bodu, nic se z nich nevynechává. Pochybnost o ztotožnění patří na konec
+   `note` jednou srozumitelnou větou, podrobnosti do faktů.
+9. `kontrola.py` upozorní na odstavce příběhů a zajímavostí s víc než dvěma přesnými daty.
 
 ## Vyprávění (inspirace: muzejní popisky a „A House Through Time“)
 Osvědčené postupy z muzejní interpretace (Freeman Tilden, *Interpreting Our Heritage*; Beverly Serrell, *Exhibit Labels*)

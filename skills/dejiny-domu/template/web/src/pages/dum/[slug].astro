@@ -79,8 +79,8 @@ const recs = h.records.filter((r) => records[r]).sort((a, b) => dateKey(records[
           <div class="card">
             <h3>{p.name} {p.years && <span class="muted small">{p.years}</span>}</h3>
             {p.role && <p class="small"><strong>{p.role}</strong></p>}
+            {p.note && <p class="small">{p.note}</p>}
             {p.facts.length > 0 && <ul class="facts small">{p.facts.map((f) => <li>{f}</li>)}</ul>}
-            {p.note && <p class="small muted">{p.note}</p>}
             <p class="small src-line"><span class={`chip ${statusClass(p.st)}`}>{p.status}</span><Vyhrady caveats={p.caveats} /><RecLinks ids={p.records} /></p>
           </div>
         ))}

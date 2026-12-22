@@ -234,7 +234,8 @@ popisem a odkazem na zajímavost (`reference/data.md`). Kde stála, napoví kron
 (`reference/portaly.md` → Staré mapy a drobné památky).
 
 ## Fáze 5 – Zajímavosti a Příběh domu
-Podrobně `reference/pribehy.md`. Všechny texty pro web piš podle `reference/texty.md`. Zajímavosti piš **průběžně** do `data/zajimavosti.md` a říkej je uživateli.
+Podrobně `reference/pribehy.md`. Všechny texty pro web piš podle `reference/texty.md`
+(vyprávění bez přesných dat, ta patří do faktů: `texty.md` → Příběh a fakta). Zajímavosti piš **průběžně** do `data/zajimavosti.md` a říkej je uživateli.
 Nález delší než ~120 slov zapiš celý jako příběh, v zajímavostech jen krátký úvod s odkazem, i když uživatel řekne
 „do zajímavostí“ (řekni mu to). **Proč:** myslí tím „na web“, ne formát; zkrácení ztratí doložené údaje.
 Příběh domu nabídni, jakmile je ~4 doložených držitelů nebo ~150 let historie. Koncept dej **do chatu** ke schválení,

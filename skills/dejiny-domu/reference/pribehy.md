@@ -4,7 +4,8 @@ Tabulku držitelů nikdo číst nebude. „Dům třikrát vyhořel a pokaždé h
 „chalupu koupil čeledín, který na ní dvacet let sloužil“ si přečte každý. Zajímavosti sbírej průběžně, ne až na konci.
 
 ## Zajímavosti – sbírej průběžně
-Co najdeš při čtení, hned zapiš do `data/zajimavosti.md` (nadpis `##` + krátký text, délka v `texty.md` → Délky)
+Co najdeš při čtení, hned zapiš do `data/zajimavosti.md` (nadpis `##` + krátký text, délka v `texty.md` → Délky,
+styl v `texty.md` → Příběh a fakta)
 a řekni to uživateli jako příběh. Zajímavost je jeden nález, bez vlastních poznámek `[^…]` a kapitol; pramen jako
 odkaz za větou (web ho převede na poznámku). Láká a odkazuje dál na dům, zápis nebo příběh. Co je delší, má kapitoly
 nebo vlastní poznámky, piš jako příběh (`pribeh_<slug>.md`, níže) a v zajímavostech nech perex 2–3 věty se stejným
@@ -33,7 +34,8 @@ Nejlepší 2–4 dej na úvod webu (`web.json` → `zajimavosti_na_uvodu`).
 **Postup:**
 1. Sesbírej: události a držitele domu, obyvatele, zajímavosti, mapy, `pametnici.md`, dějiny obce.
 2. Napiš **koncept do chatu** rovnou s poznámkami pod čarou (`[^1]` za tvrzením, `[^1]: …` pod textem), ať se dá
-   každá věta ověřit proti prameni. Poznámka = odkaz `[Druh pramene, rok](/zdroj/<klic>/)` a za ním případný komentář
+   každá věta ověřit proti prameni. Přesná data, kmotry a svědky dej do poznámek, text drž čtivý
+   (`texty.md` → Příběh a fakta). Poznámka = odkaz `[Druh pramene, rok](/zdroj/<klic>/)` a za ním případný komentář
    (`– příjmení čtené nejistě.`; web kreslí odkaz jako štítek, dlouhý text v něm je nečitelný), u literatury citace se stranou, u
    pamětníka kdo a kdy. Obecné tvrzení o kraji nebo době označ v poznámce jako obecné, ne jako doklad pro dům; co
    doklad nemá, napiš jako domněnku. Uložíš ho až po schválení.
