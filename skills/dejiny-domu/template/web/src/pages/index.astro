@@ -18,7 +18,7 @@ const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribe
     <div class="hero-text">
       {village.name && <p class="eyebrow">{village.name}{stats.oldest && ` · od roku ${stats.oldest}`}</p>}
       <h1>{heroTitle}</h1>
-      {heroParagraphs.map((t, i) => <p class={i === 0 ? 'hero-lead' : ''}>{t}</p>)}
+      {heroParagraphs.map((t, i) => <p class={i === 0 ? 'hero-lead' : ''}><TextSOdkazy text={t} /></p>)}
       <div class="hero-actions">
         {config.maPribeh && <a class="btn" href={config.pribeh?.hlavni ? `/pribehy/${config.pribeh.hlavni}/` : '/pribehy/'}>{config.pribeh?.tlacitko || `Přečíst: ${pribeh.title}`} →</a>}
         {mainHouse && <a class={config.maPribeh ? 'btn btn-ghost' : 'btn'} href={href.house(mainHouse.slug)}>Dějiny domu →</a>}

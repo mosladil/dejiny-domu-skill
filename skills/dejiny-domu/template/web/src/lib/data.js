@@ -43,7 +43,7 @@ export function dateKey(date) {
 export const houseTitle = (h) => `${h.part ? `${h.part} ` : ''}čp. ${h.cp}${h.name ? ` – ${h.name}` : ''}`;
 export const houseAddress = (h) => `${h.part || village.name} čp. ${h.cp}`.trim();
 export const houseFullTitle = (h) => `${houseAddress(h)}${h.name ? ` – ${h.name}` : ''}`;
-// Krátký text z dat po kusech: odkaz [text](adresa) → { text, href, ven }, zbytek → { text }. Adresa podle pravidla
+// Krátký text z dat po kusech: odkaz [text](adresa) → { text, href, ven }, **zvýraznění** → { text, silne }, zbytek → { text }. Adresa podle pravidla
 // platnost.chyba_odkazu (reference/data.md → Adresy odkazů): http(s)://… (ven = nová záložka), stránka webu /… nebo
 // kotva #…; zpětné lomítko jako lomítko, jak ho čte prohlížeč („/\x“ = „//x“, cizí server). Jinak celý zápis zůstane
 // doslova textem (kontrola.py ho hlásí). Text se nikdy nestane HTML: šablona ho vypisuje přes {…}.
@@ -58,7 +58,19 @@ export function odkazyVTextu(text) {
     konec = m.index + m[0].length;
   }
   if (konec < s.length) kusy.push({ text: s.slice(konec) });
-  return kusy;
+  // Zvýraznění **text** v kusech bez odkazu → { text, silne: true }. Nepárové hvězdičky zůstanou doslova.
+  return kusy.flatMap((k) => {
+    if (k.href || !k.text.includes('**')) return [k];
+    const out = [];
+    let od = 0;
+    for (const m of k.text.matchAll(/\*\*([^*]+)\*\*/g)) {
+      if (m.index > od) out.push({ text: k.text.slice(od, m.index) });
+      out.push({ text: m[1], silne: true });
+      od = m.index + m[0].length;
+    }
+    if (od < k.text.length) out.push({ text: k.text.slice(od) });
+    return out;
+  });
 }
 // Týž text bez značek odkazů (alt obrázku, popis stránky pro vyhledávače).
 export const textBezOdkazu = (text) => odkazyVTextu(text).map((k) => k.text).join('');
