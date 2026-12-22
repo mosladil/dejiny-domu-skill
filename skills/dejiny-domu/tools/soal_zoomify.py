@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepřidá 
 import slusne; slusne.instaluj()   # společný limit rychlosti k webům archivů (slusne.py)
 
 BASE = "https://images.soalitomerice.cz/ximage/matriky/zoomify/cz/archives/CZ-214000010/matriky/"
-HOSTS = ("images.soalitomerice.cz", "digi-images.ahmp.cz")   # jen obrázkové servery archivů (snímky zpracovává ImageMagick)
+HOSTS = ("images.soalitomerice.cz", "digi-images.ahmp.cz", "vademecum.nacr.cz")   # jen obrázkové servery archivů (snímky zpracovává ImageMagick)
 
 
 def magick():
@@ -56,12 +56,25 @@ def get(url):
                 slusne.zablokuj(host, f"HTTP {e.code} na snímek")
                 sys.exit(f"{host} odmítl snímek (HTTP {e.code}) – stahování zastaveno a web v brzdě zablokován "
                          "(python3 -I tools/slusne.py stav). Nezkoušej to znovu ani jinak, řekni to uživateli.")
+            if e.code == 404:   # chybná adresa: opakování by server jen zbytečně zatížilo
+                raise
             time.sleep(1)
             err = e
         except Exception as e:
             time.sleep(1)
             err = e
     raise err
+
+
+def stahni_dlazdice(tile, souradnice, vlaken=4):
+    """Stáhne dlaždice souběžně; po první chybě už další nezačne (jinak by dojely všechny, i u neexistujícího snímku).
+    4 vlákna: několikrát rychlejší, server nezatěžuje víc než 4 prohlížeče."""
+    with cf.ThreadPoolExecutor(vlaken) as ex:
+        try:
+            list(ex.map(tile, souradnice))
+        except BaseException:
+            ex.shutdown(cancel_futures=True)
+            raise
 
 
 def urovne(W, H, T):
@@ -118,9 +131,7 @@ def main():
             f = os.path.join(d, f"{y:03d}_{xx:03d}.jpg")
             with open(f, "wb") as fh:
                 fh.write(get(f"{base}/TileGroup{g}/{L}-{xx}-{y}.jpg"))
-        vlaken = 4   # 4 souběžně: několikrát rychlejší, server nezatěžuje víc než 4 prohlížeče
-        with cf.ThreadPoolExecutor(vlaken) as ex:
-            list(ex.map(tile, [(y, xx) for y in ty for xx in tx]))
+        stahni_dlazdice(tile, [(y, xx) for y in ty for xx in tx])
         # řádky dlaždic +append, pak řádky pod sebe -append (montage na ImageMagicku 7.1.2 padá bez písma);
         # krátká jména (cwd=d) a po řádcích: celá stránka v jednom příkazu by na Windows přesáhla limit příkazové řádky
         rows = []
@@ -137,4 +148,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        sys.exit("Snímek na téhle adrese není (HTTP 404). Celou adresu vezmi z otevřeného snímku v badatelně, nic v ní "
+                 "nedoplňuj ani neskládej (složka i uuid se liší snímek od snímku). Pozemkové knihy bez "
+                 "ImageProperties.xml: --rozmer ŠxV (nápověda nástroje).")

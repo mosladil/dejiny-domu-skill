@@ -49,6 +49,11 @@
       "nazev": "Národní archiv (konskripce, policejní přihlášky)", "dotazy": true, "obrazky": true, "vyrez": "neresi",
       "proc": "jen robots.txt (Disallow pro všechny, AI nejmenuje); podmínky ani ochrana nenalezeny (8. 11. 2026) – na žádost badatele smí, jen hledané přihlášky"
     },
+    "vademecum.nacr.cz": {
+      "nazev": "Národní archiv (Archivní VadeMeCum, židovské matriky)", "dotazy": true, "obrazky": true, "vyrez": "souhlas",
+      "proc": "robots.txt zakazuje všem, AI nejmenuje, ověření nemá; publikovat text i obraz jen se souhlasem Národního archivu a s citací (21. 12. 2026) – na žádost badatele smí, jen hledané snímky",
+      "jinak": "Do výstupu zjištění vlastními slovy s citací a odkazem, obrázek jen se souhlasem Národního archivu."
+    },
     "digitalnibadatelna.nacr.cz": {
       "nazev": "Národní archiv (Digitální badatelna)", "dotazy": false, "obrazky": false, "vyrez": "souhlas",
       "proc": "vstupní ověření „jste člověk“; zveřejnit jen se souhlasem",

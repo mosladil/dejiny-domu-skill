@@ -14,7 +14,7 @@ Matriky jsou online u osmi státních archivů – podle toho, **kde dům stojí
 | MZA Brno | jižní Morava, Vysočina z části | Acta Publica – www.mza.cz/actapublica | **částečně – `mza.py`** hledá knihy, snímek uloží uživatel (ALTCHA) |
 | MZA Brno – gruntovní a pozemkové knihy | totéž | ARON MZA – www.mza.cz/aron | **prohlížeč** – katalog v `agent-browser --headed` tempem člověka nebo uživatel ručně; skriptu API vrací 403 |
 | ZA Opava | severní Morava a Slezsko, Olomoucko a Litovelsko | Digitální badatelna – digi.archives.cz/da/ | **jen prohlížeč** – knihu a čísla snímků najdeš v prohlížeči (CAPTCHU řeší uživatel), snímek uloží uživatel; skripty archiv od 11/2026 odmítá |
-| Národní archiv | židovské matriky (HBMa), soupisy; pražské policejní přihlášky 1850–1914; **písemný operát josefského a stabilního katastru ke každé obci v Čechách** | digitalnibadatelna.nacr.cz; digi.nacr.cz/prihlasky2 | badatelna **v prohlížeči uživatele** (ověření „jste člověk“ řeší uživatel); přihlášky `policie_prihlasky.py`. Katastry najde hledání české obce (osada je u obce, pod kterou patří; samotné německé jméno nenajde nic), jiné spisy hledej i pod panstvím a okresem. Bez snímků: objednat v Národní digitální badatelně (na.gov.cz/verejnost/ndb; přihlášení elektronickou identitou, digitalizované čte uživatel online, ostatní v badatelně) |
+| Národní archiv | židovské matriky (HBMa), soupisy; pražské policejní přihlášky 1850–1914; **písemný operát josefského a stabilního katastru ke každé obci v Čechách** | digitalnibadatelna.nacr.cz; digi.nacr.cz/prihlasky2 | badatelna **v prohlížeči uživatele** (ověření „jste člověk“ řeší uživatel); přihlášky `policie_prihlasky.py`. Snímky židovských matrik jsou i na vademecum.nacr.cz bez ověření: adresu snímku (`zoomifyImgPath` ve zdroji stránky prohlížeče) stáhne `soal_zoomify.py`. Katastry najde hledání české obce (osada je u obce, pod kterou patří; samotné německé jméno nenajde nic), jiné spisy hledej i pod panstvím a okresem. Bez snímků: objednat v Národní digitální badatelně (na.gov.cz/verejnost/ndb; přihlášení elektronickou identitou, digitalizované čte uživatel online, ostatní v badatelně) |
 
 Pro **20. století** (městské domy, adresáře, stavební povolení) jsou hlavní **IPR Praha** (staré plány a letecké snímky
 Prahy) a **DNNT na ndk.cz** (neveřejný tisk čitelný po přihlášení) – sekce níže.
@@ -595,6 +595,8 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   průzkumy SÚRPMO v knihovně NPÚ.
 
 ## SOA Litoměřice (severní Čechy) – `tools/soal_zoomify.py`
+- Kniha, kterou badatelna podle obce nenajde, nebo badatelna přetížená: řada knih SOAL je i na FamilySearch (oddíl
+  FamilySearch).
 - Digitální badatelna digi.soalitomerice.cz má na vstupu automatické ověření (asi 15 s „počítání“) → knihu najdi
   sám v prohlížeči uživatele (Claude in Chrome nebo vestavěný prohlížeč Claude desktop), ověření řeší uživatel:
   Matriky, obec do „Místo / Lokalita“, Enter; svazek otevři kliknutím ve výsledcích a ověř signaturu.
@@ -778,6 +780,13 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   potřebu. Žádné volání API ani stahování snímků z tvé strany.
 - Přihlášení je potřeba i na hledání v indexech. České matriky tam skoro zindexované nejsou (Slovensko ano, hlavně křty).
 - Užitečné na indexy matrik. Výsledek je vodítko – ověř v matrice.
+- **Snímky knih českých archivů** (bez indexu, jen prohlížet): matriky, sčítání a pozemkové knihy hlavně SOA Litoměřice
+  a SOA Třeboň, pozemkové knihy a sčítání i MZA a SOA Zámrsk, ZA Opava viz oddíl ZA Opava; SOA Plzeň jen část sčítání,
+  SOA Praha skoro nic (vzorek obcí 12/2026). Uživatel hledá v katalogu podle obce jako klíčové slovo (`Czech Republic,
+  <okres>, <obec>, church records / census / land records`), než napíšeš, že kniha není. Proč: katalog najde i knihu,
+  kterou portál archivu podle obce nenajde (zapsanou pod fondem panství), a prohlížení bývá rychlejší než na přetíženém
+  portálu archivu. Katalog řadí obec pod dnešní okres a plete stejnojmenné obce: obec ověř na prvních snímcích knihy.
+  Čísla snímků se od archivu liší: cituj stranu nebo folio knihy a u čísla snímku napiš, že je z FamilySearch.
 - Postup: řekni uživateli, co hledat (příjmení, jméno otce, místo, roky). Výsledek nebo snímek pošle jako snímek
   obrazovky nebo uložený soubor do `pracovni/`, ty ho přečteš.
 

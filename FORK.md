@@ -1,6 +1,6 @@
 # Fork mosladil/dejiny-domu-skill
 
-Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.19.0). Navíc jsou v něm úpravy
+Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.20.0). Navíc jsou v něm úpravy
 pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze forku: `<verze vzohy>+mos.<N>` (soubor
 `skills/dejiny-domu/VERZE`).
 
@@ -27,6 +27,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.20.0+mos.1 | 22. 12. 2026 | sloučený originál 0.20.0 a vývoj po něm (do `c3a0346`): snímky židovských matrik z vademecum.nacr.cz, zápisy do indexu matrik po dávkách, srozumitelné chyby u snímků, přepracované README; vlastní úpravy beze změny |
 | 0.19.0+mos.3 | 19. 12. 2026 | sloučený vývoj originálu po 0.19.0 (do `40a6dbd`, zatím bez vydané verze): odkazy v krátkých textech, porovnávač map na výšku okna, přísnější podmínky projektu, nové prameny; vlastní úpravy beze změny |
 | 0.19.0+mos.2 | 15. 12. 2026 | Jména a Statistiky pro každý dům zvlášť, přepínač domů |
 | 0.19.0+mos.1 | 15. 12. 2026 | sloučený originál 0.19.0, vlastní úpravy beze změny |

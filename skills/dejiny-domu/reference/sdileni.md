@@ -94,21 +94,31 @@ Ve stejné chvíli jako uložení do gitu po větším kroku:
    matka: Magdalena`, u sňatku ženich, nevěsta a jejich rodiče, u úmrtí zemřelý), `ostatni` (kmotři, svědci, kněz,
    věk, příčina smrti, strana) a `jistota` (vysoká / střední / nízká) – **jen z `_orig` a `_shrnuti`**, nejisté místo
    `[?]`, bez ztotožnění osob a závěrů. Zápisy bez přepisu tam nejsou. Při MAPA tento krok vynech.
-2. `SDILENI_MODEL=<id modelu>/<effort> python3 -I tools/sdileni.py odeslat` (např. `claude-opus-5-5/high`; index chce
-   vědět, čím se četlo). S přihlášeným `gh` nástroj založí fork, přidá body do mapy a zápisy do indexu (jen nové řádky,
-   kontrolu indexu spustí sám) a otevře dva pull requesty; bez něj pošle totéž jedním požadavkem sběrné schránce
-   Mapy matrik, která PR založí sama (formát a lhůty hlídá i ona).
+   - `text`: celé znění zápisu z `_orig` tak, jak ho písař napsal (jeho pravopis, nerozvedené zkratky), bez našich
+     popisků a oddělovačů sloupců (`[Jméno]`, `·`, `|` mezi sloupci), nejisté `[?]`, nečitelné `…`. Znak `|` jen tam,
+     kde `_orig` zachycuje konec řádku na snímku. **Proč:** index text vyžaduje u každého zápisu přečteného modelem
+     a podle `|` páruje zápis s řádky skenu, takže `|` na místě sloupce by párování pokazilo.
+   - `vynechat` (krátký důvod) u zápisu, který do indexu jako jeden řádek nepatří: souhrn více zápisů, výtah ze
+     soupisu, `_orig` jako překlad nebo převyprávění místo přepisu. Nástroj ho pak už nenabídne.
+2. `SDILENI_MODEL=<id modelu>/<effort> python3 -I tools/sdileni.py odeslat` (např. `claude-opus-5-5/high`). Model je
+   ten, který zápis četl ze snímku (u pomocníka jeho model a effort), ne ten, kdo vyplňuje návrh. **Proč:** index podle
+   něj hledá zápisy přečtené slabším modelem k novému čtení. S přihlášeným `gh` nástroj založí fork, přidá body do mapy
+   a zápisy do indexu (jen nové řádky, kontrolu indexu spustí sám) a otevře dva pull requesty; bez něj pošle totéž
+   sběrné schránce Mapy matrik po dávkách nejvýš 15 knih a ta PR založí sama (formát a lhůty hlídá i ona).
 3. Uživateli řekni **jednou větou** výsledek s odkazy („Nasdílel jsem 12 bodů do Mapy matrik a 5 zápisů do indexu
    matrik: …“). Neptej se znovu.
 
-Mapa slučuje datové PR automaticky, index ručně správcem. Co už odešlo, je v `data/sdileni.json` a znovu se neposílá.
+Mapa slučuje datové PR automaticky, index ručně správcem (ověřené přispěvatele schránky sám). Co už odešlo, je
+v `data/sdileni.json` a znovu se neposílá. Kontrola indexu běží u PR i po odeslání. Neprojde-li (v PR červený křížek
+a komentář s chybou), oprav zápisy podle ní a pošli je znovu: `sdileni.py navrh --znovu`, pak `odeslat index`.
 
 ## Podporované archivy
 
 Mapa: SOA Plzeň (Porta fontium), SOA Praha (eBadatelna), SOA Zámrsk (ARON), SOA Třeboň, SOA Litoměřice, ZA Opava
-(digitální badatelny), MZA (Acta Publica) a AHMP. Index: všechny kromě SOA Litoměřice (schránka je pro index nebere),
-jejich orientační body do mapy ano. Knihy z dalších archivů (FamilySearch, sčítání MZA mimo Acta Publica) `prehled`
-vypíše a vynechá – u nich zatím jen čtení (mapa a index je mohou mít od jiných přispěvatelů).
+(digitální badatelny), MZA (Acta Publica) a AHMP. Index: všechny kromě SOA Litoměřice (index pro ně nemá dohodnuté
+označení knih, matriky-index#285), jejich orientační body do mapy ano. Knihy z dalších archivů (FamilySearch,
+sčítání MZA mimo Acta Publica) `prehled` vypíše a vynechá – u nich zatím jen čtení
+(mapa a index je mohou mít od jiných přispěvatelů).
 
 Body sčítání a pozemkových knih zatím jen přes účet GitHub (`kanal gh`): sběrná schránka neumí druh knihy (`kind`,
 `years`, mapa-matrik#511) a založila by knihu jako matriku. Při `kanal schranka` zůstanou čekat a `prehled` to řekne.

@@ -100,8 +100,8 @@ Než začneš číst, zjisti a zapiš do `OBEC` a `STAV.md`:
    (`reference/prameny.md`, řádek letecké snímky). Změnu domu (přestavba,
    přístavba, zbořená stodola) dej do rozmezí mezi posledním rokem se starým tvarem a prvním s novým. Proč: dva
    ročníky dají jen „někdy po 50. letech“, celá řada snímků zúží změnu na několik let a uživatel se ptá právě na ni.
-   Za změnu ber jen to, co se na mapě nebo snímku liší i proti sousedním stavbám a potvrdí ho další ročník. Proč:
-   tvar mění i světlo, stín, rozlišení a kreslič (úzký světlý pruh bývá jen osvětlená polovina střechy).
+   Za změnu ber jen to, co se liší i proti sousedům a potvrdí ho další ročník; stavbu dokládá stín. Proč:
+   tvar mění světlo, rozlišení a kreslič (světlý pruh bývá osvětlená půlka střechy, světlý dvůr bez stínu dlažba).
 7. **Plán pramenů** do `STAV.md`: z Mapy pramenů (`reference/prameny.md`) prameny, které k domu a době připadají
    v úvahu, s místem (portál, nástroj, archiv) a stavem `čeká` / `výsledek` / `nic` / `jen badatelna`. Stav měň po
    každém hledání, před „hotovo“ projdi, co ještě čeká. Proč: bez seznamu se celý typ pramenů (noviny, adresáře)
