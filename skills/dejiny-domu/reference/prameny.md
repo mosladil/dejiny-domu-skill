@@ -322,7 +322,10 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   kdy přibyla nebo zmizela stavba ve dvoře, sady, a hlavně **kolektivizaci** – úzké pásy polí soukromníků proti
   velkým lánům JZD o pár let později. Ročníky jsou usazené jen přibližně, proti sobě se posouvají o desítky až stovky
   metrů: porovnávej podle návsi a cest, ne podle souřadnic. Do textu napiš, co je na snímku vidět, s citací
-  „Letecký měřický snímek <rok>, VGHMÚř Dobruška © MO ČR, Archiv ČÚZK“. **Výřez nepřikládej** (soubor je placený
+  „Letecký měřický snímek <rok>, VGHMÚř Dobruška © MO ČR, Archiv ČÚZK“. Aplikace ukazuje jen starší ročníky (často do
+  60. let); černobílé snímky až do 2002 jsou v archivu VGHMÚř a od 1. 7. 2021 je poskytuje Zeměměřický úřad (E-shop
+  geoportálu ČÚZK, produkt 64210, dotazy zu-obchod@cuzk.gov.cz), i dosud neskenované. VGHMÚř sám je od 2023 poskytuje
+  jen pro potřeby obrany. Žádost: obec, souřadnice, roky, prosba o přehled snímků a cenu skenu. **Výřez nepřikládej** (soubor je placený
   a jen pro vlastní potřebu, `podminky.md`). Obrázek z 50. let do výstupu vezmi z ortofota CENIA (výše).
 - **Ortofota po letech od 1998** (změny domu v posledních desetiletích: přístavby, zbořené stodoly, nové domy):
   `ortofota.py serie "Osada čp" 100 --zapsat dum` stáhne všechny ročníky archivu ČÚZK nad domem (každý rok se snímkovala

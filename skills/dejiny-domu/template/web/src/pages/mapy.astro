@@ -13,6 +13,9 @@ const mimo = maps.filter((m) => !m.aligned);
 const metry = Math.round(ramec.sirka_m ?? 0);
 // v prohlížeči jsou mapy bez elipsy (dům ukazuje obrys parcely), věta o elipse patří jen k mapě v seznamu
 const popisCas = (m: { desc: string }) => m.desc.replace(/\s*Dům je v modré elipse\./g, '').trim();
+// přepínač Vše / Letecké snímky / Mapy: snímek = letecký snímek nebo ortofoto (podle názvu, jinak pole druh v mapy.json)
+const druh = (m: { title: string; druh?: string }) => m.druh ?? (/letec|ortofot|snímek|družic/i.test(m.title) ? 'snimek' : 'mapa');
+const obaDruhy = new Set(cas.map(druh)).size > 1;
 ---
 <Base title="Staré mapy" wide>
   <h1>Staré mapy a letecké snímky</h1>
@@ -23,10 +26,16 @@ const popisCas = (m: { desc: string }) => m.desc.replace(/\s*Dům je v modré el
       <h2>Dům v čase</h2>
       <p class="small muted">Všechny mapy a snímky jsou natočené a zvětšené do stejného výřezu kolem domu{metry ? ` (${metry} × ${metry} m, sever nahoře)` : ''}.
         Posuvníkem nebo šipkami projdete čas, sousední mapy se prolnou. Staré mapy a náčrty jsou srovnané podle společných bodů, o pár metrů se mohou lišit.</p>
+      {obaDruhy && (
+        <div class="cas-filtr" role="group" aria-label="Co ukázat">
+          <button type="button" data-f="vse" aria-pressed="true">Vše</button>
+          <button type="button" data-f="snimek" aria-pressed="false">Jen letecké snímky</button>
+          <button type="button" data-f="mapa" aria-pressed="false">Jen mapy a plány</button>
+        </div>)}
       <div class="cas-grid">
         <div class="cas-stage">
           <div class="cas-box">
-            {cas.map((m, i) => <img data-src={`/img/cas_${m.img}.jpg`} src={i === 0 ? `/img/cas_${m.img}.jpg` : undefined} alt={`${m.year} – ${m.title}`} style={i === 0 ? 'opacity:1' : undefined} />)}
+            {cas.map((m, i) => <img data-druh={druh(m)} data-src={`/img/cas_${m.img}.jpg`} src={i === 0 ? `/img/cas_${m.img}.jpg` : undefined} alt={`${m.year} – ${m.title}`} style={i === 0 ? 'opacity:1' : undefined} />)}
             {ramec.obrys && (
               <svg viewBox={`0 0 ${ramec.px} ${ramec.px}`} preserveAspectRatio="none" aria-hidden="true" data-obrys>
                 {ramec.obrys.map((p: number[][]) => <polygon points={p.map((b) => b.join(',')).join(' ')} />)}
@@ -38,7 +47,7 @@ const popisCas = (m: { desc: string }) => m.desc.replace(/\s*Dům je v modré el
             <button type="button" data-krok="1" aria-label="další mapa">›</button>
             <button type="button" data-hraj aria-label="přehrát" title="přehrát">▶</button>
           </div>
-          <ol class="cas-roky">{cas.map((m, i) => <li><button type="button" data-i={i} aria-current={i === 0 ? 'true' : undefined}>{m.year}</button></li>)}</ol>
+          <ol class="cas-roky">{cas.map((m, i) => <li data-druh={druh(m)}><button type="button" data-i={i} aria-current={i === 0 ? 'true' : undefined}>{m.year}</button></li>)}</ol>
           {ramec.obrys && <label class="cas-obrys small"><input type="checkbox" checked data-ob /> obrys dnešní parcely domu</label>}
         </div>
         <div class="cas-info">
@@ -139,31 +148,32 @@ const popisCas = (m: { desc: string }) => m.desc.replace(/\s*Dům je v modré el
       const r = s.querySelector<HTMLInputElement>('[data-r]')!;
       const roky = [...s.querySelectorAll<HTMLButtonElement>('[data-i]')];
       const q = (k: string) => s.querySelector<HTMLElement>(`[data-${k}]`)!;
-      const max = (imgs.length - 1) * 100;
+      // vid = indexy map, které přepínač ukazuje; posuvník jde 0 … (vid.length-1)·100
+      let vid = imgs.map((_, k) => k), max = (vid.length - 1) * 100;
       let aktualni = -1, anim = 0, hraje = 0;
-      const nacti = (i: number) => { const im = imgs[i]; if (im && !im.getAttribute('src')) im.src = im.dataset.src!; };
+      const nacti = (i: number) => { const im = imgs[vid[i]]; if (im && !im.getAttribute('src')) im.src = im.dataset.src!; };
       const ukaz = (v: number) => {
         v = Math.max(0, Math.min(max, v));
         const i = Math.floor(v / 100), t = (v - i * 100) / 100;
-        imgs.forEach((im, k) => { im.style.opacity = k === i ? '1' : k === i + 1 ? String(t) : '0'; });
+        imgs.forEach((im, k) => { im.style.opacity = k === vid[i] ? '1' : k === vid[i + 1] ? String(t) : '0'; });
         [i - 1, i, i + 1, i + 2].forEach(nacti);
         r.value = String(v);
         r.style.setProperty('--p', `${(v / (max || 1)) * 100}%`);
         const n = Math.round(v / 100);
         if (n !== aktualni) {
           aktualni = n;
-          const m = data[n];
+          const m = data[vid[n]];
           q('rok').textContent = m.year; q('nazev').textContent = m.title; q('popis').textContent = m.desc;
           q('zdroj').textContent = `Zdroj: ${m.source}`;
           (q('plne') as HTMLAnchorElement).href = m.plne;
           const o = q('orig') as HTMLAnchorElement; o.hidden = !m.url; if (m.url) o.href = m.url;
-          roky.forEach((b, k) => b.toggleAttribute('aria-current', k === n));
+          roky.forEach((b, k) => b.toggleAttribute('aria-current', k === vid[n]));
         }
       };
-      // plynulý přechod na mapu n (tlačítka, seznam roků, přehrávání)
+      // plynulý přechod na mapu n (pořadí mezi ukázanými: tlačítka, seznam roků, přehrávání)
       const jdi = (n: number, ms = 600) => {
         cancelAnimationFrame(anim);
-        const od = Number(r.value), cil = Math.max(0, Math.min(imgs.length - 1, n)) * 100, t0 = performance.now();
+        const od = Number(r.value), cil = Math.max(0, Math.min(vid.length - 1, n)) * 100, t0 = performance.now();
         nacti(cil / 100);
         const krok = (t: number) => {
           const k = Math.min(1, (t - t0) / ms);
@@ -182,20 +192,32 @@ const popisCas = (m: { desc: string }) => m.desc.replace(/\s*Dům je v modré el
       s.querySelectorAll<HTMLButtonElement>('[data-krok]').forEach((b) => b.addEventListener('click', () => {
         stop(); jdi(Math.round(Number(r.value) / 100) + Number(b.dataset.krok));
       }));
-      roky.forEach((b) => b.addEventListener('click', () => { stop(); jdi(Number(b.dataset.i)); }));
+      roky.forEach((b) => b.addEventListener('click', () => { stop(); const n = vid.indexOf(Number(b.dataset.i)); if (n >= 0) jdi(n); }));
       q('hraj').addEventListener('click', () => {
         if (hraje) return stop();
         if (Number(r.value) >= max) ukaz(0);
         q('hraj').textContent = '❚❚';
-        const dal = () => { const n = Math.round(Number(r.value) / 100) + 1; if (n >= imgs.length) return stop(); jdi(n, 900); };
+        const dal = () => { const n = Math.round(Number(r.value) / 100) + 1; if (n >= vid.length) return stop(); jdi(n, 900); };
         dal(); hraje = window.setInterval(dal, 2200);
       });
+      // přepínač druhu: zůstane na stejném roce, nebo na nejbližší další ukázané mapě
+      const filtr = [...s.querySelectorAll<HTMLButtonElement>('[data-f]')];
+      filtr.forEach((b) => b.addEventListener('click', () => {
+        stop(); cancelAnimationFrame(anim);
+        const f = b.dataset.f!, cur = vid[Math.round(Number(r.value) / 100)];
+        filtr.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        vid = imgs.map((_, k) => k).filter((k) => f === 'vse' || imgs[k].dataset.druh === f);
+        max = (vid.length - 1) * 100; r.max = String(max);
+        roky.forEach((x, k) => { x.parentElement!.hidden = !vid.includes(k); });
+        let n = vid.findIndex((k) => k >= cur); if (n < 0) n = vid.length - 1;
+        aktualni = -1; ukaz(n * 100);
+      }));
       s.querySelector<HTMLInputElement>('[data-ob]')?.addEventListener('change', (e) => {
         q('obrys').style.display = (e.target as HTMLInputElement).checked ? '' : 'none';
       });
       ukaz(0);
       // ostatní mapy dotáhnout, až je stránka v klidu
-      const zbytek = () => imgs.forEach((_, k) => nacti(k));
+      const zbytek = () => imgs.forEach((im) => { if (!im.getAttribute('src')) im.src = im.dataset.src!; });
       'requestIdleCallback' in window ? requestIdleCallback(zbytek) : setTimeout(zbytek, 1500);
     }
     let snimek = 0;

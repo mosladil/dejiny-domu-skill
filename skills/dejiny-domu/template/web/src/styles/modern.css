@@ -177,6 +177,11 @@ input[type=range]:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .cas-info { position: sticky; top: 5rem; }
 .cas-rok { font: 500 2.6rem/1 var(--serif); color: var(--brown); margin: 0; }
 .cas-nazev { font: 600 1.05rem var(--sans); margin: 0.4rem 0 0.6rem; }
+.cas-filtr { display: inline-flex; flex-wrap: wrap; gap: 0; margin: 0.2rem 0 0.8rem; border: 1px solid #d6cbbb; border-radius: 999px; overflow: hidden; }
+.cas-filtr button { font: 500 0.88rem var(--sans); border: 0; border-left: 1px solid #d6cbbb; background: var(--paper); color: var(--ink); padding: 0.35rem 0.9rem; cursor: pointer; }
+.cas-filtr button:first-child { border-left: 0; }
+.cas-filtr button[aria-pressed=true] { background: var(--accent); color: #fff; }
+.cas-roky li[hidden] { display: none; }
 .cas-roky { list-style: none; padding: 0; margin: 0.7rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .cas-roky button { font: 500 0.85rem var(--sans); border: 1px solid #d6cbbb; background: var(--paper); color: var(--ink); border-radius: 999px; padding: 0.2rem 0.65rem; cursor: pointer; }
 .cas-roky button[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
