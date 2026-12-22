@@ -13,6 +13,9 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | mosladil (vlastní) | Jména a Statistiky pro každý dům zvlášť (`web.json → lide.podle_domu`), pro domy, jejichž číslo se přestěhovalo na jiný pozemek |
 | mosladil (vlastní) | texty stránek Domy a Příběhy (`web.json → texty`), port a povolená jména náhledu (`web.json → nahled`). Aktualizace projektu tak nemá konflikty v šabloně |
 | mosladil (vlastní) | neznámý držitel (`unk`) se nepočítá do počtu držitelů |
+| [rodokmen-skill 358b4cf](https://github.com/mosladil/rodokmen-skill/commit/358b4cf1e087aafb15aebedb006c7d619735f4bc) (mosladil) | pravidla „Příběh a fakta“ v `reference/texty.md` (roční doba místo data, krátké věty, nic neztratit), karta člověka začíná vyprávěním, `kontrola.py` hlídá odstavce s víc než dvěma přesnými daty |
+| mosladil (vlastní) | zvýraznění `**text**` v krátkých textech a v odstavcích úvodu |
+| mosladil (vlastní) | **Dům v čase** na stránce Staré mapy: mapy zarovnané do stejného rámce kolem domu (`tools/dum_v_case.py`, pole `zarovnani` v `mapy.json`, `web.json → mapy_v_case`), posuvník přes roky s prolínáním a obrysem dnešní parcely; porovnávání skupin se pak nezobrazuje |
 | mosladil (vlastní) | verze forku `+mos.N` ve `verze.py`, u forku v gitu rada k aktualizaci přes `git merge upstream/master` |
 
 ## V čem se fork liší od originálu
@@ -27,6 +30,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.20.0+mos.2 | 22. 12. 2026 | Dům v čase (mapy domu v jednom rámci s posuvníkem), pravidla „Příběh a fakta“ z rodokmenu, zvýraznění `**text**` |
 | 0.20.0+mos.1 | 22. 12. 2026 | sloučený originál 0.20.0 a vývoj po něm (do `c3a0346`): snímky židovských matrik z vademecum.nacr.cz, zápisy do indexu matrik po dávkách, srozumitelné chyby u snímků, přepracované README; vlastní úpravy beze změny |
 | 0.19.0+mos.3 | 19. 12. 2026 | sloučený vývoj originálu po 0.19.0 (do `40a6dbd`, zatím bez vydané verze): odkazy v krátkých textech, porovnávač map na výšku okna, přísnější podmínky projektu, nové prameny; vlastní úpravy beze změny |
 | 0.19.0+mos.2 | 15. 12. 2026 | Jména a Statistiky pro každý dům zvlášť, přepínač domů |
