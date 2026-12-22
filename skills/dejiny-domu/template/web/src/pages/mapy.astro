@@ -1,17 +1,61 @@
 ---
 import Base from '../layouts/Base.astro';
-import { maps, mapGroups, pojmy } from '../lib/data.js';
+import { maps, mapGroups, pojmy, config } from '../lib/data.js';
 // Prolínat jen mapy s ověřeně stejným výřezem (export_web.py → mapGroups), ostatní skupiny vedle sebe.
 const plne = (m) => (m.full ? `/zdroje/${m.img}.jpg` : `/img/${m.img}.jpg`);
 const groups = Object.entries(Object.groupBy ? Object.groupBy(maps.filter((m) => m.group), (m) => m.group)
   : maps.filter((m) => m.group).reduce((a, m) => ((a[m.group] ??= []).push(m), a), {})).filter(([, l]) => l.length > 1)
   .map(([g, list]) => [g, list, mapGroups[g]?.overlay === true] as const);
+// Dům v čase: mapy zarovnané do stejného rámce kolem domu (tools/dum_v_case.py → vyrezy/cas_<klic>.jpg)
+const cas = maps.filter((m) => m.aligned);
+const ramec = config.mapy_v_case ?? {};
+const mimo = maps.filter((m) => !m.aligned);
+const metry = Math.round(ramec.sirka_m ?? 0);
+// v prohlížeči jsou mapy bez elipsy (dům ukazuje obrys parcely), věta o elipse patří jen k mapě v seznamu
+const popisCas = (m: { desc: string }) => m.desc.replace(/\s*Dům je v modré elipse\./g, '').trim();
 ---
 <Base title="Staré mapy" wide>
   <h1>Staré mapy a letecké snímky</h1>
   <p class="lead">{pojmy.vlastni ? `Proměny ${pojmy.misto_2} a okolí` : 'Jak se ves a okolí měnily'} – od vojenských mapování 18. století přes stabilní katastr po letecké snímky. Mapu v plném rozlišení otevře odkaz pod ní.</p>
 
-  {groups.map(([g, list, overlay]) => (
+  {cas.length > 1 && (
+    <section class="cas" data-cas>
+      <h2>Dům v čase</h2>
+      <p class="small muted">Všechny mapy a snímky jsou natočené a zvětšené do stejného výřezu kolem domu{metry ? ` (${metry} × ${metry} m, sever nahoře)` : ''}.
+        Posuvníkem nebo šipkami projdete čas, sousední mapy se prolnou. Staré mapy a náčrty jsou srovnané podle společných bodů, o pár metrů se mohou lišit.</p>
+      <div class="cas-grid">
+        <div class="cas-stage">
+          <div class="cas-box">
+            {cas.map((m, i) => <img data-src={`/img/cas_${m.img}.jpg`} src={i === 0 ? `/img/cas_${m.img}.jpg` : undefined} alt={`${m.year} – ${m.title}`} style={i === 0 ? 'opacity:1' : undefined} />)}
+            {ramec.obrys && (
+              <svg viewBox={`0 0 ${ramec.px} ${ramec.px}`} preserveAspectRatio="none" aria-hidden="true" data-obrys>
+                {ramec.obrys.map((p: number[][]) => <polygon points={p.map((b) => b.join(',')).join(' ')} />)}
+              </svg>)}
+          </div>
+          <div class="cas-ctl">
+            <button type="button" data-krok="-1" aria-label="předchozí mapa">‹</button>
+            <input type="range" min="0" max={(cas.length - 1) * 100} value="0" step="1" data-r aria-label="rok mapy" />
+            <button type="button" data-krok="1" aria-label="další mapa">›</button>
+            <button type="button" data-hraj aria-label="přehrát" title="přehrát">▶</button>
+          </div>
+          <ol class="cas-roky">{cas.map((m, i) => <li><button type="button" data-i={i} aria-current={i === 0 ? 'true' : undefined}>{m.year}</button></li>)}</ol>
+          {ramec.obrys && <label class="cas-obrys small"><input type="checkbox" checked data-ob /> obrys dnešní parcely domu</label>}
+        </div>
+        <div class="cas-info">
+          <p class="cas-rok" data-rok>{cas[0].year}</p>
+          <p class="cas-nazev" data-nazev>{cas[0].title}</p>
+          <p class="small" data-popis>{popisCas(cas[0])}</p>
+          <p class="map-links small"><a data-plne href={plne(cas[0])} target="_blank" rel="noopener">Plné rozlišení</a>
+            <a data-orig href={cas[0].url || '#'} target="_blank" rel="noopener" hidden={!cas[0].url}>Originál u zdroje</a></p>
+          <p class="small muted" data-zdroj>Zdroj: {cas[0].source}</p>
+        </div>
+      </div>
+      <script type="application/json" data-mapy set:html={JSON.stringify(cas.map((m) => ({ year: m.year, title: m.title, desc: popisCas(m), source: m.source, url: m.url, plne: plne(m) })))} />
+      {mimo.length > 0 && <p class="small muted">Mapy z let {mimo.map((m) => m.year).join(', ')} jsou jen v seznamu níže.</p>}
+    </section>
+  )}
+
+  {cas.length < 2 && groups.map(([g, list, overlay]) => (
     <section class={overlay ? 'cmp' : 'cmp cmp-2'} data-cmp>
       <h2>Porovnání: {g}</h2>
       <p class="small muted">{overlay ? 'Vyberte dvě mapy a posuvníkem je prolínejte.'
@@ -87,6 +131,72 @@ const groups = Object.entries(Object.groupBy ? Object.groupBy(maps.filter((m) =>
       a.addEventListener('change', () => vyber(a, ia, 0));
       b.addEventListener('change', () => vyber(b, ib, 1));
       if (r) r.addEventListener('input', () => { ib.style.opacity = String(Number(r.value) / 100); r.style.setProperty('--p', `${r.value}%`); });
+    }
+    // Dům v čase: hodnota posuvníku 0 … (n-1)·100, mezi dvěma mapami se ta další prolne přes předchozí.
+    for (const s of document.querySelectorAll<HTMLElement>('[data-cas]')) {
+      const data = JSON.parse(s.querySelector('[data-mapy]')!.textContent!);
+      const imgs = [...s.querySelectorAll<HTMLImageElement>('.cas-box img')];
+      const r = s.querySelector<HTMLInputElement>('[data-r]')!;
+      const roky = [...s.querySelectorAll<HTMLButtonElement>('[data-i]')];
+      const q = (k: string) => s.querySelector<HTMLElement>(`[data-${k}]`)!;
+      const max = (imgs.length - 1) * 100;
+      let aktualni = -1, anim = 0, hraje = 0;
+      const nacti = (i: number) => { const im = imgs[i]; if (im && !im.getAttribute('src')) im.src = im.dataset.src!; };
+      const ukaz = (v: number) => {
+        v = Math.max(0, Math.min(max, v));
+        const i = Math.floor(v / 100), t = (v - i * 100) / 100;
+        imgs.forEach((im, k) => { im.style.opacity = k === i ? '1' : k === i + 1 ? String(t) : '0'; });
+        [i - 1, i, i + 1, i + 2].forEach(nacti);
+        r.value = String(v);
+        r.style.setProperty('--p', `${(v / (max || 1)) * 100}%`);
+        const n = Math.round(v / 100);
+        if (n !== aktualni) {
+          aktualni = n;
+          const m = data[n];
+          q('rok').textContent = m.year; q('nazev').textContent = m.title; q('popis').textContent = m.desc;
+          q('zdroj').textContent = `Zdroj: ${m.source}`;
+          (q('plne') as HTMLAnchorElement).href = m.plne;
+          const o = q('orig') as HTMLAnchorElement; o.hidden = !m.url; if (m.url) o.href = m.url;
+          roky.forEach((b, k) => b.toggleAttribute('aria-current', k === n));
+        }
+      };
+      // plynulý přechod na mapu n (tlačítka, seznam roků, přehrávání)
+      const jdi = (n: number, ms = 600) => {
+        cancelAnimationFrame(anim);
+        const od = Number(r.value), cil = Math.max(0, Math.min(imgs.length - 1, n)) * 100, t0 = performance.now();
+        nacti(cil / 100);
+        const krok = (t: number) => {
+          const k = Math.min(1, (t - t0) / ms);
+          ukaz(od + (cil - od) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
+          if (k < 1) anim = requestAnimationFrame(krok);
+        };
+        anim = requestAnimationFrame(krok);
+      };
+      const stop = () => { clearInterval(hraje); hraje = 0; q('hraj').textContent = '▶'; };
+      r.addEventListener('input', () => { stop(); cancelAnimationFrame(anim); ukaz(Number(r.value)); });
+      r.addEventListener('change', () => jdi(Math.round(Number(r.value) / 100), 250));
+      r.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+        if (d) { e.preventDefault(); stop(); jdi(Math.round(Number(r.value) / 100) + d); }
+      });
+      s.querySelectorAll<HTMLButtonElement>('[data-krok]').forEach((b) => b.addEventListener('click', () => {
+        stop(); jdi(Math.round(Number(r.value) / 100) + Number(b.dataset.krok));
+      }));
+      roky.forEach((b) => b.addEventListener('click', () => { stop(); jdi(Number(b.dataset.i)); }));
+      q('hraj').addEventListener('click', () => {
+        if (hraje) return stop();
+        if (Number(r.value) >= max) ukaz(0);
+        q('hraj').textContent = '❚❚';
+        const dal = () => { const n = Math.round(Number(r.value) / 100) + 1; if (n >= imgs.length) return stop(); jdi(n, 900); };
+        dal(); hraje = window.setInterval(dal, 2200);
+      });
+      s.querySelector<HTMLInputElement>('[data-ob]')?.addEventListener('change', (e) => {
+        q('obrys').style.display = (e.target as HTMLInputElement).checked ? '' : 'none';
+      });
+      ukaz(0);
+      // ostatní mapy dotáhnout, až je stránka v klidu
+      const zbytek = () => imgs.forEach((_, k) => nacti(k));
+      'requestIdleCallback' in window ? requestIdleCallback(zbytek) : setTimeout(zbytek, 1500);
     }
     let snimek = 0;
     const vsechny = () => porovnavace.forEach((f) => f());

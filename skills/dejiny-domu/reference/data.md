@@ -120,6 +120,26 @@ Obě adresy podle pravidla v oddílu „Adresy odkazů“.
   **Snímky obrazovky od uživatele (geoportál, Mapy.cz) `vyrez` nedostávají** (výřez ani měřítko neznáš, odhad
   by prolínání jen předstíral; automatické zarovnání přes OpenCV selhává – jiná sezóna, rozlišení). Pro prolínání stáhni
   sérii se stejným bbox (WMS/ArcGIS export, např. ortofota ČÚZK po letech, `cuzk_archiv.py mapa` se stejným poloměrem).
+- `zarovnani`: mapa jde do prohlížeče **Dům v čase** (stránka Staré mapy): všechny mapy domu natočené a zvětšené do
+  stejného čtverce kolem domu, posuvník přes roky, sousední mapy se prolnou, nahoře čárkovaně obrys dnešní parcely.
+  Postup (`tools/dum_v_case.py`, podrobně `--help`):
+  1. jednou `dum_v_case.py ramec --parcela "st. 12"` → `zapis.py web mapy_v_case pracovni/mapy_v_case.json`
+     (střed a obrys z dnešního katastru, výchozí 160 × 160 m),
+  2. mapy s `vyrez` (ortofota, pozemkový katastr, CENIA): `"zarovnani": {"cisty": "<čistá mapa bez elipsy>"}`,
+  3. ostatní (otisky, originální mapy, náčrty, letecké měřické snímky, Státní mapa): `"zarovnani": {"cisty": …,
+     "body": [[x, y, "ramec", fx, fy], …]}` – 3–4 stejná místa na mapě a na už zarovnané mapě s nejbližší kresbou
+     (`dum_v_case.py mrizka` vykreslí mřížku s čísly pixelů). Katastry a náčrty proti pozemkovému katastru (lomy
+     parcely domu a sousedů), letecké snímky proti nejbližšímu ortofotu (rohy budov), Státní mapu proti ortofotu
+     z blízkého roku, další vydání proti ní. Nejstarší mapa proti mladší ze stejné řady (otisk proti originální
+     mapě). **Pozor na stejná čísla parcel:** parcela domu se v čase rozšiřuje (dům prodloužený k silnici,
+     přikoupený dvůr), lomy ber z hranic, které se nezměnily. Popisky čísel nejsou body (bývají jinde).
+  4. `dum_v_case.py zarovnej` → `vyrezy/cas_<img>.jpg` a `pracovni/cas_kontrola_<img>.jpg`: prohlédni, jestli čáry
+     a budovy sedí na referenci. Chyba bodů do ~2 m dobrá; ruční náčrt i 3 m. Natočení starého katastru proti
+     S-JTSK bývá 5–9° (jiný souřadnicový systém), natočení 0° u něj znamená chybu.
+  Mapy jen se vsí (vojenská mapování, mapy Čech) nezarovnávej: zůstanou jen v seznamu. Automatické hledání
+  (OpenCV ECC, SIFT) u starých map a náčrtů ujíždí o celou parcelu; použitelné nanejvýš u leteckých snímků
+  stejné řady, a i tam výsledek ověř na kontrolním obrázku. Proč: mapy s různým měřítkem a výřezem nejde
+  porovnat ani vedle sebe, ani přes sebe, a změna domu v čase se na nich ztratí.
 - `zdroj` povinně (autorská práva). Je vidět na webu – žádné TODO ani pracovní poznámky; ty patří do `poznamka`
   (na web nejde). `rok` musí obsahovat čtyřčíslí („1827“, „asi 1840“), jinak se mapa řadí na konec.
 

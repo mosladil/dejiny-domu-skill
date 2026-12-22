@@ -100,6 +100,8 @@ Než začneš číst, zjisti a zapiš do `OBEC` a `STAV.md`:
    (`reference/prameny.md`, řádek letecké snímky). Změnu domu (přestavba,
    přístavba, zbořená stodola) dej do rozmezí mezi posledním rokem se starým tvarem a prvním s novým. Proč: dva
    ročníky dají jen „někdy po 50. letech“, celá řada snímků zúží změnu na několik let a uživatel se ptá právě na ni.
+   Mapy domu zarovnej do jednoho rámce (`tools/dum_v_case.py`, `reference/data.md` → `zarovnani`): na webu se pak
+   procházejí posuvníkem po letech a změna je vidět na jednom místě.
    Za změnu ber jen to, co se liší i proti sousedům a potvrdí ho další ročník; stavbu dokládá stín. Proč:
    tvar mění světlo, rozlišení a kreslič (světlý pruh bývá osvětlená půlka střechy, světlý dvůr bez stínu dlažba).
 7. **Plán pramenů** do `STAV.md`: z Mapy pramenů (`reference/prameny.md`) prameny, které k domu a době připadají
@@ -315,6 +317,7 @@ rejstříky, hroby a válečné oběti) najdeš v Mapě pramenů (`reference/pra
 | `zesil_snimek.py <obrázek> [x0,y0,x1,y1] [--zvetsit N]` | vybledlé písmo a tužka: šedý originál a zesílená verze pod sebou (`<jméno>_porovnani.jpg`) |
 | `ramecek.py <klíč> x0,y0,x1,y1 [--vyrez a0,b0,a1,b1]` | rámeček čteného místa (souřadnice výřezu; s `--vyrez` stránky) + kontrolní obrázek |
 | `elipsa.py <čistá mapa.jpg> <klíč> cx,cy,a,b[,úhel]` | dům na mapě označený modrou elipsou (pixely, natočení ve stupních) do `zdroje/` a `vyrezy/`; na všech mapách projektu, `--popisek` jen výjimečně; u map v S-JTSK (`mapa`, ortofota) `--parcela "st. 12"` (tvar parcely z katastru), jinak šikmou parcelu spočítat `--uvnitr`/`--venku` (rohy budov), ne ladit od oka |
+| `dum_v_case.py ramec / mrizka / zarovnej` | mapy domu natočené a zvětšené do stejného rámce kolem domu (prohlížeč Dům v čase na webu): rámec z dnešní parcely, mřížka pro odečtení bodů, zarovnání podle bodů nebo `vyrez` s kontrolním obrázkem |
 | `mista.py ruian "Osada čp"` / `okoli "Ulice čp/čo"` / `parcely "Osada čp"` / `hledej "dotaz"` / `pridej "Název" …` | dům v RÚIAN (obec, parcela, k. ú., poloha; i „Ulice čo“) / všechny dnešní adresy v okolí (rohové domy, přečíslování) / sousední stavební parcely s odstupem (najdi dům na staré mapě) / souřadnice z OSM / body na mapu |
 | `ocr.py <vstup> / stav / stahni / nastav` | OCR vlastních skenů tisku (PDF, obrázek, složka obrázků) Tesseractem do `pracovni/ocr/` po stranách, dodělá chybějící; model (fraktura `german_print`), staré znaky (ſ, ꝛ, aͤ) v `data/ocr.json`; model stahuje jen po souhlasu (`reference/ocr.md`) |
 | `ocr_hledej.py hledej / kandidati / pridej / odeber / pravidla` | jména v OCR textech `pracovni/` i zkomolená podle `data/ocr_zameny.json`; kandidáti s návrhem pravidla (`reference/ocr.md`) |

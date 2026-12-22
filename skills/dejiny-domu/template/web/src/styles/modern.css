@@ -163,6 +163,28 @@ input[type=range]:focus-visible { outline: none; box-shadow: var(--focus-ring); 
    v nízkém okně (telefon na šířku, mapa na výšku) ne užší než lišta s výběrem – pak radši přesahuje okno */
 .cmp :is(.cmp-ctl, .cmp-box, .cmp-names) { max-width: calc((100svh - var(--cmp-od, 10rem)) * var(--ar, 100)); min-width: min(100%, 18rem); margin-inline: auto; }
 .cmp-2 :is(.cmp-ctl, .cmp-box, .cmp-names) { max-width: calc((100svh - var(--cmp-od, 10rem)) * var(--ar, 100) * 2); }
+/* Dům v čase: mapa vlevo (čtverec, vejde se na výšku okna), vpravo rok, popis a seznam roků */
+.cas-grid { display: grid; grid-template-columns: minmax(0, min(100%, calc(100svh - 19rem))) minmax(15rem, 1fr); gap: 1.5rem; align-items: start; margin-top: 1rem; }
+.cas-box { position: relative; aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; background: #ece6da; box-shadow: var(--shadow); }
+.cas-box img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.cas-box svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cas-box polygon { fill: none; stroke: #d0342c; stroke-width: 2.5; stroke-dasharray: 10 6; vector-effect: non-scaling-stroke; }
+.cas-ctl { display: flex; align-items: center; gap: 0.6rem; background: var(--paper); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 0.7rem 0.9rem; }
+.cas-ctl input[type=range] { flex: 1 1 auto; min-width: 0; }
+.cas-ctl button { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid #d6cbbb; background: var(--paper); color: var(--accent); font: 600 1.1rem/1 var(--sans); cursor: pointer; }
+.cas-ctl button:hover { border-color: var(--accent); }
+.cas-obrys { display: inline-flex; gap: 0.4rem; align-items: center; margin: 0.5rem 0.2rem 0; color: var(--muted); cursor: pointer; }
+.cas-info { position: sticky; top: 5rem; }
+.cas-rok { font: 500 2.6rem/1 var(--serif); color: var(--brown); margin: 0; }
+.cas-nazev { font: 600 1.05rem var(--sans); margin: 0.4rem 0 0.6rem; }
+.cas-roky { list-style: none; padding: 0; margin: 0.7rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.cas-roky button { font: 500 0.85rem var(--sans); border: 1px solid #d6cbbb; background: var(--paper); color: var(--ink); border-radius: 999px; padding: 0.2rem 0.65rem; cursor: pointer; }
+.cas-roky button[aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (max-width: 820px) {
+  .cas-grid { grid-template-columns: 1fr; }
+  .cas-info { position: static; }
+  .cas-rok { font-size: 2rem; }
+}
 .map-links { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin: 0.3rem 0 0.1rem; }
 @media (max-width: 640px) {
   .cmp-ctl { flex-wrap: wrap; justify-content: space-between; padding: 0.7rem 0.8rem; }

@@ -4,7 +4,7 @@ Web je statický (Astro + vyhledávání Pagefind), data bere z `data/` přes `t
 Stránky: úvod (lákadlo, hlavní dům s časovou osou, zajímavosti, mapa), příběhy (jeden, nebo rozcestník s kartami
 + galerie fotek po skupinách), zajímavosti, obec (údaje, časová
 osa a fotky bez domu), domy (seznam), stránka domu (čísla v čase, časová osa, držitelé, obyvatelé, mapa, fotky, prameny), staré mapy
-(galerie, mapy stejné `skupiny` vedle sebe, se stejným `vyrez` prolínání), mapa (OpenStreetMap, letecký snímek a katastr ČÚZK), prameny (s výřezem,
+(Dům v čase: mapy s `zarovnani` ve stejném rámci kolem domu s posuvníkem přes roky; bez nich mapy stejné `skupiny` vedle sebe, se stejným `vyrez` prolínání; seznam všech map), mapa (OpenStreetMap, letecký snímek a katastr ČÚZK), prameny (s výřezem,
 rámečkem, přepisem a překladem), „Co hledáme“, výzkumný deník, hledání, „Co je nového“ (jen s `data/novinky.md`).
 
 ## Příkazy (ve složce `web/`)

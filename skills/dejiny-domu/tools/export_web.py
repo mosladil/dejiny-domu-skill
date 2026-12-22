@@ -424,8 +424,12 @@ def main():
 
     maps = [dict(img=m["img"], year=str(m.get("rok", "")), title=m.get("nazev", ""), source=m.get("zdroj", ""),
                  url=m.get("url", ""), desc=m.get("popis", ""), group=m.get("skupina", ""),
-                 full=os.path.exists(os.path.join(ZDROJE, m["img"] + ".jpg")))
+                 full=os.path.exists(os.path.join(ZDROJE, m["img"] + ".jpg")),
+                 aligned="zarovnani" in m and os.path.exists(os.path.join(VYREZY, "cas_" + m["img"] + ".jpg")))
             for m in maps_cfg if os.path.exists(os.path.join(VYREZY, m["img"] + ".jpg"))]
+    for m in maps_cfg:   # Dům v čase: zarovnání připravené v datech, obrázek chybí
+        if "zarovnani" in m and not os.path.exists(os.path.join(VYREZY, "cas_" + m["img"] + ".jpg")):
+            print(f"POZOR: mapa {m['img']} má „zarovnani“, ale chybí vyrezy/cas_{m['img']}.jpg – python3 -I tools/dum_v_case.py zarovnej")
     maps.sort(key=lambda m: year_key(m["year"]))
     na_webu = {m["img"] for m in maps}
     map_groups = {g: dict(overlay=proc_neprolinat(ms, VYREZY) is None)
@@ -508,6 +512,7 @@ def main():
     zv = os.path.join(DATA, "zvyrazneni.json")
     hl_mtime = os.path.getmtime(zv) if os.path.exists(zv) else 0
     images = list(recs) + [d["img"] for d in docs_cfg] + [m["img"] for m in maps_cfg] + \
+        ["cas_" + m["img"] for m in maps_cfg if "zarovnani" in m] + \
         ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []) + \
         [st["obrazek"] for st in extra_stories if st.get("obrazek")]
     images = [k for k in images if str(k).casefold() not in skryte]
