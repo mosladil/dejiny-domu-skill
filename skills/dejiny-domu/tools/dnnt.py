@@ -247,14 +247,14 @@ def ocr(args):
             continue
         try:
             text = get(url)   # nejdřív stáhnout: při chybě nesmí zůstat prázdný soubor, další běh by ho přeskočil
+        except slusne.Neverejna:
+            nejde.append(f"{k}={pid}")
+            continue
         except urllib.error.HTTPError as e:
-            if e.code == 403:
-                nejde.append(f"{k}={pid}")
-                continue
-            if e.code == 404:   # stránka v jiné knihovně zmizela – pokračovat dalšími
-                chybi.append(f"{k}={pid}")
-                continue
-            raise
+            if e.code != 404:
+                raise
+            chybi.append(f"{k}={pid}")   # stránka v jiné knihovně zmizela – pokračovat dalšími
+            continue
         open(out, "w", encoding="utf-8").write(dekoduj(text))
         time.sleep(0.3)
     print(f"staženo do {os.path.relpath(slozka, ROOT)}; neveřejných {len(nejde)}, nenalezených {len(chybi)}"
