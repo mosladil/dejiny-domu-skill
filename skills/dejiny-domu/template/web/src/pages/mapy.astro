@@ -36,10 +36,13 @@ const obaDruhy = new Set(cas.map(druh)).size > 1;
         <div class="cas-stage">
           <div class="cas-box">
             {cas.map((m, i) => <img data-druh={druh(m)} data-src={`/img/cas_${m.img}.jpg`} src={i === 0 ? `/img/cas_${m.img}.jpg` : undefined} alt={`${m.year} – ${m.title}`} style={i === 0 ? 'opacity:1' : undefined} />)}
+            <img class="cas-druha" data-druha-img alt="" hidden />
+            <div class="cas-hrana" data-hrana hidden></div>
             {ramec.obrys && (
               <svg viewBox={`0 0 ${ramec.px} ${ramec.px}`} preserveAspectRatio="none" aria-hidden="true" data-obrys>
                 {ramec.obrys.map((p: number[][]) => <polygon points={p.map((b) => b.join(',')).join(' ')} />)}
               </svg>)}
+            <input type="range" class="cas-opona" min="0" max="100" value="50" step="0.5" data-opona aria-label="hranice mezi mapami" hidden />
           </div>
           <div class="cas-ctl">
             <button type="button" data-krok="-1" aria-label="předchozí mapa">‹</button>
@@ -48,11 +51,16 @@ const obaDruhy = new Set(cas.map(druh)).size > 1;
             <button type="button" data-hraj aria-label="přehrát" title="přehrát">▶</button>
           </div>
           <ol class="cas-roky">{cas.map((m, i) => <li data-druh={druh(m)}><button type="button" data-i={i} aria-current={i === 0 ? 'true' : undefined}>{m.year}</button></li>)}</ol>
-          {ramec.obrys && <label class="cas-obrys small"><input type="checkbox" checked data-ob /> obrys dnešní parcely domu</label>}
+          <div class="cas-volby small">
+            {ramec.obrys && <label class="cas-obrys"><input type="checkbox" checked data-ob /> obrys dnešní parcely domu</label>}
+            <label class="cas-obrys"><input type="checkbox" data-por /> porovnat vedle sebe s
+              <select data-druha aria-label="mapa vpravo">{cas.map((m, i) => <option value={i} selected={i === cas.length - 1}>{m.year} – {m.title}</option>)}</select></label>
+          </div>
         </div>
         <div class="cas-info">
           <p class="cas-rok" data-rok>{cas[0].year}</p>
           <p class="cas-nazev" data-nazev>{cas[0].title}</p>
+          <p class="small muted" data-vpravo hidden></p>
           <p class="small" data-popis>{popisCas(cas[0])}</p>
           <p class="map-links small"><a data-plne href={plne(cas[0])} target="_blank" rel="noopener">Plné rozlišení</a>
             <a data-orig href={cas[0].url || '#'} target="_blank" rel="noopener" hidden={!cas[0].url}>Originál u zdroje</a></p>
@@ -60,6 +68,9 @@ const obaDruhy = new Set(cas.map(druh)).size > 1;
         </div>
       </div>
       <script type="application/json" data-mapy set:html={JSON.stringify(cas.map((m) => ({ year: m.year, title: m.title, desc: popisCas(m), source: m.source, url: m.url, plne: plne(m) })))} />
+      {(config.mapy_odkazy ?? []).length > 0 && (
+        <p class="map-links small">Jinde na webu: {(config.mapy_odkazy as { text: string; url: string; popis?: string }[]).map((o) =>
+          <><a href={o.url} target="_blank" rel="noopener">{o.text}</a>{o.popis && <span class="muted"> ({o.popis})</span>} </>)}</p>)}
       {mimo.length > 0 && <p class="small muted">Mapy z let {mimo.map((m) => m.year).join(', ')} jsou jen v seznamu níže.</p>}
     </section>
   )}
@@ -144,7 +155,7 @@ const obaDruhy = new Set(cas.map(druh)).size > 1;
     // Dům v čase: hodnota posuvníku 0 … (n-1)·100, mezi dvěma mapami se ta další prolne přes předchozí.
     for (const s of document.querySelectorAll<HTMLElement>('[data-cas]')) {
       const data = JSON.parse(s.querySelector('[data-mapy]')!.textContent!);
-      const imgs = [...s.querySelectorAll<HTMLImageElement>('.cas-box img')];
+      const imgs = [...s.querySelectorAll<HTMLImageElement>('.cas-box img[data-druh]')];
       const r = s.querySelector<HTMLInputElement>('[data-r]')!;
       const roky = [...s.querySelectorAll<HTMLButtonElement>('[data-i]')];
       const q = (k: string) => s.querySelector<HTMLElement>(`[data-${k}]`)!;
@@ -215,6 +226,19 @@ const obaDruhy = new Set(cas.map(druh)).size > 1;
       s.querySelector<HTMLInputElement>('[data-ob]')?.addEventListener('change', (e) => {
         q('obrys').style.display = (e.target as HTMLInputElement).checked ? '' : 'none';
       });
+      // porovnání vedle sebe: vpravo od hrany vybraná mapa, vlevo mapa z posuvníku
+      const por = s.querySelector<HTMLInputElement>('[data-por]'), sel = s.querySelector<HTMLSelectElement>('[data-druha]');
+      const op = q('opona') as HTMLInputElement, dr = q('druha-img') as HTMLImageElement, hr = q('hrana'), vp = q('vpravo');
+      const opona = () => { const x = op.value; dr.style.clipPath = `inset(0 0 0 ${x}%)`; hr.style.left = `${x}%`; };
+      const druha = () => {
+        const on = !!por?.checked, k = Number(sel!.value), m = data[k];
+        [dr, hr, op, vp].forEach((e) => { e.hidden = !on; });
+        if (!on) return;
+        dr.src = imgs[k].dataset.src!; dr.alt = `${m.year} – ${m.title}`;
+        vp.textContent = `Vpravo od hrany: ${m.year}, ${m.title}`; opona();
+      };
+      por?.addEventListener('change', druha); sel?.addEventListener('change', () => { if (por) por.checked = true; druha(); });
+      op.addEventListener('input', opona);
       ukaz(0);
       // ostatní mapy dotáhnout, až je stránka v klidu
       const zbytek = () => imgs.forEach((im) => { if (!im.getAttribute('src')) im.src = im.dataset.src!; });

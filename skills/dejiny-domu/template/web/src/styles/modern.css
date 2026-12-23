@@ -167,7 +167,12 @@ input[type=range]:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .cas-grid { display: grid; grid-template-columns: minmax(0, min(100%, calc(100svh - 19rem))) minmax(15rem, 1fr); gap: 1.5rem; align-items: start; margin-top: 1rem; }
 .cas-box { position: relative; aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; overflow: hidden; background: #ece6da; box-shadow: var(--shadow); }
 .cas-box img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.cas-box svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cas-box img.cas-druha { opacity: 1; z-index: 1; }
+.cas-hrana { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); z-index: 2; pointer-events: none; }
+.cas-opona { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; z-index: 3; cursor: ew-resize; }
+.cas-volby { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; }
+.cas-volby select { font: inherit; max-width: 16rem; margin-left: 0.3rem; }
+.cas-box svg { z-index: 2;  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .cas-box polygon { fill: none; stroke: #d0342c; stroke-width: 2.5; stroke-dasharray: 10 6; vector-effect: non-scaling-stroke; }
 .cas-ctl { display: flex; align-items: center; gap: 0.6rem; background: var(--paper); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); padding: 0.7rem 0.9rem; }
 .cas-ctl input[type=range] { flex: 1 1 auto; min-width: 0; }
