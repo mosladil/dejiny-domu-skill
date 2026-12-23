@@ -464,7 +464,7 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
 - Vyplatí se hlavně ve městech. Když není dům, hledej sousedy ze stejné doby: záběr ukáže, jak vypadala ulice nebo dvůr.
 - Do textu film, rok, díl, scénu a odkaz vlastními slovy. Záběry patří tvůrcům filmu, texty webu jsou CC BY-NC-SA 3.0 (`podminky.md`).
 
-## Národní archivní portál (portal.nacr.cz) – `tools/narp.py`, seznam fondů všech archivů
+## Národní archivní portál (archiv.gov.cz, dřív portal.nacr.cz) – `tools/narp.py`, seznam fondů všech archivů
 Ústřední evidence Národního archivního dědictví: každý fond v každém archivu ČR (i muzea a knihovny), bez snímků.
 Řekne, **co se k obci dochovalo a kde to leží** – než napíšeš archivu, víš název fondu, číslo NAD a jestli je přístupný.
 - `python3 -I tools/narp.py "Slavče"` → fondy se slovem v názvu, seřazené podle archivu. Hledá se v názvu fondu,
@@ -473,7 +473,9 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
 - **Stejnojmenné obce** rozliší závorka („Slavče (u Trhových Svinů)“ × „(u Českých Budějovic)“). Vyber podle okresu.
 - Obsah inventářů tu většinou není („strojopisná pomůcka“ = jen v archivu). Fond bez pomůcky je nezpracovaný.
 - „Nepřístupný“ fond: zeptej se archivu, často jde o nezpracovaný fond nebo ochranu osobních údajů.
-- Stejný software ARON jako SOA Zámrsk (níže), API `https://portal.nacr.cz/aron/api/aron`.
+- Stejný software ARON jako SOA Zámrsk (níže), API `https://archiv.gov.cz/aron/api/aron`.
+- **Staré odkazy** `portal.nacr.cz/aron/apu/<id>` neplatí: s přesunem portálu (prosinec 2026) dostaly fondy nová id. Najdi fond
+  znovu podle názvu a odkaz v datech projektu oprav. **Proč:** stará adresa přesměruje, ale fond na nové neexistuje.
 
 ## ARON (SOA Zámrsk) – hotové nástroje
 - **Hledání svazků:** `python3 -I tools/aron_search.py "Holice"` → řádky `apu_id | signatura, roky | druh, obce`.

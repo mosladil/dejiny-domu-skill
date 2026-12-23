@@ -63,7 +63,7 @@ KONTROLY = [
     ("anno", "rakouské noviny", ["anno.py", "Chischka", "1880", "1890", "1"], r"ANNOP_", None),
     ("pamatky", "památky obce", ["pamatky.py", "Lniště"], r"^  680990 \| boží muka", None),
     ("pamatky", "detail památky", ["pamatky.py", "detail", "680990"], r"k\. ú\. Mohuřice", None),
-    ("narp", "archivní fondy", ["narp.py", "Slavče", "3"], r"d8e1f538-559e-44e8-b781-b5b3377be52b", None),
+    ("narp", "archivní fondy", ["narp.py", "Slavče", "3"], r"61db1c88-e69e-4060-8ddd-7dde77fcee20", None),
     ("valecne_hroby", "pomník padlých", ["valecne_hroby.py", "obec", "Slavče"], r"Jakub Bícha, \* 1881", None),
     ("hroby", "hřbitovní pasport", ["hroby.py", "najdi", "Brod nad Dyjí"], r"projekt 353", None),
     ("esbirky", "předměty obce", ["esbirky.py", "Lniště"], r"^  63291100 \|.*Madona ze Lniště", None),

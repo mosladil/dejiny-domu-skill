@@ -5,12 +5,12 @@ Použití:
   narp.py "<slovo v názvu fondu>" [max]   – fondy, seřazené podle archivu (obec, „Velkostatek Trhové Sviny“, „cech“…)
   narp.py detail <id>                     – číslo NAD, značka, přístupnost, téma, počty knih a kartonů, inventáře
 Stejnojmenné obce rozliší závorka v názvu („Slavče (u Trhových Svinů)“). Archiv obce bývá v SOkA tehdejšího okresu."""
-import json, os, sys
+import json, os, sys, urllib.error
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepřidá složku skriptu sama
 import aron_search   # stejný software ARON jako SOA Zámrsk; importem se zapne i limit rychlosti (slusne.py)
 
-API = "https://portal.nacr.cz/aron/api/aron"
-ODKAZ = "https://portal.nacr.cz/aron/apu/"
+API = "https://archiv.gov.cz/aron/api/aron"   # do prosince 2026 portal.nacr.cz; s přesunem se změnila i id fondů
+ODKAZ = "https://archiv.gov.cz/aron/apu/"
 
 
 def hledej(slovo, maxn=200):
@@ -94,7 +94,13 @@ def popis_fondu(d, nazvy_pomucek=()):
 
 def main(argv):
     if len(argv) > 2 and argv[1] == "detail":
-        d = aron_search.detail(argv[2], api=API)
+        try:
+            d = aron_search.detail(argv[2], api=API)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            sys.exit(f"Fond {argv[2]} portál nezná. Id z odkazů na portal.nacr.cz po přesunu na archiv.gov.cz neplatí: "
+                     f"najdi fond znovu podle názvu (narp.py \"<slovo z názvu>\") a odkaz v datech oprav.")
         pomucky = [archiv_a_fond(aron_search.detail(ref, api=API).get("name"))[1]
                    for ref in polozky(d).get("FINDINGAID~REF", [])[:5]]
         print("\n".join(popis_fondu(d, pomucky)))

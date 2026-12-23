@@ -1,5 +1,6 @@
 """Testy narp.py (Národní archivní portál): výpis fondů a detail z uložené odpovědi API. Bez internetu."""
-import json, os, sys, unittest
+import json, os, sys, unittest, urllib.error
+from unittest import mock
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
 sys.path.insert(0, TOOLS)
@@ -45,11 +46,17 @@ class NarpTest(unittest.TestCase):
         self.assertIn("  Úřední knihy a rukopisy: 11 (1889 — 1945)", radky)
         self.assertFalse(any("* úřední" in r for r in radky))   # rozpad téže jednotky nezdvojí počet
         self.assertIn("pomůcka: Archiv obce Slavče. Inventář, 1993", radky)
-        self.assertEqual(radky[-1], "odkaz: https://portal.nacr.cz/aron/apu/f9b99c8f")
+        self.assertEqual(radky[-1], "odkaz: https://archiv.gov.cz/aron/apu/f9b99c8f")
 
     def test_fond_bez_pomucky(self):
         radky = narp.popis_fondu({"id": "x", "name": "Archiv: Fond", "parts": []})
         self.assertTrue(any(r.startswith("pomůcka: žádná") for r in radky))
+
+    def test_stare_id_po_presunu_portalu(self):
+        chyba = urllib.error.HTTPError("u", 404, "Not Found", {}, None)
+        with mock.patch.object(narp.aron_search, "detail", side_effect=chyba), self.assertRaises(SystemExit) as e:
+            narp.main(["narp.py", "detail", "stare-id"])
+        self.assertIn("najdi fond znovu", str(e.exception))
 
 
 if __name__ == "__main__":
