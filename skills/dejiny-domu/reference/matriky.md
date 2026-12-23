@@ -126,6 +126,7 @@ jednoznačně určuje. Údaj z cizího stromu na internetu (MyHeritage, Geni) je
 - **Nenačtený snímek není „nenalezeno“.** Když konverzace narazí na limit obrázků, snímky se tiše zahodí („media removed“)
   a pomocník vrátí prázdný výsledek. Dej pomocníkovi nejvýš asi 10 snímků, ať je čte po jednom, průběžně si zapisuje
   poznámky do souboru a na konci vypíše snímky, které neviděl. Ty přečti znovu, jinak je nepočítej jako prošlé.
+  Přehlédnout jde i zápis na přečteném snímku: `metodika.md` → „Nenalezeno“ z rukopisu.
 - **Stejné číslo domu v jiné obci.** Kniha farnosti má čísla domů všech obcí. Název obce bývá jen v nadpisu oddílu,
   třeba o pár stran dřív, a v jednom oddílu se objeví i cizí obce. U každého nálezu ověř obec. Pomocníkům napiš,
   ať u čísla vždy uvedou i obec. „Z Horní Lhoty č. 7“ u otce nebo matky je jejich původ, ne dům, kde se dítě narodilo.
