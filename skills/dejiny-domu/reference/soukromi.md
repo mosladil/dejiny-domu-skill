@@ -22,9 +22,12 @@ Teprve pak `npm run nasadit`.
 ## Placené a cizí služby (MyHeritage, Ancestry, Geni, FamilySearch)
 - Přihlášení, platby a předplatné řeší **jen uživatel**. Zkušební verze se po skončení automaticky platí – připomeň,
   kdy končí a kde ji zrušit.
-- **Žádné hromadné procházení ani stahování.** Skutečná zkušenost: automatické stažení ~180 záznamů z MyHeritage vedlo
-  k zablokování účtu „kvůli možnému zneužití“ – uprostřed placené zkušební doby. Čti jen jednotlivé záznamy,
-  které jsou potřeba, tempem člověka; raději požádej uživatele o export (GEDCOM) nebo o konkrétní stránky.
+- **Hledá a čte uživatel, Claude je neotevírá**, ani v jeho přihlášeném prohlížeči. Připrav mu jména, roky a názvy obce
+  (česky i německy) a on napíše, co našel. Proč: podmínky dovolují jen osobní užití člověkem a AI nástroje nebo
+  automaty zakazují (`podminky.md`). Automatické stažení ~180 záznamů z MyHeritage už skončilo zablokováním účtu
+  „kvůli možnému zneužití“ uprostřed placené zkušební doby.
+- **Správci rodokmenu píše uživatel.** Navrhni mu zprávu: nabídnout doložené údaje, zeptat se na osud rodiny a fotky domu.
+  Dnešní adresu a majitele domu v ní neuváděj.
 - Údaje z cizích rodokmenů jsou nanejvýš `prob` a vždy se ověřují v pramenech.
 
 ## Archivní portály
