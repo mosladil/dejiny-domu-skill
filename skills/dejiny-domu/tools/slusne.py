@@ -79,7 +79,8 @@ ROBOTS_PLATNOST = 24 * 3600
 PRIPONA = re.compile(r"\.(jpe?g|png|gif|webp|tiff?|jp2|dzi)$", re.I)   # jen v cestě: MZA má stránku knihy na …?image=…jp2
 OBRAZEK = re.compile(r"_files/|iipsrv|IIIF=|Deepzoom=|ximage|zoomify|"
                      r"TileGroup|ImageProperties\.xml|isrv\d*\.cgi|/full/|default\.jpg|/image/|mrimage|/tiles?/|"
-                     r"/referencedfiles/", re.I)   # ARON: celý sken jedním požadavkem
+                     r"/referencedfiles/|"   # ARON: celý sken jedním požadavkem
+                     r"/items/[^/]+/image\b", re.I)   # Kramerius 7: sken strany
 
 
 MAX_DLAZDIC = 3000   # jeden snímek v plném rozlišení má nejvýš stovky dlaždic; víc = chybná odpověď serveru

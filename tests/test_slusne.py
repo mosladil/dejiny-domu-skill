@@ -322,10 +322,17 @@ class SlusneTest(unittest.TestCase):
 
     def test_druh(self):
         for url in ("https://x/iipsrv/iipsrv.fcgi?IIIF=/a.jp2/full/full/0/default.jpg", "https://x/a_files/12/3_4.jpg",
-                    "https://images.archives.cz/ximage/matriky/zoomify/a/ImageProperties.xml"):
+                    "https://images.archives.cz/ximage/matriky/zoomify/a/ImageProperties.xml",
+                    "https://x/search/api/client/v7.0/items/uuid:a/image"):
             self.assertEqual(slusne.druh(url), "obr", url)
-        for url in ("https://www.mza.cz/actapublica/matrika/hledani_obec?obec_id=1", "https://aron/api/aron/apu/listview"):
+        for url in ("https://www.mza.cz/actapublica/matrika/hledani_obec?obec_id=1", "https://aron/api/aron/apu/listview",
+                    "https://x/search/api/client/v7.0/items/uuid:a/ocr/text"):
             self.assertEqual(slusne.druh(url), "dotaz", url)
+
+    def test_sken_z_cdk_podminky_nepusti(self):
+        url = "https://api.ceskadigitalniknihovna.cz/search/api/client/v7.0/items/uuid:a/image"
+        with self.assertRaises(slusne.podminky.Zakazano):
+            slusne.pockej("api.ceskadigitalniknihovna.cz", slusne.druh(url), adresa=url)
 
     @unittest.skipUnless(shutil.which("curl"), "chybí curl")
     def test_curl_429(self):
