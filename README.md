@@ -5,7 +5,7 @@ ves. Hledá v digitalizovaných archivech a knihovnách a výsledek sepíše jak
 Skill je pro lidi, kteří v archivu nikdy nebádali a neprogramují. Technickou práci dělá asistent, vy znáte místo
 a rozhodujete.
 
-**Aktuální verze: 0.21.0 (prosinec 2026).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
+**Aktuální verze: 0.22.0 (prosinec 2026).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
 i na Moravě, na Linuxu i na Windows. Pořád se vyvíjí a nové verze vycházejí zhruba každý týden. Když narazíte
 na chybu, dejte mi vědět.
 
