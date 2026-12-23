@@ -9,8 +9,8 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepřidá složku skriptu sama
 import aron_search   # stejný software ARON jako SOA Zámrsk; importem se zapne i limit rychlosti (slusne.py)
 
-API = "https://portal.nacr.cz/aron/api/aron"
-ODKAZ = "https://portal.nacr.cz/aron/apu/"
+API = "https://archiv.gov.cz/aron/api/aron"
+ODKAZ = "https://archiv.gov.cz/aron/apu/"
 
 
 def hledej(slovo, maxn=200):

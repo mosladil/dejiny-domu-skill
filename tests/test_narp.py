@@ -45,7 +45,7 @@ class NarpTest(unittest.TestCase):
         self.assertIn("  Úřední knihy a rukopisy: 11 (1889 — 1945)", radky)
         self.assertFalse(any("* úřední" in r for r in radky))   # rozpad téže jednotky nezdvojí počet
         self.assertIn("pomůcka: Archiv obce Slavče. Inventář, 1993", radky)
-        self.assertEqual(radky[-1], "odkaz: https://portal.nacr.cz/aron/apu/f9b99c8f")
+        self.assertEqual(radky[-1], "odkaz: https://archiv.gov.cz/aron/apu/f9b99c8f")
 
     def test_fond_bez_pomucky(self):
         radky = narp.popis_fondu({"id": "x", "name": "Archiv: Fond", "parts": []})
