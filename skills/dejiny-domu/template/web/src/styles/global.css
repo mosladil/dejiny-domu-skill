@@ -119,6 +119,7 @@ html { scroll-padding-top: 5rem; } /* skok na kotvu (poznámka pod čarou) nesko
 .nav-group-3 { margin-left: auto; }
 .nav-group-3 a[href="/hledat/"]::before { content: '⌕ '; }
 @media (max-width: 760px) {
+  .site-header nav { flex: 0 0 100%; align-items: stretch; } /* rozbalené menu na celou šířku pod název, ne vedle něj */
   .nav-group { flex-direction: column; align-items: stretch; gap: 0; width: 100%; }
   .nav-group-2 { padding-left: 0; border-left: 0; border-top: 2px solid #6b5846; margin-top: 0.3rem; }
   .nav-group-3 { margin-left: 0; border-top: 2px solid #6b5846; margin-top: 0.3rem; }

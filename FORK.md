@@ -31,6 +31,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.21.0+mos.3 | 23. 12. 2026 | Mobil: rozbalené menu pod názvem na celou šířku (chyba z originálu), menu se zavře posunem stránky, klepnutím mimo a Esc; Dům v čase nepřetéká přes okraj obrazovky |
 | 0.21.0+mos.2 | 23. 12. 2026 | Národní archivní portál na nové adrese archiv.gov.cz (`narp.py`), hláška u starých id fondů |
 | 0.21.0+mos.1 | 23. 12. 2026 | sloučený originál 0.21.0: kniha v indexu matrik podle adresy, starší id knih ZA Opava; vlastní úpravy beze změny |
 | 0.20.0+mos.5 | 23. 12. 2026 | Dům v čase: všechny ovládací prvky v pravém sloupci vedle mapy, mapa na výšku okna, hrana porovnání s úchytem a tažením kdekoli v obrázku, šipky ← → na celé stránce |

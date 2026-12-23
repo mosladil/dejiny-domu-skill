@@ -41,10 +41,21 @@ const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 
     </header>
     <script>
       const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
-      btn?.addEventListener('click', () => {
-        const open = document.body.classList.toggle('nav-open');
-        btn.setAttribute('aria-expanded', String(open));
+      const nastav = (open: boolean) => {
+        document.body.classList.toggle('nav-open', open);
+        btn?.setAttribute('aria-expanded', String(open));
+      };
+      btn?.addEventListener('click', () => nastav(!document.body.classList.contains('nav-open')));
+      // otevřené menu na mobilu zavře klepnutí mimo hlavičku, posun stránky a klávesa Esc
+      document.addEventListener('click', (e) => {
+        if (document.body.classList.contains('nav-open') && !(e.target as Element).closest('.site-header')) nastav(false);
       });
+      let odkud = 0;
+      btn?.addEventListener('click', () => { odkud = window.scrollY; });
+      window.addEventListener('scroll', () => {
+        if (document.body.classList.contains('nav-open') && Math.abs(window.scrollY - odkud) > 40) nastav(false);
+      }, { passive: true });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nastav(false); });
     </script>
     <main class={wide ? 'wide' : narrow ? 'narrow' : ''} data-pagefind-body>
       <slot />
