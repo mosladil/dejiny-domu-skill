@@ -1,6 +1,6 @@
 # Fork mosladil/dejiny-domu-skill
 
-Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.20.0). Navíc jsou v něm úpravy
+Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.21.0). Navíc jsou v něm úpravy
 pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze forku: `<verze vzohy>+mos.<N>` (soubor
 `skills/dejiny-domu/VERZE`).
 
@@ -30,6 +30,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.21.0+mos.1 | 23. 12. 2026 | sloučený originál 0.21.0: kniha v indexu matrik podle adresy, starší id knih ZA Opava; vlastní úpravy beze změny |
 | 0.20.0+mos.5 | 23. 12. 2026 | Dům v čase: všechny ovládací prvky v pravém sloupci vedle mapy, mapa na výšku okna, hrana porovnání s úchytem a tažením kdekoli v obrázku, šipky ← → na celé stránce |
 | 0.20.0+mos.6 | 23. 12. 2026 | README: sekce „Co je v tomto forku navíc“ s obrázky z ukázkového projektu (vymyšlená data, otevřené mapy Holašovic) v `docs/fork_*.jpg` |
 | 0.20.0+mos.4 | 23. 12. 2026 | Dům v čase: porovnání dvou map vedle sebe, odkazy `mapy_odkazy` |

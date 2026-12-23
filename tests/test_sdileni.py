@@ -15,13 +15,14 @@ class SdileniTest(unittest.TestCase):
         self.puvodni = os.getcwd()
         self.projekt = tempfile.mkdtemp(prefix="sdileni_test_")
         os.makedirs(os.path.join(self.projekt, "data"))
-        self.cesty = {k: getattr(sdileni, k) for k in ("ROOT", "DATA", "NASTAVENI", "FRONTA", "NAVRH", "KLIC_SCHRANKY")}
+        self.cesty = {k: getattr(sdileni, k) for k in ("ROOT", "DATA", "NASTAVENI", "FRONTA", "NAVRH", "KLIC_SCHRANKY", "index_knihy")}
         sdileni.ROOT = self.projekt
         sdileni.DATA = os.path.join(self.projekt, "data")
         sdileni.NASTAVENI = os.path.join(sdileni.DATA, "sdileni.json")
         sdileni.FRONTA = os.path.join(self.projekt, "pracovni", "sdileni", "body.jsonl")
         sdileni.NAVRH = os.path.join(self.projekt, "pracovni", "sdileni")
         sdileni.KLIC_SCHRANKY = os.path.join(self.projekt, "config", "sdileni_klic")   # ne do ~/.config
+        self.index({})   # bez sítě
         d = sdileni.DATA
         json.dump({"pf_k22": {"url": PF, "svazek": "Kožlany 22, Matrika zemřelých"},
                    "aron_x": {"url": "https://aron.vychodoceskearchivy.cz/apu/x"}}, open(f"{d}/svazky.json", "w"))
@@ -35,8 +36,14 @@ class SdileniTest(unittest.TestCase):
     def tearDown(self):
         for k, v in self.cesty.items():
             setattr(sdileni, k, v)
+        sdileni.slozky_indexu.cache_clear()
         os.chdir(self.puvodni)
         shutil.rmtree(self.projekt, ignore_errors=True)
+
+    def index(self, knihy):
+        """Podstrčí seznam knih indexu: {(archiv, složka): url}."""
+        sdileni.index_knihy = lambda: {f"{a}/{s}": {"archiv": a, "kniha": s, "url": url} for (a, s), url in knihy.items()}
+        sdileni.slozky_indexu.cache_clear()
 
     def test_kniha_z_url(self):
         self.assertEqual(sdileni.kniha_z_url(PF), ("soa-plzen", "portafontium", "kozlany-22"))
@@ -63,6 +70,12 @@ class SdileniTest(unittest.TestCase):
              ("za-opava", "zaopava", "be930f8c-f13c-102f-8255-0050568c0263")),
             ("https://digi.archives.cz/da/permalink/be8ab328-f13c-102f-8255-0050568c0263",   # permalink, který dává badatelna
              ("za-opava", "zaopava", "be8ab328-f13c-102f-8255-0050568c0263")),
+            ("https://digi.archives.cz/da/vysledekDetail/30C10FB1ABF54A70AC9B3E54E52E3FD9", ("za-opava", "zaopava", "30c10fb1-abf5-4a70-ac9b-3e54e52e3fd9")),
+            ("https://digi.archives.cz/da/permalink?xid=29e3f91ac933f2f4:-2641c770:149084a24a7:-7faf&actualDetailTab=attachmentsImg",
+             ("za-opava", "zaopava", "29e3f91ac933f2f4:-2641c770:149084a24a7:-7faf")),
+            ("https://digi.archives.cz/da/entityDetail/be88112c-f13c-102f-8255-0050568c0263", ("za-opava", "zaopava", "be88112c-f13c-102f-8255-0050568c0263")),
+            ("https://digi.archives.cz/da/permalink?xid=29e3f91ac933f2f4%3A-2641c770%3A149084a24a7%3A-7faf",
+             ("za-opava", "zaopava", "29e3f91ac933f2f4:-2641c770:149084a24a7:-7faf")),
             ("https://digi.soalitomerice.cz/da/permalink?xid=6e4224c5253a499fa16337279f1a0daf", ("soa-litomerice", None, "6e4224c5-253a-499f-a163-37279f1a0daf")),
             ("https://aron.vychodoceskearchivy.cz/apu/1b2c3d4e-0000-4a5b-8c9d-0123456789ab",
              ("soa-zamrsk", "vca", "1b2c3d4e-0000-4a5b-8c9d-0123456789ab")),
@@ -74,6 +87,38 @@ class SdileniTest(unittest.TestCase):
         # index má knihy Zámrsku a Opavy pod prvními 8 znaky xid, MZA a Třeboň pod číslem z adresy
         self.assertEqual(sdileni.kniha_indexu(("soa-zamrsk", "vca", "1b2c3d4e-0000-4a5b-8c9d-0123456789ab")), "1b2c3d4e")
         self.assertEqual(sdileni.kniha_indexu(("mza-brno", "mza", "3877")), "3877")
+
+    def test_kniha_indexu_podle_adresy(self):
+        opava = sdileni.kniha_z_url("https://digi.archives.cz/da/permalink?xid=30c10fb1abf54a70ac9b3e54e52e3fd9")
+        starsi = sdileni.kniha_z_url("https://digi.archives.cz/da/permalink?xid=29e3f91ac933f2f4:2c7af293:146ec53500c:-7ed6")
+        # kniha, kterou index nemá: jméno podle id, minus počitadla zůstává
+        self.assertEqual((sdileni.kniha_indexu(opava), sdileni.kniha_indexu(starsi)), ("30c10fb1", "146ec53500c--7ed6"))
+        # kniha, kterou index má pod signaturou, i když ji jeho url píše v jiném tvaru
+        self.index({("zaopava", "ol-i-1"): "https://digi.archives.cz/da/permalink/30c10fb1-abf5-4a70-ac9b-3e54e52e3fd9",
+                    ("zaopava", "ch-iii-15"): "https://digi.archives.cz/da/permalink?xid=29e3f91ac933f2f4:2c7af293:146ec53500c:-7ed6",
+                    ("zayt", "x"): ""})
+        self.assertEqual((sdileni.kniha_indexu(opava), sdileni.kniha_indexu(starsi)), ("ol-i-1", "ch-iii-15"))
+        # dvě složky se stejnou adresou: kniha, ne její oddíl
+        self.index({("portafontium", "kozlany-22"): PF, ("portafontium", "kozlany-22-zo"): PF})
+        self.assertEqual(sdileni.kniha_indexu(sdileni.kniha_z_url(PF)), "kozlany-22")
+
+    def test_trvaly_odkaz(self):
+        zaklad = "https://digi.archives.cz/da/"
+        for url, cekam in [
+            (zaklad + "vysledekDetail/7909cb12e291431a8ebe6b978debbfb3", zaklad + "permalink/7909cb12e291431a8ebe6b978debbfb3"),
+            (zaklad + "vysledekDetail/29e3f91ac933f2f4:2c7af293:146ec53500c:-7ed6?x=1",
+             zaklad + "permalink?xid=29e3f91ac933f2f4:2c7af293:146ec53500c:-7ed6"),
+            (PF, PF), (None, None),
+        ]:
+            self.assertEqual(sdileni.trvaly_odkaz(url), cekam)
+
+    def test_starsi_id_schrankou_ne(self):
+        # schránka by kvůli dvojtečkám v id odmítla celou dávku; bod zůstane k odeslání pod účtem GitHub
+        url = "https://digi.archives.cz/da/permalink?xid=29e3f91ac933f2f4:2c7af293:146ec53500c:-7ed6"
+        json.dump({"op": {"url": url, "svazek": "Lhota 1, N 1800–1810"}}, open(f"{sdileni.DATA}/svazky.json", "w"))
+        body = [{"svazek": "op", "scan": 4, "type": "N", "year": 1801}]
+        self.assertEqual(sdileni.odeslat_schrankou({}, body, lambda b: b["svazek"], False), ([], []))
+        self.assertEqual(sdileni.soubor_mapy(sdileni.kniha_z_url(url)), "29e3f91ac933f2f4_2c7af293_146ec53500c_-7ed6.json")
 
     def test_rozsah_knihy(self):
         self.assertEqual(sdileni.rozsah_knihy("Beroun 52, N 1900–1905"), {"N": "1900–1905"})

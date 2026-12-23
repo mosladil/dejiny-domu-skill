@@ -27,7 +27,7 @@ bez výřezů, fotek a závěrů o domě a lidech. Podporované archivy: mapa SO
 ZA Opava, MZA a AHMP; index všechny kromě Litoměřic. Do mapy jdou i body ze sčítání lidu a pozemkových knih (snímek ->
 číslo domu), zatím jen s účtem GitHub (schránka druh knihy neumí). Ostatní nástroj vynechá a řekne to.
 """
-import collections, datetime, json, os, re, secrets, shutil, subprocess, sys, tempfile, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import collections, datetime, functools, json, os, re, secrets, shutil, subprocess, sys, tempfile, time, unicodedata, urllib.error, urllib.parse, urllib.request
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import slusne  # noqa: E402 – brzda (tools/slusne.py)
 
 MAPA = "https://ondrnovy.github.io/mapa-matrik/v1"
@@ -95,8 +95,10 @@ def slug(text):
 # ---------- kniha v projektu -> mapa a index ----------
 
 # Archivy mapy (tabulka ARCHIVY_MAPY sběrné schránky): portál a adresy svazku -> id knihy. Archiv indexu jen u těch,
-# které index matrik přes schránku přijímá (ARCHIVY_INDEXU schránky). Kniha AHMP, Zámrsku a Opavy je v mapě pod celým xid,
-# v indexu pod prvními 8 znaky malými.
+# které index matrik přes schránku přijímá (ARCHIVY_INDEXU schránky). Kniha AHMP, Zámrsku a Opavy je v mapě pod celým id
+# z adresy (uuid, u části Opavy starší id s dvojtečkami), v indexu viz kniha_indexu.
+UUID = r"[0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12}"
+STARSI_ID = r"[0-9a-fA-F]+(?::-?[0-9a-fA-F]+){3}"   # 29e3f91ac933f2f4:-2641c770:149084a24a7:-7faf
 Archiv = collections.namedtuple("Archiv", "portal index vzory")
 ARCHIVY = {k: Archiv(*v) for k, v in {
     "soa-plzen": ("portafontium", "portafontium", (r"portafontium\.eu/register/soap-pn/([a-z0-9-]+)",
@@ -104,8 +106,8 @@ ARCHIVY = {k: Archiv(*v) for k, v in {
     "soa-praha": ("ebadatelna", "soapraha", (r"ebadatelna\.soapraha\.cz/(?:d/|pages/MatrikaPage/matrikaId/)(\d+)",)),
     "soa-zamrsk": ("aron", "vca", (r"aron\.vychodoceskearchivy\.cz/apu/([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",)),
     "soa-trebon": ("digi-ceskearchivy", "soatrebon", (r"digi\.ceskearchivy\.cz/(\d+)(?:[/?#]|$)", r"digi\.ceskearchivy\.cz/DA\?.*?\bid=(\d+)")),
-    "soa-litomerice": ("digi-soalitomerice", None, (r"digi\.soalitomerice\.cz/.*?[?&]xid=([0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12})",)),
-    "za-opava": ("digi-archives", "zaopava", (r"digi\.archives\.cz/.*?(?:[?&]xid=|/permalink/)([0-9a-fA-F]{8}-?(?:[0-9a-fA-F]{4}-?){3}[0-9a-fA-F]{12})",)),
+    "soa-litomerice": ("digi-soalitomerice", None, (rf"digi\.soalitomerice\.cz/.*?[?&]xid=({UUID})",)),
+    "za-opava": ("digi-archives", "zaopava", (rf"digi\.archives\.cz/.*?(?:[?&]xid=|/(?:permalink|vysledekDetail|entityDetail)/)({UUID}|{STARSI_ID})",)),
     "mza-brno": ("actapublica", "mza", (r"mza\.cz/actapublica/matrika/detail/(\d+)",)),
     "ahmp": ("pragapublica", "ahmp", (r"ahmp\.cz/.*?(?:xid=|permalink/)([0-9a-fA-F]{32})",)),
 }.items()}
@@ -115,16 +117,47 @@ KNIHA_INDEXU_8 = {"ahmp", "soa-zamrsk", "za-opava"}
 
 def kniha_z_url(url):
     """(archiv mapy, archiv indexu nebo None, kniha v mapě) z adresy svazku; None pro archivy, které zatím nepodporujeme."""
+    url = urllib.parse.unquote(url or "")   # starší id bývá v adrese s %3A místo dvojteček
     for kod, archiv in ARCHIVY.items():
         for vzor in archiv.vzory:
-            if m := re.search(vzor, url or ""):
+            if m := re.search(vzor, url):
                 return kod, archiv.index, m.group(1).upper() if kod == "ahmp" else uuid_s_pomlckami(m.group(1).lower())
     return None
 
 
 def kniha_indexu(k):
-    """Id knihy v indexu matrik z (archiv mapy, archiv indexu, kniha v mapě): u xid (AHMP, Zámrsk, Opava) prvních 8 znaků malými."""
+    """Složka knihy v indexu matrik z (archiv mapy, archiv indexu, kniha v mapě). Kniha, kterou index už má, se hledá podle
+    adresy: starší složky se jmenují podle signatury a druhá složka by zápisy jedné knihy rozdělila. Nová kniha se jmenuje
+    podle id (FORMAT.md indexu, Kniha podle id v adrese): prvních 8 znaků uuid, u staršího id poslední dvě části."""
+    if slozka := slozky_indexu().get(k):
+        return slozka
+    if ma_starsi_id(k):
+        return "-".join(k[2].split(":")[-2:])   # minus počitadla zůstává: …:-7ce0 a …:7ce0 jsou různé knihy
     return k[2][:8].lower() if k[0] in KNIHA_INDEXU_8 else k[2]
+
+
+def ma_starsi_id(k):
+    return ":" in k[2]
+
+
+def jen_pres_github(b, k):
+    """Bod, který schránka zatím neumí: sčítání a pozemkové knihy (kind, years) a starší id s dvojtečkami, kvůli
+    kterému by odmítla celou dávku."""
+    return bool(b.get("kind")) or ma_starsi_id(k)
+
+
+def soubor_mapy(k):
+    """Název souboru knihy v mapě: id z adresy, dvojtečky staršího id nahrazené podtržítkem."""
+    return k[2].replace(":", "_") + ".json"
+
+
+def trvaly_odkaz(url):
+    """Adresa knihy, která se otevře i v nové relaci: vysledekDetail badatelny ZA Opava funguje jen v té, kde vznikl,
+    a kontrola indexu ho odmítá."""
+    m = re.search(rf"digi\.archives\.cz/da/vysledekDetail/({UUID}|{STARSI_ID})", urllib.parse.unquote(url or ""))
+    if not m:
+        return url
+    return f"https://digi.archives.cz/da/permalink{'?xid=' if ':' in m.group(1) else '/'}{m.group(1)}"
 
 
 def uuid_s_pomlckami(kniha):
@@ -186,6 +219,14 @@ def kniha_svazku(klic_nebo_url):
 
 def index_knihy():
     return {k["id"]: k for k in (json_z(f"{INDEX}/data/knihy.json") or [])}
+
+
+@functools.lru_cache(maxsize=None)
+def slozky_indexu():
+    """Kniha z adresy (kniha_z_url) -> její složka v indexu. Mají-li stejnou adresu dvě složky (kniha a její oddíl
+    „horazdovice-05-zo“), platí ta s kratším názvem."""
+    knihy = sorted(index_knihy().values(), key=lambda b: len(b["kniha"]), reverse=True)
+    return {k: b["kniha"] for b in knihy if (k := kniha_z_url(b.get("url")))}
 
 
 def precteno_knihy(archiv, kniha):
@@ -265,8 +306,8 @@ def kniha(klic_nebo_url):
     if not k:
         print("Tenhle archiv zatím sdílení nepodporuje (reference/sdileni.md).")
         return 0
-    archiv_mapy, archiv_idx, kn = k
-    if archiv_mapy and (vol := json_z(f"{MAPA}/svazky/{archiv_mapy}/{kn}.json")):
+    archiv_mapy, archiv_idx, _ = k
+    if archiv_mapy and (vol := json_z(f"{MAPA}/svazky/{archiv_mapy}/{soubor_mapy(k)}")):
         print(f"Mapa matrik: {vol['signature']}, uspořádání {vol.get('order', '?')}")
         for b in sorted(vol.get("points") or [], key=lambda b: b["scan"]):
             co = " ".join(str(x) for x in (b.get("type"), b.get("year"), b.get("place"), b.get("page") and f"str. {b['page']}",
@@ -478,8 +519,11 @@ def prehled():
     body, zapisy, mimo, _ = nove(n)
     do_indexu = "" if n.get("souhlas") == "mapa" else f", {len(zapisy)} zápisů do indexu matrik"
     print(f"K nasdílení: {len(body)} orientačních bodů do Mapy matrik{do_indexu}.")
-    if (domy := sum(1 for b in body if b.get("kind"))) and (n.get("kanal") == "schranka" or not ma_github()):
-        print(f"  z toho {domy} bodů sčítání a pozemkových knih jen s účtem GitHub (sběrná schránka druh knihy zatím neumí)")
+    sv = svazky()
+    knihy = [(b, kniha_z_url((sv.get(b["svazek"]) or {}).get("url"))) for b in body]
+    if (cekaji := sum(1 for b, k in knihy if k and jen_pres_github(b, k))) and (n.get("kanal") == "schranka" or not ma_github()):
+        print(f"  z toho {cekaji} bodů jen s účtem GitHub (sběrná schránka zatím neumí sčítání, pozemkové knihy a knihy "
+              f"ZA Opava se starším id)")
     if mimo:
         print(f"  (svazky z archivů, které zatím nepodporujeme: {', '.join(sorted(x for x in mimo if x))})")
     stav = {None: "NEROZHODNUTO – zeptej se uživatele jednou (reference/sdileni.md → Jak se zeptat)",
@@ -592,14 +636,14 @@ def odeslat_mapu(body, klic, ob=None):
         k = kniha_z_url(s.get("url"))
         if not k or not k[0]:
             continue
-        path = os.path.join(d, "data", k[0], f"{k[2]}.json")
+        path = os.path.join(d, "data", k[0], soubor_mapy(k))
         if os.path.exists(path):
             vol = json.load(open(path, encoding="utf-8"))
         else:
             kind = b.get("kind")   # sčítání, pozemková kniha: kind a years místo records (FORMAT mapy, Další knihy)
             podpis = ((s.get("svazek") or "")[:120] if kind else podpis_knihy(s.get("svazek"))) or k[2]
             vol = {"schema": 1, **({"kind": kind} if kind else {}), "archive": k[0], "portal": ARCHIVY[k[0]].portal,
-                   "portal_id": k[2], "url": s.get("url"), "signature": podpis,
+                   "portal_id": k[2], "url": trvaly_odkaz(s.get("url")), "signature": podpis,
                    "parish": farnost_z_podpisu(podpis), **({} if kind else {"records": {}}), "points": [],
                    "sources": [{"by": login, "date": datetime.date.today().isoformat()}]}
             if s.get("snimku"):
@@ -692,7 +736,7 @@ def zapis_do_indexu(d, zapisy, cetl):
             q = lambda x: json.dumps(x, ensure_ascii=False)   # řetězec JSON je platný řetězec YAML (i s uvozovkami a \)
             with open(ky, "w", encoding="utf-8") as f:
                 f.write(f'archiv: {q(z["archiv"])}\nkniha: {q(z["kniha"])}\nnazev: {q(s.get("svazek") or z["kniha"])}\n'
-                        f'url: {q(s.get("url", ""))}\nobsah: "snímek = číslo snímku na portálu; zatím jen jednotlivé zápisy"\n'
+                        f'url: {q(trvaly_odkaz(s.get("url", "")))}\nobsah: "snímek = číslo snímku na portálu; zatím jen jednotlivé zápisy"\n'
                         f'poznamka: "zápisy přečtené při práci na dějinách domu; jen vybrané zápisy, ne celá kniha"\n')
             zmenene.add(os.path.relpath(ky, d))
         tsv = os.path.join(kd, "precteno.tsv")
@@ -793,10 +837,10 @@ def odeslat_schrankou(n, body, klic, se_zapisy):
     for b in body:
         s = sv.get(b["svazek"]) or {}
         k = kniha_z_url(s.get("url"))
-        if not k or not k[0] or b.get("kind"):   # sčítání a pozemkové knihy schránka zatím neumí (kind, years) – zůstanou k odeslání
+        if not k or not k[0] or jen_pres_github(b, k):   # zůstanou k odeslání
             continue
         p = {x: b[x] for x in ("scan", "type", "year", "year_to", "months", "page", "place", "letters", "note") if b.get(x) not in (None, "")}
-        p.update(archive=k[0], portal_id=k[2], signature=(podpis_knihy(s.get("svazek")) or k[2])[:120], url=s.get("url"))
+        p.update(archive=k[0], portal_id=k[2], signature=(podpis_knihy(s.get("svazek")) or k[2])[:120], url=trvaly_odkaz(s.get("url")))
         if str(s.get("snimku", "")).isdigit():
             p["scans"] = int(s["snimku"])
         if rozsah := rozsah_knihy(s.get("svazek")):
@@ -811,7 +855,7 @@ def odeslat_schrankou(n, body, klic, se_zapisy):
         for z in zapisy:
             s = next((v for k, v in nazvy.items() if k[1] == z["archiv"] and kniha_indexu(k) == z["kniha"]), {})
             r = {**{k: z[k] for k in ("archiv", "kniha", "snimek", "datum", "typ", "obec", "osoby", "ostatni", "jistota", "text")},
-                 "cetl": cetl, "nazev": (s.get("svazek") or "")[:200], "url": s.get("url", "")}
+                 "cetl": cetl, "nazev": (s.get("svazek") or "")[:200], "url": trvaly_odkaz(s.get("url", ""))}
             polozky.append((f"i:{z['archiv']}/{z['kniha']}", "zapisy", r, z["klic"]))
     poslane_body, poslane_zapisy = [], []
     for davka in davky(polozky):
