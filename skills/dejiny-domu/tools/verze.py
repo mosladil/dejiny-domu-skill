@@ -119,7 +119,8 @@ def nainstalovany(projekt_dir):
 def jak_aktualizovat(skill_dir):
     if os.sep + "plugins" + os.sep in skill_dir:
         return ("jako plugin: v Claude Code `/plugin marketplace update dejiny-domu-skill`, pak restart Claude Code "
-                "(natrvalo: v /plugin zapnout automatické aktualizace)")
+                "a nová konverzace, rozdělaná může jet podle starých pokynů (natrvalo: /plugin → Marketplaces → "
+                "dejiny-domu-skill → zapnout automatické aktualizace)")
     return (f"ručně nakopírovaný skill ({skill_dir}): stáhnout novou verzi z https://github.com/{REPO} "
             "(Code → Download ZIP), složkou skills/dejiny-domu nahradit tu stávající a restartovat Claude Code")
 

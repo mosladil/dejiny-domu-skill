@@ -115,8 +115,9 @@ Stáhněte repozitář a zkopírujte složku `skills/dejiny-domu` do `~/.claude/
 3. **Příště asistenta otevírejte přímo ve složce projektu.** Přečte si, kde jste skončili, a naváže.
 
 ## Aktualizace
-V Claude Code napište `/plugin marketplace update dejiny-domu-skill` a restartujte ho, u ostatních asistentů
-`npx skills update`. Rozpracovaný projekt pak asistent sám nabídne aktualizovat. Vaše data i úpravy webu zůstanou
+V Claude Code napište `/plugin marketplace update dejiny-domu-skill`, restartujte ho a začněte novou konverzaci (rozdělaná
+může jet podle starých pokynů). Aby se skill aktualizoval sám, zapněte v `/plugin` → Marketplaces → dejiny-domu-skill
+automatické aktualizace, u doplňků mimo Anthropic jsou vypnuté. U ostatních asistentů napište `npx skills update`. Rozpracovaný projekt pak asistent sám nabídne aktualizovat. Vaše data i úpravy webu zůstanou
 a asistent vám řekne, co je nového a co stojí za to
 v projektu prohledat znovu. Co se v které verzi změnilo, najdete v [poznámkách k vydání](https://github.com/vzoha/dejiny-domu-skill/releases).
 
