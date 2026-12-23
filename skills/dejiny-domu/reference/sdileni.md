@@ -120,6 +120,9 @@ přijímá, ale sběrná schránka zatím ne, matriky-index#285), jejich orienta
 archivů (FamilySearch, sčítání MZA mimo Acta Publica) `prehled` vypíše a vynechá – u nich zatím jen čtení
 (mapa a index je mohou mít od jiných přispěvatelů).
 
+Matriku SOA Litoměřice nástroj pozná podle signatury a farnosti svazku (`data.md` → `svazky.json`), ne podle adresy:
+mapa ji vede pod signaturou. Když chybí, `prehled` svazek vypíše. Body ostatních litoměřických knih se neposílají.
+
 Body sčítání, pozemkových knih a knih ZA Opava se starším id (`xid=29e3f91ac933f2f4:…`) zatím jen přes účet GitHub
 (`kanal gh`): sběrná schránka neumí druh knihy (`kind`, `years`, mapa-matrik#511), založila by knihu jako matriku,
 a id s dvojtečkami odmítne i s celou dávkou. Při `kanal schranka` zůstanou čekat a `prehled` to řekne.
