@@ -31,6 +31,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | Verze | Datum | Co je nového |
 |---|---|---|
 | 0.20.0+mos.5 | 23. 12. 2026 | Dům v čase: všechny ovládací prvky v pravém sloupci vedle mapy, mapa na výšku okna, hrana porovnání s úchytem a tažením kdekoli v obrázku, šipky ← → na celé stránce |
+| 0.20.0+mos.6 | 23. 12. 2026 | README: sekce „Co je v tomto forku navíc“ s obrázky z ukázkového projektu (vymyšlená data, otevřené mapy Holašovic) v `docs/fork_*.jpg` |
 | 0.20.0+mos.4 | 23. 12. 2026 | Dům v čase: porovnání dvou map vedle sebe, odkazy `mapy_odkazy` |
 | 0.20.0+mos.3 | 22. 12. 2026 | Dům v čase: přepínač letecké snímky / mapy; letecké měřické snímky 1965–2002 přes Zeměměřický úřad |
 | 0.20.0+mos.2 | 22. 12. 2026 | Dům v čase (mapy domu v jednom rámci s posuvníkem), pravidla „Příběh a fakta“ z rodokmenu, zvýraznění `**text**` |

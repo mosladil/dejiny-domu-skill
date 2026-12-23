@@ -5,9 +5,77 @@ ves. Hledá v digitalizovaných archivech a knihovnách a výsledek sepíše jak
 Skill je pro lidi, kteří v archivu nikdy nebádali a neprogramují. Technickou práci dělá asistent, vy znáte místo
 a rozhodujete.
 
-**Aktuální verze: 0.20.0+mos.5 (prosinec 2026; fork nad 0.20.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
+**Aktuální verze: 0.20.0+mos.6 (prosinec 2026; fork nad 0.20.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
 i na Moravě, na Linuxu i na Windows. Pořád se vyvíjí a nové verze vycházejí zhruba každý týden. Když narazíte
 na chybu, dejte mi vědět.
+
+## Co je v tomto forku navíc
+
+Fork vychází z [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) a přidává úpravy pro neveřejný
+rodinný web: stránky lidí a statistik, prohlížeč map domu v čase a pár pravidel pro psaní. Seznam všech změn
+s odkazy na původ je ve [FORK.md](FORK.md), verze forku má tvar `<verze originálu>+mos.<N>`.
+
+> Obrázky níže jsou z ukázkového projektu. Dům, lidé a události jsou vymyšlení, mapy a letecké snímky jsou skutečné
+> (Holašovice, kaple na návsi). Zdroje: pozemkový katastr – Ústřední archiv zeměměřictví a katastru; snímek 1952 –
+> Historická ortofotomapa © CENIA 2010 a © GEODIS BRNO, spol. s r.o. 2010, Podkladové letecké snímky poskytl VGHMÚř
+> Dobruška, © MO ČR 2009; ortofota 2000–2023 – ČÚZK, rok snímku, licence CC BY 4.0. Obrázky jsou oříznuté a zmenšené.
+
+### Dům v čase
+
+Všechny mapy a letecké snímky domu natočené a zvětšené do jednoho rámce kolem domu (`tools/dum_v_case.py`).
+Posuvníkem, šipkami nebo klávesami ← → se prochází od stabilního katastru po dnešek, sousední mapy se prolnou.
+Čárkovaně je obrys dnešní parcely. Přepínač ukáže jen letecké snímky, nebo jen mapy a plány. Dvě mapy jdou porovnat
+vedle sebe s posuvnou hranou. Ovládání je vedle mapy, ta se zvětší na výšku okna.
+
+<table><tr>
+<td><img src="docs/fork_cas_vychozi.jpg" alt="Dům v čase: letecký snímek z roku 1952 v rámci kolem domu, vpravo rok, přepínač, posuvník a řada roků"></td>
+<td><img src="docs/fork_cas_porovnani.jpg" alt="Porovnání vedle sebe: vlevo snímek z roku 1952, vpravo ortofoto 2023, mezi nimi posuvná hrana"></td>
+</tr><tr>
+<td>Jedna mapa v rámci kolem domu, ovládání na jednom místě</td>
+<td>Porovnání dvou let vedle sebe, hranou se táhne kdekoli v obrázku</td>
+</tr></table>
+
+### Jména a Statistiky
+
+Stránky převzaté ze skillu rodokmen ([PR #237 a #243](https://github.com/sarsonj/rodokmen-skill/pulls), autor arcao)
+a přepočítané pro lidi, kteří v domě žili (`tools/lide.py`, `data/lide.json`). Jaká jména se v domě dávala dětem, kolik
+se jich narodilo, kolik žen tu rodilo, v kolika letech lidé umírali a čím se živili. Ke každé části může být výklad,
+co čísla znamenají. Když se číslo domu přestěhovalo na jiný pozemek, má každý dům vlastní stránky s přepínačem.
+
+<table><tr>
+<td><img src="docs/fork_jmena.jpg" alt="Stránka Jména: nejčastější mužská a ženská jména s počty a barvou rodiny"></td>
+<td><img src="docs/fork_statistiky.jpg" alt="Stránka Statistiky: počty lidí, narozených dětí, matek a úmrtí, tabulka rodin"></td>
+</tr><tr>
+<td>Jména podle rodin, s výkladem</td>
+<td>Statistiky domu, přepínač mezi starým a novým domem</td>
+</tr></table>
+
+### Karta člověka a texty
+
+Karta obyvatele začíná krátkým vyprávěním, pod ním jsou údaje: nejdřív podoba jména v zápisech, pak narození,
+svatby, děti a úmrtí. V textech jde zvýraznit **důležité** místo. Pravidla „Příběh a fakta“ (`reference/texty.md`)
+drží vyprávění bez řady přesných dat a `kontrola.py` upozorní na odstavec, kde jich je moc.
+
+<img src="docs/fork_dum.jpg" alt="Stránka domu: časová osa se zvýrazněnými jmény, tabulka držitelů a karty obyvatel s vyprávěním">
+
+### Další úpravy
+
+- **Porta fontium:** nástroj smí stahovat pro soukromé nevýdělečné bádání, jen čtené snímky a jeden požadavek za 10 s.
+  Zveřejnit obrázky jde dál jen se souhlasem archivu.
+- **Neveřejný web:** volba `lide.zijici` započítá i lidi, kteří mohou žít. Texty stránek Domy a Příběhy a nastavení
+  náhledu jsou v `web.json`, takže aktualizace projektu nepřepíše šablonu.
+- **Letecké snímky 1965–2002:** návod, jak je získat od Zeměměřického úřadu (od roku 2021 je vydává místo VGHMÚř).
+- Neznámý držitel se nepočítá do počtu držitelů. Bez dat se na webu nic nemění: nové stránky a odkazy se objeví,
+  až je projekt má v datech.
+
+### Instalace forku
+
+```
+/plugin marketplace add mosladil/dejiny-domu-skill
+/plugin install dejiny-domu@dejiny-domu-skill
+```
+Kdo už má fork naklonovaný, aktualizuje ho přes `git merge upstream/master` a projekt obnoví příkazem
+`python3 -I skills/dejiny-domu/tools/novy_projekt.py <složka projektu>` (data zůstanou).
 
 ## Dějiny domu na objednávku
 
