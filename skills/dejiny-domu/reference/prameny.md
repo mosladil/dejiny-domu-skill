@@ -72,8 +72,14 @@ Osvědčené pořadí:
 4. **Adresáře živností** (Obchodní a průmyslový adresář Čech, Moravy a Slezska 1905 – volně v Krameriu NK, hlavně
    firmy ve městech; Adresář Republiky československé 1927–1938, Adresář Prahy 1936, Adressbuch des Protektorates 1939,
    telefonní seznamy 1950; Brno: adresáře města 1779–1946 v PDF, `portaly.md` → Archiv města Brna) – obchody v přízemí, řemeslníci, lékaři. Řazené podle oborů – hlavička stránky řekne obor.
+   **Praha navíc** veřejně v Městské knihovně v Praze (NK je nemá, hledání v NK je mine):
+   `kramerius.py 'text_ocr:"Dlouhá 12"' --knihovna mlp`. Pražský adresář 1937–1938 (obyvatelé podle příjmení
+   s povoláním a adresou: hledej všechny adresy domu z té doby), Odborový telefonní seznam 1948–1949 (obchody a firmy),
+   Věstník hlavního města Prahy (ohlášené živnosti s čp., stavební povolení viz bod 5).
 5. **Stavební povolení a soutěže:** Stavitelské listy (rubrika „Kde se bude stavěti?“ – stavebník, pozemek, počet pater),
    inzeráty „zadá práce na stavbu…“ v denících (Právo lidu, Národní listy). Stavebníkem bývá družstvo, stavitel nebo firma.
+   Praha: Věstník hlavního města Prahy (`--knihovna mlp`, rubrika „Podle řádu stavebního povoleny“) – stavebník, číslo
+   katastrální a ulice, bez čp.: dům urči podle parcely na staré mapě, jinak je stavebník jen pravděpodobný.
 6. **Ročenky a seznamy členů spolků a zaměstnanců** (s adresami) – bydliště konkrétních lidí po letech; stejná osoba
    ve dvou ročnících s jinou adresou domu = **vodítko** k přečíslování, ne doklad (mohla se přestěhovat).
 7. **Družstva:** jubilejní sborníky („Dílo družstevní svépomoci“ 1933), výroční brožury – počty domů, sídlo, fotky.
