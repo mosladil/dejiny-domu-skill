@@ -16,6 +16,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | [rodokmen-skill 358b4cf](https://github.com/mosladil/rodokmen-skill/commit/358b4cf1e087aafb15aebedb006c7d619735f4bc) (mosladil) | pravidla „Příběh a fakta“ v `reference/texty.md` (roční doba místo data, krátké věty, nic neztratit), karta člověka začíná vyprávěním, `kontrola.py` hlídá odstavce s víc než dvěma přesnými daty |
 | mosladil (vlastní) | zvýraznění `**text**` v krátkých textech a v odstavcích úvodu |
 | mosladil (vlastní) | **Dům v čase** na stránce Staré mapy: mapy zarovnané do stejného rámce kolem domu (`tools/dum_v_case.py`, pole `zarovnani` v `mapy.json`, `web.json → mapy_v_case`), posuvník přes roky s prolínáním a obrysem dnešní parcely, přepínač Vše / Jen letecké snímky / Jen mapy a plány (podle názvu mapy, jinak pole `druh`), porovnání dvou map vedle sebe s posuvnou hranou, odkazy na jiné mapové weby (`web.json → mapy_odkazy`); porovnávání skupin se pak nezobrazuje |
+| mosladil (vlastní) | `narp.py`: nová adresa Národního archivního portálu (archiv.gov.cz) a hláška u id fondů ze staré adresy. Až adresu opraví originál, stačí jeho verze |
 | mosladil (vlastní) | verze forku `+mos.N` ve `verze.py`, u forku v gitu rada k aktualizaci přes `git merge upstream/master` |
 
 ## V čem se fork liší od originálu
@@ -30,6 +31,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.21.0+mos.2 | 23. 12. 2026 | Národní archivní portál na nové adrese archiv.gov.cz (`narp.py`), hláška u starých id fondů |
 | 0.21.0+mos.1 | 23. 12. 2026 | sloučený originál 0.21.0: kniha v indexu matrik podle adresy, starší id knih ZA Opava; vlastní úpravy beze změny |
 | 0.20.0+mos.5 | 23. 12. 2026 | Dům v čase: všechny ovládací prvky v pravém sloupci vedle mapy, mapa na výšku okna, hrana porovnání s úchytem a tažením kdekoli v obrázku, šipky ← → na celé stránce |
 | 0.20.0+mos.6 | 23. 12. 2026 | README: sekce „Co je v tomto forku navíc“ s obrázky z ukázkového projektu (vymyšlená data, otevřené mapy Holašovic) v `docs/fork_*.jpg` |
