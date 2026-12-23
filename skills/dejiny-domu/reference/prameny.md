@@ -227,6 +227,10 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
    MZA Brno (jižní Morava, Vysočina): gruntovní a pozemkové knihy jsou v **ARON MZA** (www.mza.cz/aron), ne v Acta
    Publica (ta má jen matriky). Postup v `portaly.md`, oddíl MZA.
    Kopie řady gruntovních knih (Litoměřice, Třeboň, MZA, Zámrsk, Opava) jsou na FamilySearch, `portaly.md` → FamilySearch.
+   Než zapíšeš „nenalezeno“, požádej uživatele, ať najde obec v mapě urbářů a pozemkových knih na
+   rodokmeny-online.cz a opíše ti název knihy, archiv a signaturu (jen ručně, odkazy na knihy jsou v placeném tarifu,
+   `podminky.md`). Proč: kniha je v katalogu pod panstvím, často s německým názvem, a hledání podle obce ji mine.
+   Obec, která v mapě chybí, neznamená, že kniha není.
 3. Zápis o gruntu: „grunt N. N. … prodán … za … kop / zlatých“, splátky (vejrunky, německy „Wehrung/Wöhrung“ – v kurentu se plete s „Wohnung“ i „Waisen“, rozhoduje „-ehr-/-öhr-“), výměnek pro rodiče, podíly
    sourozenců. Postupně ho čti od posledního držitele zpátky. U každé změny držitele vznikne řádek v `drzitele`.
 4. **Vrchnostenský dům** (myslivna, fara, dvůr, mlýn, hospoda, zámek) v poddanské gruntovní knize často není (kniha
