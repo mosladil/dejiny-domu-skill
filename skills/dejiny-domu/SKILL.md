@@ -48,7 +48,7 @@ Data se točí kolem **čísla popisného** a jeho držitelů a obyvatel v čase
    a deníkem a navrhni nanejvýš 3 věci k novému prohledání (nový pramen, nástroj nebo oprava, která mění dřívější
    výsledek), spusť až po souhlasu. **Proč:** kdo aktualizuje po čase, o novinkách neví a prohledané prameny už
    znovu neprojde. `PROJEKT_NOVEJSI` → projekt neměň; `AKTUALNI` → nic.
-   GitHubu se ptá nejvýš jednou denně, bez sítě ho vynechá.
+   Vrací-li se uživatel ke konverzaci jiný den, spusť ji znovu.
 2. Projekt ještě není → **Fáze 0**.
 
 ## Fáze 0 – Příprava (jednou)

@@ -9,7 +9,7 @@ import json, os, sys, urllib.error
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepřidá složku skriptu sama
 import aron_search   # stejný software ARON jako SOA Zámrsk; importem se zapne i limit rychlosti (slusne.py)
 
-API = "https://archiv.gov.cz/aron/api/aron"   # do prosince 2026 portal.nacr.cz; s přesunem se změnila i id fondů
+API = "https://archiv.gov.cz/aron/api/aron"
 ODKAZ = "https://archiv.gov.cz/aron/apu/"
 
 

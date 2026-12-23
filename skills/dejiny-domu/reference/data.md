@@ -93,6 +93,8 @@ i `archivni_dotazy.md`: archiv, fond (NAD a název), inv. č., u matrik i signat
 co katalog má (karton, manipulační číslo). Cizojazyčný název v původním jazyce
 a za ním český překlad v hranatých závorkách: „Ortschronik I. [Kronika obce I.]“. Proč: citace, deník i text pak
 používají stejný název a dva svazky téhož jména (rukopis × tisk) rozliš rokem nebo druhem.
+`signatura` a `farnost` (jen matriky SOA Litoměřice, `"162/2"`, `"Horní Lhota"`): Mapa matrik je vede podle signatury,
+adresa svazku ji neobsahuje. Nemusí se psát, když popis svazku obsahuje „sign. 162/2“ a archiv „Farní úřad Horní Lhota“.
 `licence` a `licence_url` (volitelně): licence materiálu, když ji zdroj uvádí („CC BY 4.0“) – web ji ukáže u zápisu.
 Obě adresy podle pravidla v oddílu „Adresy odkazů“.
 

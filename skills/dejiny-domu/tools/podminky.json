@@ -90,7 +90,7 @@
     },
     "archiv.gov.cz": {
       "nazev": "Národní archivní portál (evidence fondů)", "dotazy": true, "obrazky": false, "vyrez": "neresi",
-      "proc": "veřejná evidence fondů všech archivů (zákon o archivnictví § 18b), bez robots.txt a bez ověření; snímky tu nejsou (8. 11. 2026; nová adresa také bez robots.txt a ověření, 23. 12. 2026)", "jinak": ""
+      "proc": "veřejná evidence fondů všech archivů (zákon o archivnictví § 18b), bez robots.txt a bez ověření; snímky tu nejsou (23. 12. 2026)", "jinak": ""
     },
     "digiarchiv.aiscr.cz": {
       "nazev": "Archeologická mapa ČR (Digitální archiv AMČR)", "dotazy": true, "obrazky": true, "vyrez": "nekomercne",

@@ -63,6 +63,12 @@ domů a přečíslování), čtení matrik, lhůty v ČR a slovníček: `matriky
   ručně a zkráceně. Údaj jen z popisu archiválie (spis nečten) psát „v popisu složky je uveden / chybí“. Zkrácený popis
   („…“) v seznamu výsledků dočti v detailu záznamu, než z něj něco usoudíš, ale jen u záznamů důležitých pro dům:
   každý detail je dotaz na portál (limity `portaly.md`).
+- **„Nenalezeno“ z rukopisu je předběžné.** Zápis v přečtené knize může být, jen ho čtenář přehlédl nebo stojí v oddílu
+  jiné vsi. Piš „při čtení nenalezen“ s rozsahem, ne „není“ nebo „nenarodil se“, a závěr z toho je nejvýš `prob`.
+  Když mu odporuje jiný pramen (gruntovní kniha, sňatek, věk), **nejdřív znovu přečti** pravděpodobné roky, i v oddílech
+  okolních vsí a bez ohledu na dřívější poznámky, teprve pak rozpor vysvětluj. Přesné datum z indexu, Mapy matrik nebo
+  cizího rodokmenu zúží hledání na pár stran. Po nálezu oprav závěry, které na tom stály, a do deníku přidej nový
+  řádek, starý nemaž. Proč: další práce bere „není“ jako fakt a hledá složitá vysvětlení pro chybu ve čtení.
 - **Přestěhování považované za přečíslování** (nebo naopak) – stejná rodina pod jiným čp. je jen vodítko.
 - **Dva muži stejného jména slití v jednoho** – poznáš podle dětí „téhož“ páru narozených 10 měsíců po sobě.
 - **Držitel ≠ obyvatel ≠ majitel podle dnešního katastru.** Ve statku mohl hospodařit nájemce, ve městském domě bydlí

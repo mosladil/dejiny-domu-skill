@@ -1,6 +1,6 @@
 """Testy sdileni.py bez sítě: knihy z adres, odhad snímku, body a zápisy z dat projektu, fronta, souhlas.
 Převzato ze skillu rodokmen (sarsonj/rodokmen-skill#185); navíc body sčítání a pozemkových knih a souhlas „jen mapa“."""
-import json, os, shutil, sys, tempfile, unittest
+import contextlib, io, json, os, shutil, sys, tempfile, unittest
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
 sys.path.insert(0, TOOLS)
@@ -76,7 +76,7 @@ class SdileniTest(unittest.TestCase):
             ("https://digi.archives.cz/da/entityDetail/be88112c-f13c-102f-8255-0050568c0263", ("za-opava", "zaopava", "be88112c-f13c-102f-8255-0050568c0263")),
             ("https://digi.archives.cz/da/permalink?xid=29e3f91ac933f2f4%3A-2641c770%3A149084a24a7%3A-7faf",
              ("za-opava", "zaopava", "29e3f91ac933f2f4:-2641c770:149084a24a7:-7faf")),
-            ("https://digi.soalitomerice.cz/da/permalink?xid=6e4224c5253a499fa16337279f1a0daf", ("soa-litomerice", None, "6e4224c5-253a-499f-a163-37279f1a0daf")),
+            ("https://digi.soalitomerice.cz/da/permalink?xid=6e4224c5253a499fa16337279f1a0daf", None),   # jen podle signatury svazku
             ("https://aron.vychodoceskearchivy.cz/apu/1b2c3d4e-0000-4a5b-8c9d-0123456789ab",
              ("soa-zamrsk", "vca", "1b2c3d4e-0000-4a5b-8c9d-0123456789ab")),
             ("https://katalog.ahmp.cz/pragapublica/permalink?xid=168D806EE15440A2BA47401D7F3EAA53&scan=1", ("ahmp", "ahmp", "168D806EE15440A2BA47401D7F3EAA53")),
@@ -172,7 +172,7 @@ class SdileniTest(unittest.TestCase):
 
     def test_zapisy_jen_z_archivu_indexu(self):
         json.dump({"tr": {"url": "https://digi.ceskearchivy.cz/127297", "svazek": "Rynárec 2, N, O, Z 1757–1849"},
-                   "lt": {"url": "https://digi.soalitomerice.cz/da/permalink?xid=6e4224c5253a499fa16337279f1a0daf", "svazek": "Úštěk 5, N 1790–1810"}},
+                   "lt": {"url": "https://digi.soalitomerice.cz/da/permalink?xid=6e4224c5253a499fa16337279f1a0daf", "svazek": "N 1790–1810", "signatura": "162/5", "farnost": "Horní Lhota"}},
                   open(f"{sdileni.DATA}/svazky.json", "w"))
         json.dump([{"klic": "t1", "svazek": "tr", "snimek": 12, "druh": "N", "datum": "1. 1. 1800"},
                    {"klic": "l1", "svazek": "lt", "snimek": 7, "druh": "N", "datum": "2. 2. 1800"}], open(f"{sdileni.DATA}/zaznamy.json", "w"))
@@ -180,6 +180,39 @@ class SdileniTest(unittest.TestCase):
         b, z, mimo, _ = sdileni.nove()
         # bod do mapy z obou, zápis do indexu jen z Třeboně (Litoměřice index nemá)
         self.assertEqual(([x["svazek"] for x in b], [x["klic"] for x in z], mimo), (["tr", "lt"], ["t1"], set()))
+
+    def test_kniha_litomeric_podle_signatury(self):
+        uvod = "https://digi.soalitomerice.cz/digitalnibadatelna/"
+        obrazek = "https://images.soalitomerice.cz/x/dao/images/1/6e4224c5-253a-499f-a163-37279f1a0daf.jpg"
+        archiv = "SOA Litoměřice, Sbírka matrik, Farní úřad Horní Lhota"
+        for s, cekam in [
+            ({"url": uvod, "archiv": archiv, "svazek": "Narození 1784–1801, sign. 162/2, inv. 90; Lhota snímky 60–70"}, "162-2"),
+            ({"url": obrazek, "signatura": "L11/14", "farnost": "Horní Lhota"}, "L11-14"),
+            ({"url": uvod + "entityDetail/1", "archiv": archiv, "signatura": "L20/C"}, "L20-C"),
+            ({"url": uvod, "archiv": archiv, "svazek": "Urbář 1673 (inv. 378/a)"}, None),         # bez signatury
+            ({"url": uvod, "svazek": "Narození 1784–1801, sign. 162/2"}, None),                    # bez farnosti
+            ({"url": PF, "signatura": "162/2", "farnost": "Horní Lhota"}, "kozlany-22"),           # jiný archiv podle adresy
+        ]:
+            k = sdileni.kniha_ze_svazku(s)
+            self.assertEqual(k and k[2], cekam, s)
+        self.assertIsNone(sdileni.kniha_ze_svazku(None))
+        s = {"url": obrazek, "archiv": archiv, "svazek": "Narození 1784–1801, sign. 162/2, Lhota, Dolní Lhota"}
+        self.assertEqual(sdileni.podpis_a_farnost(sdileni.kniha_ze_svazku(s), s), ("162/2", "Horní Lhota"))
+        for url, cekam in [(obrazek, uvod), (uvod + "vysledekDetail/1:2:3:-4", uvod), (uvod + "entityDetail/1", uvod + "entityDetail/1")]:
+            self.assertEqual(sdileni.trvaly_odkaz(url), cekam)
+
+    def test_prehled_litomerice_bez_signatury(self):
+        uvod = "https://digi.soalitomerice.cz/digitalnibadatelna/"
+        json.dump({"lt": {"url": uvod, "svazek": "Narození 1784–1801"}, "urbar": {"url": uvod, "svazek": "Urbář 1673"}},
+                  open(f"{sdileni.DATA}/svazky.json", "w"))
+        json.dump([{"klic": "a", "svazek": "lt", "snimek": 7, "druh": "N", "datum": "1800"},
+                   {"klic": "b", "svazek": "urbar", "snimek": 7, "druh": "G", "datum": "1673"}], open(f"{sdileni.DATA}/zaznamy.json", "w"))
+        vystup = io.StringIO()
+        with contextlib.redirect_stdout(vystup):
+            sdileni.prehled()
+        radky = vystup.getvalue().splitlines()
+        self.assertTrue(any("chybí signatura" in r and r.endswith(": lt") for r in radky), radky)
+        self.assertTrue(any("nepodporujeme: urbar)" in r for r in radky), radky)
 
     def test_cislo_domu(self):
         self.assertEqual(sdileni.cislo_domu("Sčítání lidu 1900, Lniště čp. 17 – hospodář a bratři"), "17")

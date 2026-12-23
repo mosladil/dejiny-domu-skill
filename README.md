@@ -5,7 +5,7 @@ ves. Hledá v digitalizovaných archivech a knihovnách a výsledek sepíše jak
 Skill je pro lidi, kteří v archivu nikdy nebádali a neprogramují. Technickou práci dělá asistent, vy znáte místo
 a rozhodujete.
 
-**Aktuální verze: 0.21.0+mos.3 (prosinec 2026; fork nad 0.21.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
+**Aktuální verze: 0.21.0+mos.4 (prosinec 2026; fork nad 0.21.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
 i na Moravě, na Linuxu i na Windows. Pořád se vyvíjí a nové verze vycházejí zhruba každý týden. Když narazíte
 na chybu, dejte mi vědět.
 
@@ -183,8 +183,9 @@ Stáhněte repozitář a zkopírujte složku `skills/dejiny-domu` do `~/.claude/
 3. **Příště asistenta otevírejte přímo ve složce projektu.** Přečte si, kde jste skončili, a naváže.
 
 ## Aktualizace
-V Claude Code napište `/plugin marketplace update dejiny-domu-skill` a restartujte ho, u ostatních asistentů
-`npx skills update`. Rozpracovaný projekt pak asistent sám nabídne aktualizovat. Vaše data i úpravy webu zůstanou
+V Claude Code napište `/plugin marketplace update dejiny-domu-skill`, restartujte ho a začněte novou konverzaci (rozdělaná
+může jet podle starých pokynů). Aby se skill aktualizoval sám, zapněte v `/plugin` → Marketplaces → dejiny-domu-skill
+automatické aktualizace, u doplňků mimo Anthropic jsou vypnuté. U ostatních asistentů napište `npx skills update`. Rozpracovaný projekt pak asistent sám nabídne aktualizovat. Vaše data i úpravy webu zůstanou
 a asistent vám řekne, co je nového a co stojí za to
 v projektu prohledat znovu. Co se v které verzi změnilo, najdete v [poznámkách k vydání](https://github.com/vzoha/dejiny-domu-skill/releases).
 

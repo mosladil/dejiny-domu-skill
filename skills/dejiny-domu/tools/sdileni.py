@@ -106,7 +106,7 @@ ARCHIVY = {k: Archiv(*v) for k, v in {
     "soa-praha": ("ebadatelna", "soapraha", (r"ebadatelna\.soapraha\.cz/(?:d/|pages/MatrikaPage/matrikaId/)(\d+)",)),
     "soa-zamrsk": ("aron", "vca", (r"aron\.vychodoceskearchivy\.cz/apu/([0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})",)),
     "soa-trebon": ("digi-ceskearchivy", "soatrebon", (r"digi\.ceskearchivy\.cz/(\d+)(?:[/?#]|$)", r"digi\.ceskearchivy\.cz/DA\?.*?\bid=(\d+)")),
-    "soa-litomerice": ("digi-soalitomerice", None, (rf"digi\.soalitomerice\.cz/.*?[?&]xid=({UUID})",)),
+    "soa-litomerice": ("digi-soalitomerice", None, ()),   # z adresy knihu poznat nejde, viz kniha_litomeric
     "za-opava": ("digi-archives", "zaopava", (rf"digi\.archives\.cz/.*?(?:[?&]xid=|/(?:permalink|vysledekDetail|entityDetail)/)({UUID}|{STARSI_ID})",)),
     "mza-brno": ("actapublica", "mza", (r"mza\.cz/actapublica/matrika/detail/(\d+)",)),
     "ahmp": ("pragapublica", "ahmp", (r"ahmp\.cz/.*?(?:xid=|permalink/)([0-9a-fA-F]{32})",)),
@@ -123,6 +123,48 @@ def kniha_z_url(url):
             if m := re.search(vzor, url):
                 return kod, archiv.index, m.group(1).upper() if kod == "ahmp" else uuid_s_pomlckami(m.group(1).lower())
     return None
+
+
+LITOMERICE = "soa-litomerice"
+BADATELNA_LITOMERICE = "https://digi.soalitomerice.cz/digitalnibadatelna/"
+SIGNATURA = r"L?\d+/(?:\d+[a-z]?|[A-Z])"   # 162/2, L11/14, L20/C
+
+
+def z_litomeric(s):
+    return bool(re.match(r"https?://(?:digi|images)\.soalitomerice\.cz/", s.get("url") or ""))
+
+
+def signatura_litomeric(s):
+    """Signatura matriky z pole `signatura`, jinak z popisu („…, sign. 162/2, inv. …“); None, když v nich není."""
+    m = (re.fullmatch(rf"\s*({SIGNATURA})\s*", s.get("signatura") or "")
+         or re.search(rf"\bsign(?:\.|atura)\s*({SIGNATURA})(?![\w/])", s.get("svazek") or ""))
+    return m.group(1) if m else None
+
+
+def farnost_litomeric(s):
+    """Farnost z pole `farnost`, jinak z původce knihy („Farní úřad Horní Lhota“) v údajích svazku; None, když v nich není.
+    Z popisu knihy ji podpis_knihy nepozná: bývají v něm všechny vsi farnosti."""
+    if s.get("farnost"):
+        return s["farnost"].strip()
+    for pole in ("archiv", "portal", "svazek", "popis"):
+        if m := re.search(r"\b[Ff]arní úřad\s+([^,;()]+)", s.get(pole) or ""):
+            return m.group(1).strip()
+    return None
+
+
+def kniha_litomeric(s):
+    """Mapa vede litoměřické matriky pod signaturou s pomlčkou (162/2 -> 162-2), v adrese svazku ale signatura není.
+    Bez signatury nebo farnosti None: bod by založil druhou nebo špatně pojmenovanou knihu."""
+    signatura = signatura_litomeric(s)
+    if not (signatura and farnost_litomeric(s)):
+        return None
+    return LITOMERICE, ARCHIVY[LITOMERICE].index, signatura.replace("/", "-")
+
+
+def kniha_ze_svazku(s):
+    """Jako kniha_z_url, ale ze svazku v data/svazky.json (None = svazek neznáme)."""
+    s = s or {}
+    return kniha_litomeric(s) if z_litomeric(s) else kniha_z_url(s.get("url"))
 
 
 def kniha_indexu(k):
@@ -153,7 +195,9 @@ def soubor_mapy(k):
 
 def trvaly_odkaz(url):
     """Adresa knihy, která se otevře i v nové relaci: vysledekDetail badatelny ZA Opava funguje jen v té, kde vznikl,
-    a kontrola indexu ho odmítá."""
+    a kontrola indexu ho odmítá. U Litoměřic totéž a místo adresy obrázku (schránka ji odmítne) úvod badatelny."""
+    if re.match(r"https?://(?:images\.soalitomerice\.cz/|digi\.soalitomerice\.cz/.*vysledekDetail)", url or ""):
+        return BADATELNA_LITOMERICE
     m = re.search(rf"digi\.archives\.cz/da/vysledekDetail/({UUID}|{STARSI_ID})", urllib.parse.unquote(url or ""))
     if not m:
         return url
@@ -161,10 +205,18 @@ def trvaly_odkaz(url):
 
 
 def uuid_s_pomlckami(kniha):
-    """Xid digitálních badatelen (Opava, Litoměřice) je v adresách s pomlčkami i bez; mapa má knihy pod tvarem s nimi."""
+    """Xid digitální badatelny (Opava) je v adresách s pomlčkami i bez; mapa má knihy pod tvarem s nimi."""
     if re.fullmatch(r"[0-9a-f]{32}", kniha):
         return "-".join((kniha[:8], kniha[8:12], kniha[12:16], kniha[16:20], kniha[20:]))
     return kniha
+
+
+def podpis_a_farnost(k, s):
+    """(signature, parish) knihy pro mapu."""
+    if k[0] == LITOMERICE:
+        return signatura_litomeric(s), farnost_litomeric(s)
+    podpis = (podpis_knihy(s.get("svazek")) or k[2])[:120]
+    return podpis, farnost_z_podpisu(podpis)
 
 
 def farnost_z_podpisu(podpis):
@@ -214,7 +266,7 @@ def kniha_svazku(klic_nebo_url):
     s = svazky().get(klic_nebo_url)
     if not s:
         sys.exit(f"Svazek {klic_nebo_url} v data/svazky.json není.")
-    return kniha_z_url(s.get("url")), s
+    return kniha_ze_svazku(s), s
 
 
 def index_knihy():
@@ -463,11 +515,11 @@ def body_dalsich_knih(zaznamy, sv):
     Sčítání Porta fontium vynechá – archiv ho má rozdělené po domech, mapa by nic nepřidala."""
     prvni = {}
     for z in zaznamy:
-        k = kniha_z_url((sv.get(z.get("svazek")) or {}).get("url"))
+        k = kniha_ze_svazku(sv.get(z.get("svazek")))
         cp = cislo_domu(z.get("nazev"))
         if not (k and k[0] and z.get("druh") in DALSI_KNIHY and cp and str(z.get("snimek", "")).isdigit()):
             continue
-        if z["druh"] == "S" and k[0] == "soa-plzen":
+        if (z["druh"] == "S" and k[0] == "soa-plzen") or k[0] == LITOMERICE:   # signatura Litoměřic je id jen u matrik
             continue
         b = {"svazek": z["svazek"], "scan": int(z["snimek"]), "house": cp, "kind": DALSI_KNIHY[z["druh"]]}
         if z["druh"] == "S" and (rok := rok_z(z.get("datum"))):
@@ -491,7 +543,7 @@ def nove(n=None, znovu=False, znovu_zapisy=False):
     prepisy = json.load(open(os.path.join(DATA, "prepisy.json"), encoding="utf-8")) if os.path.exists(os.path.join(DATA, "prepisy.json")) else {}
     body, zapisy, mimo = [], [], set()
     for z in zaznamy:
-        k = kniha_z_url((sv.get(z.get("svazek")) or {}).get("url"))
+        k = kniha_ze_svazku(sv.get(z.get("svazek")))
         if not k:
             mimo.add(z.get("svazek"))
             continue
@@ -514,17 +566,26 @@ def nove(n=None, znovu=False, znovu_zapisy=False):
     return body, zapisy, mimo, klic
 
 
+def matricni_svazky():
+    """Klíče svazků, ze kterých je v data/zaznamy.json matriční zápis."""
+    p = os.path.join(DATA, "zaznamy.json")
+    return {z.get("svazek") for z in (json.load(open(p, encoding="utf-8")) if os.path.exists(p) else []) if z.get("druh") in DRUHY}
+
+
 def prehled():
     n = nastaveni()
     body, zapisy, mimo, _ = nove(n)
     do_indexu = "" if n.get("souhlas") == "mapa" else f", {len(zapisy)} zápisů do indexu matrik"
     print(f"K nasdílení: {len(body)} orientačních bodů do Mapy matrik{do_indexu}.")
     sv = svazky()
-    knihy = [(b, kniha_z_url((sv.get(b["svazek"]) or {}).get("url"))) for b in body]
+    knihy = [(b, kniha_ze_svazku(sv.get(b["svazek"]))) for b in body]
     if (cekaji := sum(1 for b, k in knihy if k and jen_pres_github(b, k))) and (n.get("kanal") == "schranka" or not ma_github()):
         print(f"  z toho {cekaji} bodů jen s účtem GitHub (sběrná schránka zatím neumí sčítání, pozemkové knihy a knihy "
               f"ZA Opava se starším id)")
-    if mimo:
+    if doplnit := {x for x in mimo if z_litomeric(sv.get(x) or {}) and x in matricni_svazky()}:
+        print(f"  matriky SOA Litoměřice, kterým v data/svazky.json chybí signatura nebo farnost (doplň pole `signatura` "
+              f"a `farnost`, mapa je vede podle nich): {', '.join(sorted(doplnit))}")
+    if mimo := mimo - doplnit:
         print(f"  (svazky z archivů, které zatím nepodporujeme: {', '.join(sorted(x for x in mimo if x))})")
     stav = {None: "NEROZHODNUTO – zeptej se uživatele jednou (reference/sdileni.md → Jak se zeptat)",
             "ano": "ANO – odešli na konci kola (sdileni.py navrh, odeslat) a řekni jednou větou co",
@@ -564,7 +625,7 @@ def navrh(znovu=False):
     prepisy = json.load(open(os.path.join(DATA, "prepisy.json"), encoding="utf-8")) if os.path.exists(os.path.join(DATA, "prepisy.json")) else {}
     with open(os.path.join(NAVRH, "zapisy.jsonl"), "w", encoding="utf-8") as f:
         for z in zapisy:
-            k = kniha_z_url((svazky().get(z["svazek"]) or {}).get("url"))
+            k = kniha_ze_svazku(svazky().get(z["svazek"]))
             f.write(json.dumps({"klic": z["klic"], "archiv": k[1], "kniha": kniha_indexu(k), "snimek": str(z["snimek"]), "typ": z.get("druh"),
                                 "datum": "", "obec": "", "osoby": "", "ostatni": "", "jistota": "", "text": "", "vynechat": "",
                                 "_shrnuti": z.get("shrnuti"), "_orig": prepisy[z["klic"]].get("orig"), "_datum": z.get("datum")},
@@ -633,7 +694,7 @@ def odeslat_mapu(body, klic, ob=None):
     s_obci = knihy_obce(ob, sv)
     for b in body:
         s = sv.get(b["svazek"]) or {}
-        k = kniha_z_url(s.get("url"))
+        k = kniha_ze_svazku(s)
         if not k or not k[0]:
             continue
         path = os.path.join(d, "data", k[0], soubor_mapy(k))
@@ -641,10 +702,13 @@ def odeslat_mapu(body, klic, ob=None):
             vol = json.load(open(path, encoding="utf-8"))
         else:
             kind = b.get("kind")   # sčítání, pozemková kniha: kind a years místo records (FORMAT mapy, Další knihy)
-            podpis = ((s.get("svazek") or "")[:120] if kind else podpis_knihy(s.get("svazek"))) or k[2]
+            podpis, farnost = podpis_a_farnost(k, s)
+            if kind:
+                podpis = (s.get("svazek") or "")[:120] or k[2]
+                farnost = farnost_z_podpisu(podpis)
             vol = {"schema": 1, **({"kind": kind} if kind else {}), "archive": k[0], "portal": ARCHIVY[k[0]].portal,
                    "portal_id": k[2], "url": trvaly_odkaz(s.get("url")), "signature": podpis,
-                   "parish": farnost_z_podpisu(podpis), **({} if kind else {"records": {}}), "points": [],
+                   "parish": farnost, **({} if kind else {"records": {}}), "points": [],
                    "sources": [{"by": login, "date": datetime.date.today().isoformat()}]}
             if s.get("snimku"):
                 vol["scans"] = int(s["snimku"])
@@ -836,16 +900,16 @@ def odeslat_schrankou(n, body, klic, se_zapisy):
     polozky = []
     for b in body:
         s = sv.get(b["svazek"]) or {}
-        k = kniha_z_url(s.get("url"))
+        k = kniha_ze_svazku(s)
         if not k or not k[0] or jen_pres_github(b, k):   # zůstanou k odeslání
             continue
         p = {x: b[x] for x in ("scan", "type", "year", "year_to", "months", "page", "place", "letters", "note") if b.get(x) not in (None, "")}
-        p.update(archive=k[0], portal_id=k[2], signature=(podpis_knihy(s.get("svazek")) or k[2])[:120], url=trvaly_odkaz(s.get("url")))
+        podpis, farnost = podpis_a_farnost(k, s)
+        p.update(archive=k[0], portal_id=k[2], signature=podpis, parish=farnost, url=trvaly_odkaz(s.get("url")))
         if str(s.get("snimku", "")).isdigit():
             p["scans"] = int(s["snimku"])
         if rozsah := rozsah_knihy(s.get("svazek")):
             p["records"] = rozsah
-        p["parish"] = farnost_z_podpisu(p["signature"])
         if b["svazek"] in s_obci:
             p.update(places=[ob["nazev"]], place_codes={ob["nazev"]: ob["kod"]})
         polozky.append((f"m:{k[0]}/{k[2]}", "body", p, klic(b)))

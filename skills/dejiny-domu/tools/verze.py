@@ -119,7 +119,8 @@ def nainstalovany(projekt_dir):
 def jak_aktualizovat(skill_dir):
     if os.sep + "plugins" + os.sep in skill_dir:
         return ("jako plugin: v Claude Code `/plugin marketplace update dejiny-domu-skill`, pak restart Claude Code "
-                "(natrvalo: v /plugin zapnout automatické aktualizace)")
+                "a nová konverzace, rozdělaná může jet podle starých pokynů (natrvalo: /plugin → Marketplaces → "
+                "dejiny-domu-skill → zapnout automatické aktualizace)")
     if os.path.exists(os.path.join(os.path.realpath(skill_dir), "..", "..", "FORK.md")):   # fork v gitu
         return ("fork v gitu: ve složce forku `git fetch --all` a `git merge upstream/master`, zvýšit verzi na "
                 "<nová verze>+mos.1 (postup ve FORK.md) a restartovat Claude Code")
