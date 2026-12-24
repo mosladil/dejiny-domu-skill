@@ -99,10 +99,10 @@ class Souhlas(unittest.TestCase):
 
     def test_souhlas_jen_v_terminalu(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"SOUHLAS_STAV": d}), \
-                mock.patch("sys.stdin.isatty", return_value=False), contextlib.redirect_stderr(io.StringIO()), \
-                self.assertRaises(SystemExit):
-            obeti.main(["souhlas"])
-        self.assertFalse(souhlas.ma_souhlas(obeti.SOUHLAS_KLIC, obeti.SOUHLAS_ZNENI))
+                mock.patch("sys.stdin.isatty", return_value=False), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                obeti.main(["souhlas"])
+            self.assertFalse(souhlas.ma_souhlas(obeti.SOUHLAS_KLIC, obeti.SOUHLAS_ZNENI))
 
 
 if __name__ == "__main__":
