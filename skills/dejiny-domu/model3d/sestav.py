@@ -1,0 +1,50 @@
+"""Sestaví stránku s 3D modelem vsi z dat.  python3 -I sestav.py <složka s ves.json> <výstupní složka>
+Vyžaduje jen Python. Výstup se otevře dvojklikem na index.html, nebo se celý zkopíruje na web."""
+import base64, html, json, os, shutil, sys
+
+VYSVETLENI = ["Z mapy jsou půdorysy domů, materiál (zdivo, nebo dřevo), cesty, voda, pole a zahrady.",
+              "Domyšlené jsou výšky domů, střechy, okna, dveře, komíny, ploty, stromy a barvy polí. Otazník znamená nejisté číslo domu."]
+
+def kontrola(V):
+    """Vrátí seznam chyb v datech, ať se nehledají až v prohlížeči."""
+    ch = [f"chybí {k}" for k in ("nazev", "rok", "nase", "pohledy", "teren", "stavby") if k not in V]
+    if ch: return ch
+    t = V["teren"]
+    if len(t["cm"]) != t["n"] ** 2: ch.append(f"teren.cm má {len(t['cm'])} hodnot, má jich být {t['n']} × {t['n']}")
+    if abs((t["n"] - 1) * t["krok"] - t["sirka"]) > .01: ch.append("teren: (n - 1) × krok se nerovná sirka")
+    ids = [b["id"] for b in V["stavby"]]
+    if len(ids) != len(set(ids)): ch.append("stavby: opakuje se id")
+    for b in V["stavby"]:
+        if b["druh"] not in ("obytná", "stodola", "hospodářská", "malá"): ch.append(f"stavba {b['id']}: neznámý druh {b['druh']}")
+        if b["material"] not in ("zdivo", "dřevo"): ch.append(f"stavba {b['id']}: neznámý materiál {b['material']}")
+        for d in b["dily"]:
+            if "smer" not in d and "u" not in d: ch.append(f"stavba {b['id']}: chybí smer")
+            if max(map(abs, d["c"])) > t["sirka"] / 2: ch.append(f"stavba {b['id']}: leží mimo model")
+    if V["nase"] not in {b["cp"] for b in V["stavby"]}: ch.append(f"hlavní dům {V['nase']} mezi stavbami není")
+    return ch
+
+def main():
+    if len(sys.argv) != 3: sys.exit(__doc__)
+    zde, src, out = os.path.dirname(os.path.abspath(__file__)), *map(os.path.abspath, sys.argv[1:])
+    V = json.load(open(os.path.join(src, "ves.json"), encoding="utf-8"))
+    ch = kontrola(V)
+    if ch: sys.exit("Chyby v ves.json:\n  " + "\n  ".join(ch))
+    os.makedirs(out, exist_ok=True)
+    url = lambda f: f"data:image/{'png' if f.endswith('.png') else 'jpeg'};base64," + base64.b64encode(open(os.path.join(src, f), "rb").read()).decode()
+    zapis = lambda f, t: open(os.path.join(out, f), "w", encoding="utf-8").write(t)
+    js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    if V.get("zeme"): V["zeme"] = url(V["zeme"])
+    for k, q in (V.get("vrstvy") or {}).items():
+        if q.get("obrazek"):
+            q["soubor"] = f"vrstva_{k}.js"; zapis(q["soubor"], f"(window.VES_VRSTVY??={{}})[{js(k)}]={js(url(q.pop('obrazek')))};\n")
+    e = html.escape; z = V.get("zpet")
+    pole = dict(nazev=e(V["nazev"]), uvod=e(V.get("uvod", "Otáčejte tažením, přibližujte kolečkem nebo dvěma prsty. Klikněte na dům.")),
+                zpet=f'<p class="zpet"><a href="{e(z["url"])}">← {e(z["text"])}</a></p>' if z else "",
+                vysvetleni="\n".join(f"<p>{e(t)}</p>" for t in V.get("vysvetleni", VYSVETLENI)))
+    h = open(os.path.join(zde, "index.html"), encoding="utf-8").read()
+    for k, v in pole.items(): h = h.replace("{{" + k + "}}", v)
+    zapis("index.html", h); zapis("ves_data.js", "window.VES=" + js(V) + ";\n")
+    for f in ("prohlizec.js", "three_LICENSE.txt"): shutil.copy(os.path.join(zde, "dist", f), out)
+    print(f"{V['nazev']}: {len(V['stavby'])} staveb, {out}/index.html")
+
+if __name__ == "__main__": main()

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{nazev}}</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--papir:#f3ecdf;--inkoust:#3d3226;--tise:#6d5d4a;--cara:#cdbfa6;--karta:#fbf7eee8;--nase:#a4511f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--papir);color:var(--inkoust);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh}
+header{padding:14px 20px 8px}
+h1{font:600 1.45rem/1.2 Georgia,"Times New Roman",serif;margin:0;text-wrap:balance}
+.zpet a{color:var(--nase)}
+header p{margin:3px 0 0;color:var(--tise);font-size:.95rem}
+.scena{position:relative;flex:1;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#f8f2e6,#eadfcb)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+canvas:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--nase);outline-offset:-3px}
+#popisky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cislo{position:absolute;left:0;top:0;visibility:hidden;min-width:24px;padding:1px 6px;text-align:center;font-size:.8rem;font-weight:600;line-height:1.35;background:var(--karta);border:1px solid var(--cara);border-radius:4px;white-space:nowrap}
+.cislo.nase{background:var(--nase);border-color:var(--nase);color:#fff}
+.cislo.misto{white-space:normal;width:178px;padding:3px 8px;border-color:var(--nase);color:#7c3a12}
+#stav{position:absolute;inset:auto 0 45% 0;margin:auto;width:max-content;max-width:86%;padding:8px 14px;background:var(--karta);border:1px solid var(--cara);border-radius:6px;text-align:center}
+#stav[hidden]{display:none}
+.bez-modelu .scena{background:url(ves_celek.jpg) center/cover}
+.bez-modelu canvas,.bez-modelu #popisky{display:none}
+.bez-modelu #stav{inset:auto 0 12px 0}
+nav{display:flex;flex-wrap:wrap;gap:8px 28px;padding:10px 20px;border-top:1px solid var(--cara)}
+nav div{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:.95rem;min-height:44px;padding:8px 14px;color:var(--inkoust);background:#fbf7ee;border:1px solid var(--cara);border-radius:6px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--tise)}
+button[aria-pressed=true]{background:var(--inkoust);border-color:var(--inkoust);color:#fbf7ee}
+details{padding:0 20px 10px;color:var(--tise);font-size:.88rem}
+summary{cursor:pointer;padding:6px 0;width:max-content;max-width:100%}
+details p{margin:0 0 6px;max-width:80ch}
+@media(max-width:600px){header{padding:10px 14px 6px}h1{font-size:1.2rem}header p{font-size:.86rem}nav{padding:8px 14px;gap:8px}nav div{display:grid;grid-template-columns:1fr 1fr;width:100%}button{padding:6px 8px;font-size:.9rem}details{padding:0 14px 6px;max-height:40dvh;overflow:auto}}
+[hidden]{display:none!important}
+#krajina{position:absolute;left:14px;top:12px;max-width:min(330px,calc(100% - 28px))}
+#vrstvy{display:flex;width:max-content;max-width:100%;border:1px solid var(--cara);border-radius:6px;overflow:hidden;background:#fbf7ee}
+#vrstvy button{border:0;border-radius:0;border-left:1px solid var(--cara)}
+#vrstvy button:first-child{border-left:0}
+#prolnuti{margin-top:8px;padding:6px 12px 8px;background:var(--karta);border:1px solid var(--cara);border-radius:6px;font-size:.85rem}
+#prolnuti label{display:flex;align-items:center;gap:10px}
+#prolnuti input{flex:1;min-width:0;height:32px;accent-color:var(--nase)}
+#prolnuti p{margin:0;color:var(--tise)}
+#karta{position:absolute;right:14px;top:12px;width:min(320px,calc(100% - 28px));padding:12px 16px;background:#fbf7eef5;border:1px solid var(--cara);border-radius:6px;font-size:.95rem}
+#karta h2{font:600 1.15rem/1.25 Georgia,"Times New Roman",serif;margin:0 40px 6px 0}
+#karta p{margin:0 0 6px}
+#karta .tise{color:var(--tise);font-size:.85rem}
+#karta a{color:var(--nase)}
+#karta .zavrit{position:absolute;right:4px;top:4px;width:44px;padding:0;border:0;background:none;font-size:1.4rem;line-height:1}
+@media(max-width:600px){#karta{top:auto;bottom:10px;right:10px;width:calc(100% - 20px);font-size:.9rem}#krajina{left:10px;top:10px;max-width:calc(100% - 20px)}}
+</style>
+</head>
+<body>
+<header>
+{{zpet}}
+<h1>{{nazev}}</h1>
+<p>{{uvod}}</p>
+</header>
+<div class="scena">
+<canvas id="plocha" tabindex="0" aria-label="Trojrozměrný model: {{nazev}}"></canvas>
+<div id="popisky" aria-hidden="true"></div>
+<div id="krajina" hidden>
+<div id="vrstvy" role="group" aria-label="Co ukázat"></div>
+<div id="prolnuti" hidden><label><span id="podilod"></span><input id="podil" type="range" min="0" max="100" value="0" aria-label="Prolnutí"><span>vše</span></label><p id="vrstvatext"></p></div>
+</div>
+<div id="karta" role="status" hidden></div>
+<div id="stav" role="status">Načítám model…</div>
+</div>
+<nav aria-label="Ovládání modelu"><div id="pohledy"></div><div id="volby"></div></nav>
+<details>
+<summary>Co je z mapy a co je domyšlené</summary>
+{{vysvetleni}}
+</details>
+<script src="ves_data.js" defer></script>
+<script src="prohlizec.js" defer></script>
+</body>
+</html>

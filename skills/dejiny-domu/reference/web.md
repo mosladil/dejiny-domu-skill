@@ -94,6 +94,10 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   složku `doplnky/`. Úpravy souborů šablony v projektu s gitem sloučí s novou šablonou a smazané nevrátí (stará
   verze jde do zálohy); konflikty vypíše a v souboru je označí `<<<<<<<`/`>>>>>>>`, vyřeš je před sestavením webu.
   Bez gitu (nebo poprvé po zavedení slučování) soubor šablony přepíše a úpravu je třeba převzít ze zálohy.
+- **3D model vsi:** stránka, na které jde otáčet vsí podle stabilního katastru a prolnout ji se starou mapou a dneškem.
+  Nabídni ho, až je web hotový a uživatel chce ukázat celou ves: půdorysy a čísla domů se musí přečíst z mapy a ověřit,
+  to je hlavní práce. Návod `model3d/README.md` ve složce skillu; `python3 -I SKILL_DIR/model3d/sestav.py <složka
+  s ves.json> web/public/model`, na web odkaz z doplňku (`obec`, `dum`).
 - **Vlastní stránka v menu:** `menu.navic` ve `web.json`, např. `[{"url": "/sousede/", "nazev": "Sousedé",
   "skupina": 1}]` (skupina 1–3 zleva, položka jde na konec skupiny). Adresa jen `/…` (stránka tohoto webu);
   jinou export odmítne. Data si stránka načte sama, např.

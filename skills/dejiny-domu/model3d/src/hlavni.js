@@ -1,0 +1,140 @@
+// Prohlížeč modelu vsi. Data jsou v window.VES (ves_data.js, vyrobí sestav.py), velké obrázky vrstev se načtou až na kliknutí.
+import { AmbientLight, DirectionalLight, HemisphereLight, MathUtils, PCFShadowMap, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import { ovladani } from './ovladani.js';
+import { obrazek, postavVes, rohy } from './model.js';
+import { namaluj } from './namaluj.js';
+
+const P = window.VES, RAD = Math.PI / 180;
+const el = (id) => document.getElementById(id), uzel = (t, trida, text) => { const d = document.createElement(t); if (trida) d.className = trida; if (text !== undefined) d.textContent = text; return d; };
+const plocha = el('plocha'), popisky = el('popisky'), stav = el('stav'), karta = el('karta');
+const v3 = (p, z = 0) => new Vector3(p[0], p[2] + z, -p[1]);            // data: x východ, y sever, z výška -> three.js
+const klid = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hlaska = (t) => { stav.hidden = !t; stav.textContent = t ?? ''; };
+const chyba = (t) => { hlaska(t); document.body.classList.add('bez-modelu'); };
+
+let r;
+try { r = new WebGLRenderer({ canvas: plocha, antialias: true, alpha: true }); }
+catch { chyba('Prohlížeč neumí 3D zobrazení (WebGL). Místo modelu vidíte obrázek.'); throw new Error('WebGL není k dispozici'); }
+r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false;
+const D = P.teren.sirka, sc = new Scene(); sc.add(new HemisphereLight(0xe9f0fa, 0xcfc3a6, 1.75), new AmbientLight(0xffffff, .25));
+const sl = new DirectionalLight(0xfff3de, 2.7), sm = D * .6; sl.position.set(-560, 520, 230); sl.castShadow = true;
+Object.assign(sl.shadow.camera, { left: -sm, right: sm, top: sm, bottom: -sm, near: 50, far: 1500 }); sl.shadow.mapSize.set(4096, 4096); sl.shadow.bias = -.0006; sl.shadow.normalBias = .35; sc.add(sl);
+const kam = new PerspectiveCamera(30, 1, 2, 5000);
+const odznac = () => document.querySelectorAll('[data-pohled]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+const ov = ovladani(kam, plocha, { klid, mez: D * .47, daleko: D * 2.5, zmena: () => kresli(), zacatek: () => { anim = null; odznac(); }, tuk });
+let model = null, anim = null, ceka = false, prol = null;
+
+// ---------- pohledy: cíl, odkud (azimut od severu), výška nad obzorem, vzdálenost, šířka záběru
+function pohled(k, hned) {
+  const p = P.pohledy[k], c = v3(p.c), a = p.a * RAD, e = p.e * RAD, sir = 2 * Math.tan(kam.fov * RAD / 2) * kam.aspect, d = Math.min(Math.max(p.d, p.s / sir), D * 2.36);
+  const z = c.clone().add(new Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).multiplyScalar(d));
+  document.querySelectorAll('[data-pohled]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.pohled === k)); ov.stop();
+  if (hned || klid) { anim = null; ov.nastav(z, c); } else anim = { t0: performance.now(), z0: kam.position.clone(), c0: ov.stred(), z, c };
+  kresli();
+}
+function kresli() { if (!ceka) { ceka = true; requestAnimationFrame(snimek); } }
+const mekce = (q) => q * q * (3 - 2 * q);
+function snimek(t) {
+  ceka = false;
+  if (anim) {
+    const q = MathUtils.clamp((t - anim.t0) / 1100, 0, 1), s = mekce(q), p = new Vector3().lerpVectors(anim.z0, anim.z, s); p.y += Math.sin(Math.PI * s) * anim.z0.distanceTo(anim.z) * .08;
+    ov.nastav(p, new Vector3().lerpVectors(anim.c0, anim.c, s)); if (q >= 1) anim = null;
+  }
+  if (prol) { const q = MathUtils.clamp((t - prol.t0) / 700, 0, 1), konec = prol.konec; nastavPodil(MathUtils.lerp(prol.z, prol.k, mekce(q))); if (q >= 1) { prol = null; konec?.(); } }
+  const hnulo = ov.krok(); r.render(sc, kam); umisti();
+  if (anim || prol || hnulo) kresli();
+}
+function velikost() { const w = plocha.parentElement.clientWidth, h = plocha.parentElement.clientHeight; r.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); kresli(); }
+addEventListener('resize', velikost);
+
+// ---------- popisky; číslo hlavního domu je vidět pořád
+let znacky = [], cislaZap = false, staraZap = false, stara = null; const w = new Vector3();
+function popis() {
+  const hlavni = (k) => k.find((b) => b.druh === 'obytná') ?? k.reduce((a, b) => (b.dily[0].L * b.dily[0].W > a.dily[0].L * a.dily[0].W ? b : a));
+  znacky = [...new Set(P.stavby.map((b) => b.cp))].map((cp) => {
+    const k = P.stavby.filter((b) => b.cp === cp), d = hlavni(k).dily[0], o = uzel('span', 'cislo' + (cp === P.nase ? ' nase' : ''), cp + (k.some((b) => b.jiste) ? '' : '?'));
+    popisky.append(o); return { d: o, p: v3([...d.c, d.zmax + 5.1 + d.W / 2]), nase: cp === P.nase };
+  }).sort((a, b) => b.nase - a.nase);
+  if (P.misto) { const o = uzel('span', 'cislo misto', P.misto.text); popisky.append(o); stara = { d: o, p: v3(P.misto.p, 5) }; }
+}
+function umisti() {
+  const W = plocha.clientWidth, H = plocha.clientHeight, plno = [];
+  const dej = (o, zap, pul, vys) => {
+    w.copy(o.p).project(kam); let x = (w.x + 1) / 2 * W; const y = (1 - w.y) / 2 * H;
+    const vid = zap && w.z < 1 && x > 12 && x < W - 12 && y > 28 && y < H - 10 && !plno.some((q) => Math.abs(q[0] - x) < q[2] + pul && Math.abs(q[1] - y) < q[3] + vys);
+    if (vid && o === stara) x = MathUtils.clamp(x, pul, W - pul);
+    o.d.style.visibility = vid ? 'visible' : 'hidden'; if (vid) { plno.push([x, y, pul, vys]); o.d.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`; }
+  };
+  if (stara) dej(stara, staraZap, 95, 26);
+  for (const z of znacky) dej(z, cislaZap || z.nase, 13, 12);
+}
+
+// ---------- vrstvy: ves v daném roce / stará mapa / dnešek
+const nacti = (src) => new Promise((ok, ne) => { const s = uzel('script'); s.src = src; s.onload = ok; s.onerror = () => ne(new Error(src)); document.head.append(s); });
+const obr = {}; let vrstva = 'model', podil = 0, poradi = 0;
+async function textura(k) {
+  if (!obr[k]) { const q = P.vrstvy[k]; if (q.soubor) { await nacti(q.soubor); obr[k] = await obrazek(window.VES_VRSTVY[k]); } else obr[k] = q.kresba ? namaluj(P, q.kresba) : null; }
+  return obr[k];
+}
+function nastavPodil(k) { podil = k; el('podil').value = Math.round(k * 100); if (model.prolni(k, !!P.vrstvy[vrstva]?.budovy)) r.shadowMap.needsUpdate = true; kresli(); }
+function plynule(k, konec) { if (klid) { nastavPodil(k); konec?.(); } else { prol = { t0: performance.now(), z: podil, k, konec }; kresli(); } }
+async function prepni(k) {
+  const ja = ++poradi; prol = null; zavri(); document.querySelectorAll('[data-vrstva]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.vrstva === k)); el('prolnuti').hidden = k === 'model';
+  if (k === 'model') { plynule(0, () => { vrstva = 'model'; }); return; }
+  const q = P.vrstvy[k]; el('vrstvatext').textContent = q.popis;
+  try { hlaska('Načítám obrázek…'); const t = await textura(k); if (ja !== poradi) return; hlaska(); if (podil > .02) nastavPodil(0); vrstva = k; model.vrstva(t); plynule(1); }
+  catch (e) { console.error(e); if (ja === poradi) { await prepni('model'); hlaska('Obrázek se nepodařilo načíst.'); setTimeout(() => hlaska(), 4000); } }
+}
+el('podil').addEventListener('input', (e) => { prol = null; nastavPodil(e.target.value / 100); });
+
+// ---------- kliknutí na dům
+const uvnitr = (x, y, p) => { let a = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) a = !a; return a; };
+const vBudove = (x, y, b) => uvnitr(x, y, b.p) && !(b.diry ?? []).some((q) => uvnitr(x, y, q));
+function dnesNa(st) {                                                  // které dnešní budovy leží na půdorysu staré stavby
+  const n = new Map(); let vse = 0;
+  for (const d of st.dily) for (let i = -9; i <= 9; i += 2) for (let j = -9; j <= 9; j += 2) { vse++; const x = d.c[0] + d.u[0] * i / 20 * d.L + d.v[0] * j / 20 * d.W, y = d.c[1] + d.u[1] * i / 20 * d.L + d.v[1] * j / 20 * d.W; for (const b of P.dnes) if (vBudove(x, y, b)) n.set(b, (n.get(b) ?? 0) + 1); }
+  return [...n].map(([b, k]) => ({ b, k: k / vse })).filter((q) => q.k > .15).sort((a, b) => b.k - a.k);
+}
+const dnesJmeno = (b) => (b.cp ? `dům ${b.evid ? 'číslo evidenční' : 'číslo popisné'} ${b.cp}` : 'budova bez čísla');
+const DRUH = { obytná: 'Obytný dům', stodola: 'Stodola', hospodářská: 'Hospodářská stavba', malá: 'Malá stavba' };
+const staveb = (n) => (n === 1 ? '1 další stavba' : n < 5 ? `${n} další stavby` : `${n} dalších staveb`), m = (v) => Math.round(v);
+function ukazKartu(nadpis, radky, odkaz) {
+  karta.replaceChildren(); const x = uzel('button', 'zavrit', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Zavřít'); x.addEventListener('click', zavri);
+  karta.append(x, uzel('h2', '', nadpis), ...radky.map(([t, tr]) => uzel('p', tr, t))); if (odkaz) { const a = uzel('a', '', odkaz.text); a.href = odkaz.url; const p = uzel('p'); p.append(a); karta.append(p); } karta.hidden = false;
+}
+function zavri() { karta.hidden = true; model?.zvyrazni([], new Set()); kresli(); }
+const rc = new Raycaster();
+function tuk(x, y) {
+  if (!model) return; rc.setFromCamera(new Vector2(x / plocha.clientWidth * 2 - 1, 1 - y / plocha.clientHeight * 2), kam);
+  const nove = podil >= .5 && P.vrstvy[vrstva]?.budovy, h = rc.intersectObjects(nove ? model.dnesni : model.domy, false)[0]; if (!h) { zavri(); return; }
+  const id = h.object.userData.kdo[h.faceIndex];
+  if (nove) {
+    const b = P.dnes.find((q) => q.id === id), drive = P.stavby.filter((s) => dnesNa(s).some((q) => q.b === b)), cp = [...new Set(drive.map((s) => s.cp))]; model.zvyrazni(model.dnesni, new Set([id]));
+    ukazKartu(b.cp ? `Dnešní ${dnesJmeno(b)}` : 'Dnešní budova bez čísla', [[cp.length ? `Částečně stojí na místě, kde v roce ${P.rok} byla stavba patřící k číslu ${cp.join(', ')}. Jestli je to tatáž stavba, z mapy nepoznáme.` : `V roce ${P.rok} na tomto místě žádná stavba nebyla.`], ['Obrys je z dnešního katastru, výška je odhad.', 'tise']]); kresli(); return;
+  }
+  const s = P.stavby.find((q) => q.id === id), k = P.stavby.filter((q) => q.cp === s.cp), d = s.dily[0]; model.zvyrazni(model.domy, new Set(k.map((q) => q.id)));
+  const radky = [[`${DRUH[s.druh]}, ${s.material === 'zdivo' ? 'zděná stavba' : 'dřevěná stavba'}, asi ${m(d.L)} × ${m(d.W)} m.${k.length > 1 ? ` K číslu patří ještě ${staveb(k.length - 1)}.` : ''}`]];
+  if (!s.jiste) radky.push(['Číslo domu je nejisté.']);
+  if (P.dnes) { const n = dnesNa(s); radky.push([n.length ? `Dnes na tomto místě stojí ${n.slice(0, 2).map((q) => dnesJmeno(q.b)).join(' a ')}. Jestli jde o tutéž stavbu, z mapy nepoznáme.` : 'Dnes na tomto místě žádná budova nestojí.']); }
+  const info = P.domy?.[s.cp]; if (info?.text) radky.unshift([info.text]);
+  radky.push(['Z mapy je půdorys a materiál. Účel stavby, výška a střecha jsou odhad.', 'tise']); ukazKartu(`Číslo ${s.cp}`, radky, info?.odkaz); kresli();
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape') zavri(); });
+
+// ---------- tlačítka podle dat
+const tlacitko = (kam_, text, data, f) => { const b = uzel('button', '', text); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); Object.assign(b.dataset, data); b.addEventListener('click', () => f(b)); kam_.append(b); return b; };
+for (const [k, p] of Object.entries(P.pohledy)) tlacitko(el('pohledy'), p.nazev, { pohled: k }, () => { if (P.misto?.pohled === k && !staraZap) znackaB.click(); pohled(k); });
+tlacitko(el('volby'), 'Čísla domů', { volba: 'cisla' }, (b) => { cislaZap = !cislaZap; b.setAttribute('aria-pressed', cislaZap); kresli(); });
+const znackaB = P.misto && tlacitko(el('volby'), P.misto.tlacitko, { volba: 'misto' }, (b) => { staraZap = !staraZap; b.setAttribute('aria-pressed', staraZap); if (model) model.znacka.visible = staraZap; kresli(); });
+if (P.vrstvy) { for (const [k, q] of [['model', { nazev: `Rok ${P.rok}` }], ...Object.entries(P.vrstvy)]) tlacitko(el('vrstvy'), q.nazev, { vrstva: k }, () => model && prepni(k)); document.querySelector('[data-vrstva=model]').setAttribute('aria-pressed', 'true'); el('podilod').textContent = P.rok; el('krajina').hidden = false; }
+
+velikost(); pohled(Object.keys(P.pohledy)[0], true);
+postavVes(P).then((q) => { model = q; sc.add(q.skupina); ov.teren(q.vyska); if (q.znacka) q.znacka.visible = staraZap; popis(); r.shadowMap.needsUpdate = true; hlaska(); document.body.dataset.hotovo = '1'; kresli(); })
+  .catch((e) => { console.error(e); chyba('Model se nepodařilo postavit. Místo něj vidíte obrázek.'); });
+
+// jen pro testy (adresa s #test): bod země pod místem na obrazovce a zpět
+if (location.hash === '#test') {
+  const R = () => plocha.getBoundingClientRect(), naObr = (p) => { const q = new Vector3(...p).project(kam); return [(q.x + 1) / 2 * plocha.clientWidth + R().left, (1 - q.y) / 2 * plocha.clientHeight + R().top]; };
+  window.TEST = { zem: (x, y) => ov.zem(x - R().left, y - R().top)?.toArray(), naObr, dum: (id, dnes) => { const b = (dnes ? P.dnes : P.stavby).find((q) => q.id === id), [x, y] = dnes ? b.p.reduce((a, q) => [a[0] + q[0] / b.p.length, a[1] + q[1] / b.p.length], [0, 0]) : b.dily[0].c; return naObr([x, model.vyska(x, -y) + 3, -y]); } };
+}

@@ -1,0 +1,12 @@
+// Vyfotí model v bezhlavém Chromu: node foto.mjs <adresa foto.html> <složka> [názvy]
+import { spawn } from 'node:child_process'; import { writeFileSync, mkdtempSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os';
+const [url, out, ...jen] = process.argv.slice(2), port = 9391, prof = mkdtempSync(tmpdir() + '/foto3d-'), cekej = (ms) => new Promise((r) => setTimeout(r, ms));
+const ch = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--no-first-run', '--use-angle=metal', '--disable-background-networking', 'about:blank'], { stdio: 'ignore' });
+let t; for (let i = 0; i < 60 && !t; i++) { await cekej(250); try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((q) => q.type === 'page'); } catch {} }
+const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => ws.onopen = r); let id = 0; const ck = new Map();
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) ck.get(d.id)(d.result ?? d.error); else if (d.method === 'Runtime.exceptionThrown') console.log('VÝJIMKA', d.params.exceptionDetails.exception?.description); else if (d.method === 'Runtime.consoleAPICalled') console.log(d.params.type, ...d.params.args.map((a) => a.value ?? a.description)); };
+const c = (method, params = {}) => new Promise((r) => { ck.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+const js = async (e) => { const q = await c('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (q.exceptionDetails) console.log('CHYBA', q.exceptionDetails.exception?.description); return q.result?.value; };
+await c('Runtime.enable'); await c('Page.enable'); await c('Page.navigate', { url }); for (let i = 0; i < 80 && !(await js('document.body?.dataset.hotovo')); i++) await cekej(250);
+const Z = await js('window.VES.fotky ?? Object.fromEntries(Object.entries(window.VES.pohledy).map(([k, p], i) => [i ? k : \'celek\', { ...p, fov: 42, w: 1800, h: 1125 }]))'); let chyb = 0; for (const k of jen.length ? jen : Object.keys(Z)) { const t0 = Date.now(), u = await js(`vyfot(${JSON.stringify(Z[k])})`); if (!u) { chyb++; continue; } const b = Buffer.from(u.split(',')[1], 'base64'); writeFileSync(`${out}/ves_${k}.jpg`, b); console.log(k, b.length, Date.now() - t0, 'ms'); }
+ws.close(); ch.kill(); await cekej(500); rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); process.exit(chyb);
