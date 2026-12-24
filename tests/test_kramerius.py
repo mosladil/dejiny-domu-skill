@@ -83,6 +83,8 @@ class JinaKnihovnaTest(unittest.TestCase):
             self.dotazy.append(url)
             for zacatek, o in odpovedi:
                 if url.startswith(zacatek):
+                    if o == 403:   # jako ve skutečnosti: neveřejnou položku hlásí omezovač, ne HTTPError
+                        kramerius.slusne.posoudit(url.split("/")[2], "dotaz", 403, adresa=url)
                     if isinstance(o, int):
                         raise urllib.error.HTTPError(url, o, "x", {}, None)
                     return o if isinstance(o, bytes) else json.dumps(o).encode()
@@ -144,6 +146,10 @@ class JinaKnihovnaTest(unittest.TestCase):
         with self.assertRaises(SystemExit) as konec:
             self.spust(kramerius.text, pid)
         self.assertIn("ani NK", str(konec.exception))
+        self.nahrad(nikdo + [(kramerius.NK_API, 403)])
+        with self.assertRaises(SystemExit) as konec:
+            self.spust(kramerius.text, pid)
+        self.assertIn("není veřejný", str(konec.exception))
 
     def test_text_strana_bez_ocr(self):   # veřejná strana, kterou OCR nikdo nemá: 404 není „neveřejná“
         pid = STRANKA["pid"]

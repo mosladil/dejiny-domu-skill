@@ -197,12 +197,14 @@ def text(pid, vzor=None):
         try:
             t = re.sub(r"\s+", " ", dekoduj(get(adresa)))
             break
+        except slusne.Neverejna:
+            kody.add(403)
         except urllib.error.HTTPError as e:
-            if e.code not in (403, 404):
+            if e.code != 404:
                 raise
-            kody.add(e.code)
+            kody.add(404)
     else:
-        if not api:   # neveřejnou položku (403) ohlásí už slusne.py, sem dojde jen 404
+        if not api and kody == {404}:
             sys.exit(f"{pid}: stránku nemá ČDK ani {', '.join(MIMO_CDK)}, ani NK (nebo ČDK neodpovídá)")
         if kody == {404}:
             sys.exit(f"{pid}: stránka nemá OCR text (HTTP 404), přečíst jde jen obrázek")

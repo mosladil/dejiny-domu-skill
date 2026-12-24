@@ -32,7 +32,7 @@ Kde něco nevíš jistě (adresa portálu, co je digitalizované), ověř to. Co
 | 1651 | soupis poddaných podle víry (**jen Čechy**) | domácnosti s věkem, ale **ne vždy úplné**: děti někde všechny, jinde až od ~1 roku nebo od ~10 let (podle panství), věk zaokrouhlený | edice po krajích |
 | 1400–1700 | urbáře | povinnosti a platy jednotlivých usedlostí | fond velkostatku v SOA, edice |
 | pravěk–novověk | archeologické výzkumy a nálezy (AMČR) | starší fáze osídlení, zaniklé stavby, středověké jádro vsi; u běžné chalupy často nic | Digitální archiv AMČR (digiarchiv.aiscr.cz), hledej podle katastru; jen nekomerčně (`podminky.md`). Nejdřív `pamatky.py uan "Osada čp"`: leží dům na území s nálezy (ÚAN I prokázané, II předpokládané) a jak se území jmenuje – podle názvu pak hledej v AMČR; majiteli k tomu, že výkopy musí předem ohlásit archeologům |
-| 1914–1918, 1939–1945 | pomníky padlých, válečné hroby, evidence padlých | jména mužů z obce, kteří padli, s rokem narození a smrti; u padlých v 1. sv. válce útvar, místo smrti a domovská obec. Shoda s obyvatelem domu podle jména a věku | `valecne_hroby.py obec "Obec"`, `padli <Příjmení> --obec X` |
+| 1914–1918, 1939–1945 | pomníky padlých, válečné hroby, evidence padlých | jména mužů z obce, kteří padli, s rokem narození a smrti; u padlých v 1. sv. válce útvar, místo smrti a domovská obec. Shoda s obyvatelem domu podle jména a věku | `valecne_hroby.py obec "Obec"`, `padli <Příjmení> --obec X`; podle místa narození a vojáky v zahraničí 1939–1945 databáze VÚA v prohlížeči (`portaly.md` → Vojáci 1914–1945) |
 | 1941–1945 | oběti nacismu (Databáze obětí, holocaust.cz) | deportovaní Židé (a Romové z Let) s adresou v protektorátu, transporty a osudem; přesné adresy hlavně v Praze, jinde obec | `obeti.py ulice "Ulice" --cislo N` (dnešní i staré názvy a čísla); souhlas s podmínkami potvrdí uživatel sám |
 | vše | Památkový katalog NPÚ (památky i evidované objekty bez ochrany) | vznik a stavební vývoj, popis, literatura, odkazy na fotky a plány NPÚ | pamatkovykatalog.cz hledá uživatel v prohlížeči (robots.txt zakazuje AI, `portaly.md`); dům v katalogu chybět smí. Fotky obce i mimo katalog MIS, plány a stavebněhistorické průzkumy Carmen (obojí ručně, `portaly.md`) |
 | 1700–1990 | průmyslové a technické stavby (Industriální topografie VCPD FA ČVUT) | mlýn, pivovar, cihelna, továrna: datace, majitelé firmy, přestavby, zánik, literatura | `industrial.py "Obec"`, `detail <id>`; jen vybrané stavby, chybět smí |
@@ -72,8 +72,14 @@ Osvědčené pořadí:
 4. **Adresáře živností** (Obchodní a průmyslový adresář Čech, Moravy a Slezska 1905 – volně v Krameriu NK, hlavně
    firmy ve městech; Adresář Republiky československé 1927–1938, Adresář Prahy 1936, Adressbuch des Protektorates 1939,
    telefonní seznamy 1950; Brno: adresáře města 1779–1946 v PDF, `portaly.md` → Archiv města Brna) – obchody v přízemí, řemeslníci, lékaři. Řazené podle oborů – hlavička stránky řekne obor.
+   **Praha navíc** veřejně v Městské knihovně v Praze (NK je nemá, hledání v NK je mine):
+   `kramerius.py 'text_ocr:"Dlouhá 12"' --knihovna mlp`. Pražský adresář 1937–1938 (obyvatelé podle příjmení
+   s povoláním a adresou: hledej všechny adresy domu z té doby), Odborový telefonní seznam 1948–1949 (obchody a firmy),
+   Věstník hlavního města Prahy (ohlášené živnosti s čp., stavební povolení viz bod 5).
 5. **Stavební povolení a soutěže:** Stavitelské listy (rubrika „Kde se bude stavěti?“ – stavebník, pozemek, počet pater),
    inzeráty „zadá práce na stavbu…“ v denících (Právo lidu, Národní listy). Stavebníkem bývá družstvo, stavitel nebo firma.
+   Praha: Věstník hlavního města Prahy (`--knihovna mlp`, rubrika „Podle řádu stavebního povoleny“) – stavebník, číslo
+   katastrální a ulice, bez čp.: dům urči podle parcely na staré mapě, jinak je stavebník jen pravděpodobný.
 6. **Ročenky a seznamy členů spolků a zaměstnanců** (s adresami) – bydliště konkrétních lidí po letech; stejná osoba
    ve dvou ročnících s jinou adresou domu = **vodítko** k přečíslování, ne doklad (mohla se přestěhovat).
 7. **Družstva:** jubilejní sborníky („Dílo družstevní svépomoci“ 1933), výroční brožury – počty domů, sídlo, fotky.
@@ -90,6 +96,9 @@ Osvědčené pořadí:
    požádá on. Praha: PVK, žádost „Poskytnutí kopie z dokumentace přípojky“ na vyjadrovaciportal.cz, jen co
    bylo předáno do archivu PVK (od kdy, neuvádí), zpoplatněno podle ceníku PVK. Jinde se ptej místní vodárny.
    Starší plány stokové sítě a kanalizačních přípojek mívá archiv města (Praha: AHMP, technické fondy).
+11. **Osudy obyvatel za války**, jakmile znáš lidi z let 1930–1945: všechny tehdejší adresy domu v Databázi obětí
+   (`obeti.py`), příjmení v databázi vojáků VÚA (`portaly.md` → Vojáci 1914–1945). Proč: adresáře o osudu lidí mlčí
+   a dům pak vypadá, jako by se v něm za války nic nestalo. Shoda jména bez adresy je jen „nejspíš“.
 Většina tisku 1900–1990 je v Krameriu NK **neveřejná, ale v režimu DNNT** – čitelná z domova po přihlášení
 (`portaly.md` → DNNT, nástroj `dnnt.py`: hledání, úryvky, hromadné čtení, `adresa` najde i rozdělená slova).
 Bez přihlášení vidíš jen úryvky ve vyhledávání.

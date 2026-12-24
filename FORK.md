@@ -1,6 +1,6 @@
 # Fork mosladil/dejiny-domu-skill
 
-Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.21.0). Navíc jsou v něm úpravy
+Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.22.0). Navíc jsou v něm úpravy
 pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze forku: `<verze vzohy>+mos.<N>` (soubor
 `skills/dejiny-domu/VERZE`).
 
@@ -33,6 +33,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.22.0+mos.1 | 24. 12. 2026 | sloučený originál 0.22.0 a vývoj po něm (do `5d0a995`): databáze vojáků VÚA, osudy obyvatel za války, pražské tituly Městské knihovny, neveřejná strana Krameria nezastaví celou dávku; vlastní úpravy beze změny |
 | 0.21.0+mos.7 | 24. 12. 2026 | Ves ve 3D: karta domu se otevře i kliknutím na číslo domu |
 | 0.21.0+mos.6 | 24. 12. 2026 | Ves ve 3D: modul `model3d/` s ukázkovou vsí, návodem a testem, oddíl v README |
 | 0.21.0+mos.5 | 24. 12. 2026 | Méně míst s mapou: volba `mapa_v_obci` přesune mapu na stránku obce a zruší ji v menu, stránka Staré mapy může mít jiný název, doplňky webu jdou vložit i na stránku obce. Bez nastavení se nic nemění |

@@ -80,7 +80,8 @@ ROBOTS_PLATNOST = 24 * 3600
 PRIPONA = re.compile(r"\.(jpe?g|png|gif|webp|tiff?|jp2|dzi)$", re.I)   # jen v cestě: MZA má stránku knihy na …?image=…jp2
 OBRAZEK = re.compile(r"_files/|iipsrv|IIIF=|Deepzoom=|ximage|zoomify|"
                      r"TileGroup|ImageProperties\.xml|isrv\d*\.cgi|/full/|default\.jpg|/image/|mrimage|/tiles?/|"
-                     r"/referencedfiles/", re.I)   # ARON: celý sken jedním požadavkem
+                     r"/referencedfiles/|"   # ARON: celý sken jedním požadavkem
+                     r"/items/[^/]+/image\b", re.I)   # Kramerius 7: sken strany
 
 
 MAX_DLAZDIC = 3000   # jeden snímek v plném rozlišení má nejvýš stovky dlaždic; víc = chybná odpověď serveru
@@ -90,6 +91,10 @@ def strop_dlazdic(pocet, kde):
     """Skončí dřív, než nástroj začne stahovat nesmyslně velký snímek (server poslal špatné rozměry)."""
     if pocet > MAX_DLAZDIC:
         sys.exit(f"{kde}: snímek by měl {pocet} dlaždic (strop {MAX_DLAZDIC}) – server poslal nečekané rozměry, nic nestahuji.")
+
+
+class Neverejna(SystemExit):   # jedna neveřejná položka: dávka ji smí zachytit a pokračovat další
+    pass
 
 
 class Zablokovano(SystemExit):   # SystemExit: nástroje chytají OSError/Exception – tohle jim neproklouzne do opakování
@@ -373,8 +378,8 @@ def posoudit(host, co, kod, retry_after=None, adresa=""):
             pass
         return
     if kod == 403 and POLOZKA.search(urllib.parse.urlsplit(adresa).path):
-        raise SystemExit(f"{host}: položka není veřejná (HTTP 403, licence nejspíš „jen v knihovně“) – {adresa}. "
-                         "Bez blokace webu; tuhle položku znovu nezkoušej, otevři ji v prohlížeči.")
+        raise Neverejna(f"{host}: položka není veřejná (HTTP 403, licence nejspíš „jen v knihovně“) – {adresa}. "
+                        "Bez blokace webu; tuhle položku znovu nezkoušej, otevři ji v prohlížeči.")
     if kod == 403 and co == "dotaz" and not _byl_uspech(host):
         raise SystemExit(f"{host} odmítl dotaz (HTTP 403) – buď chybí prohlížečový User-Agent / stránka není veřejná, "
                          "nebo web zablokoval IP adresu (v prohlížeči „Sorry, you have been blocked“ → vypni VPN nebo "

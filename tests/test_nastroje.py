@@ -1392,13 +1392,12 @@ dnnt.hledej(["text_ocr:Saubernitz", "--od", "1920", "--do", "1945"])
         os.makedirs(self.path("pracovni", "dnnt"), exist_ok=True)
         with open(self.path("pracovni", "dnnt", "s.tsv"), "w", encoding="utf-8") as f:
             f.write("pid\tdatum\tstrana\tpristup\ttitul\tverejne\tknihovna\n"
-                    "uuid:dnnt-shoda\t1932\t48\tDNNT\tAdresář Brna\tuuid:mzk-kopie\tmzk\n"
-                    "uuid:dnnt-jen-nk\t1933\t50\tDNNT\tAdresář Brna\t\t\n")
+                    "uuid:dnnt-jen-nk\t1933\t50\tDNNT\tAdresář Brna\t\t\n"   # před veřejnou: nesmí ukončit dávku
+                    "uuid:dnnt-shoda\t1932\t48\tDNNT\tAdresář Brna\tuuid:mzk-kopie\tmzk\n")
         kod = """
-import urllib.error
 def get(url):
-    if "dnnt-jen-nk" in url:
-        raise urllib.error.HTTPError(url, 403, "zakázáno", {}, None)
+    if "dnnt-jen-nk" in url:   # neveřejnou položku hlásí omezovač výjimkou, ne HTTPError
+        dnnt.slusne.posoudit("kramerius5.nkp.cz", "dotaz", 403, adresa=url)
     print("URL", url)
     return b"text"
 dnnt.get = get
