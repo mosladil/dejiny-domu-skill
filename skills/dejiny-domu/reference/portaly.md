@@ -23,13 +23,12 @@ Prahy) a **DNNT na ndk.cz** (neveřejný tisk čitelný po přihlášení) – s
 Adresy u nevyzkoušených portálů ověř při prvním použití (portály se mění). Pro pohraničí a mimo ČR viz `metodika.md` → Prameny mimo ČR
 (Matricula pro Rakousko/Německo, Geneteka pro Polsko, FamilySearch pro Slovensko) a níže.
 
-## Památkový katalog NPÚ (pamatkovykatalog.cz) – uživatel v prohlížeči, `tools/pamatky.py uan`
+## Památkový katalog NPÚ (pamatkovykatalog.cz) – `tools/pamatky.py`
 Kulturní památky a objekty, které památkáři jen evidují (návesní kaple, boží muka, mlýny, domy bez ochrany).
-- **Katalog hledá uživatel:** robots.txt zakazuje Claude-User i ostatní AI agenty (26. 11. 2026), proto
-  `pamatky.py "Obec"` ani `pamatky.py detail` nepoužívej a WebFetch tam nesmí. Uživatel na pamatkovykatalog.cz
-  zadá obec (u města ulici, čp.) a pošle ti z karty objektu: název, katalogové číslo, ochranu, vznik a stavební vývoj,
-  popis, **literaturu o objektu**, trvalý odkaz a odkaz „veškerá literatura a dokumentace“ (MIS, Carmen níže).
-  Objekty jen se zmínkou jinde (např. kaple na návsi u jiného čísla) ať projde taky.
+- `python3 -I tools/pamatky.py "Obec"` (u města ulice, za ní číslo domu) → objekty obce: id, název, adresa, ochrana, anotace.
+  Projdi i skupinu „Jinde“ (např. kaple na návsi u jiného čísla). Jen obec, kterou uživatel řeší, žádné plošné procházení.
+- `python3 -I tools/pamatky.py detail <id>` → vznik a stavební vývoj, popis, **literatura o objektu**, trvalý odkaz
+  a odkaz „veškerá literatura a dokumentace“ (MIS, Carmen níže).
 - `python3 -I tools/pamatky.py uan "Osada čp"` (z projektu) → území s archeologickými nálezy (ÚAN, Státní archeologický
   seznam, služba ArcGIS geoportal.npu.cz `Tematicke/CP_UAN`): kategorie a název území v místě domu i do 300 m.
   Mimo vymezená území platí ÚAN III. Data CC BY-SA 4.0, nástroj bere jen kategorii a název.
