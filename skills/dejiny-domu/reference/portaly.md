@@ -810,8 +810,16 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   stejnojmenné obce rozliší `--orp`. `padli <Příjmení> [Jméno] --obec <Obec>`: Evidence padlých (~50 000 vojáků
   rakousko-uherské armády z kartoték VÚA, ne všichni padlí) s domovskou obcí, okresem, útvarem, smrtí a prameny s odkazem
   do Digitální studovny VÚA (kartotéka padlých, matriky pluků, Verlustliste). Podle obce hledat nejde, jen podle
-  jména; obec a jméno bývají německy. Číslo domu evidence nemá: shodu s obyvatelem ověř podle věku a obce. Server občas
-  vrátí chybu 500, nástroj zopakuje. Fotky v evidenci jen odkazem (úřady je nahrávají bez licence).
+  jména (podle místa narození: databáze VÚA níže); obec a jméno bývají německy. Číslo domu evidence nemá: shodu
+  s obyvatelem ověř podle věku a obce. Server občas vrátí chybu 500, nástroj zopakuje. Fotky v evidenci jen odkazem (úřady je nahrávají bez licence).
+- **Vojáci 1914–1945 podle místa narození i příjmení (databáze Vojenského ústředního archivu, vuapraha.cz)** – jen
+  v prohlížeči: server neposílá mezilehlý certifikát a nástroje spojení odmítnou (ověření nevypínat). Adresa
+  `www.vuapraha.cz/vojensky-historicky-archiv/databaze-vha/?sn=<příjmení>&pl=<místo narození>&dtb=<databáze>`,
+  stačí příjmení nebo místo, výsledky jsou až dole na stránce. Databáze: `fallen-first` padlí a nezvěstní 1914–1918 (186 tisíc),
+  `fallen-second` padlí 1939–1945, `abroad-second` vojáci v zahraničí 1939–1945, `legio` legionáři, `db-197458` domobrana
+  v Itálii. Detail má narození, útvar, okolnosti a místo smrti, někdy hrob. U vojáka z let 1939–1945 otevři obě databáze,
+  údaje se doplňují. Místo se hledá i uvnitř názvu (Lniště najde Kalnište) a znamená narození, ne bydliště. Číslo domu
+  chybí: shodu ověř věkem, křtem nebo rodinou, u samotného jména piš „nejspíš“.
 - **Seznamy ztrát 1914–1918 podle obce** – velkavalka.info/seznamyztrat/ (přepisy 14 pluků, IR 91, IR 3, LIR 8…):
   `?obec=<obec>&okres=<okres>` (nebo `prijmeni`, `rok_nar`), obec česky, bez okresu nic nevrátí. Ostatní pluky doplní index
   Verlustlisten DES (des.genealogy.net/ou1wk/search/index): GET chce všechna pole `lastname`, `firstname`,
