@@ -16,6 +16,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | [rodokmen-skill 358b4cf](https://github.com/mosladil/rodokmen-skill/commit/358b4cf1e087aafb15aebedb006c7d619735f4bc) (mosladil) | pravidla „Příběh a fakta“ v `reference/texty.md` (roční doba místo data, krátké věty, nic neztratit), karta člověka začíná vyprávěním, `kontrola.py` hlídá odstavce s víc než dvěma přesnými daty |
 | mosladil (vlastní) | zvýraznění `**text**` v krátkých textech a v odstavcích úvodu |
 | mosladil (vlastní) | **Dům v čase** na stránce Staré mapy: mapy zarovnané do stejného rámce kolem domu (`tools/dum_v_case.py`, pole `zarovnani` v `mapy.json`, `web.json → mapy_v_case`), posuvník přes roky s prolínáním a obrysem dnešní parcely, přepínač Vše / Jen letecké snímky / Jen mapy a plány (podle názvu mapy, jinak pole `druh`), porovnání dvou map vedle sebe s posuvnou hranou, odkazy na jiné mapové weby (`web.json → mapy_odkazy`); porovnávání skupin se pak nezobrazuje |
+| mosladil (vlastní) | mapa domů a míst přímo na stránce obce (`web.json → mapa_v_obci`), popisek a úvodní věta stránky Staré mapy (`menu.popisky`, `texty.mapy`), místo `obec` pro vlastní doplňky webu |
 | mosladil (vlastní) | `narp.py`: hláška u id fondů ze staré adresy portal.nacr.cz, jak fond najít znovu (novou adresu už má i originál) |
 | mosladil (vlastní) | verze forku `+mos.N` ve `verze.py`, u forku v gitu rada k aktualizaci přes `git merge upstream/master` |
 
@@ -31,6 +32,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.21.0+mos.5 | 24. 12. 2026 | Méně míst s mapou: volba `mapa_v_obci` přesune mapu na stránku obce a zruší ji v menu, stránka Staré mapy může mít jiný název, doplňky webu jdou vložit i na stránku obce. Bez nastavení se nic nemění |
 | 0.21.0+mos.4 | 23. 12. 2026 | sloučený vývoj originálu po 0.21.0 (do `2d41f97`, zatím bez vydané verze): matriky SOA Litoměřice do Mapy matrik, nové prameny (cizí rodokmeny, mapa urbářů a pozemkových knih), „nenalezeno“ z rukopisu je předběžné; vlastní úpravy beze změny |
 | 0.21.0+mos.3 | 23. 12. 2026 | Mobil: rozbalené menu pod názvem na celou šířku (chyba z originálu), menu se zavře posunem stránky, klepnutím mimo a Esc; Dům v čase nepřetéká přes okraj obrazovky |
 | 0.21.0+mos.2 | 23. 12. 2026 | Národní archivní portál na nové adrese archiv.gov.cz (`narp.py`), hláška u starých id fondů |
