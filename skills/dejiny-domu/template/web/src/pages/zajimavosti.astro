@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { pojmy, velke } from '../lib/data.js';
+import { pojmy, velke, popiskyMenu } from '../lib/data.js';
 import { Content, getHeadings } from '../generated/zajimavosti.md';
 
 // seskupená stránka (## skupina, ### položky, reference/data.md): nahoře rozcestník skupin
@@ -20,6 +20,6 @@ const rozcestnik = skupiny.length >= 2 && nadpisy.some((h) => h.depth === 3) ? s
 
   <div class="next-step">
     <p><strong>Ponořte se hlouběji:</strong> projděte dějiny {pojmy.misto_2}, jednotlivé domy nebo staré mapy.</p>
-    <p><a class="btn" href="/obec/">{velke(pojmy.misto)} →</a> <a class="btn btn-ghost" href="/domy/">Domy →</a> <a class="btn btn-ghost" href="/mapy/">Staré mapy →</a></p>
+    <p><a class="btn" href="/obec/">{velke(pojmy.misto)} →</a> <a class="btn btn-ghost" href="/domy/">Domy →</a> <a class="btn btn-ghost" href="/mapy/">{popiskyMenu['/mapy/'] || 'Staré mapy'} →</a></p>
   </div>
 </Base>

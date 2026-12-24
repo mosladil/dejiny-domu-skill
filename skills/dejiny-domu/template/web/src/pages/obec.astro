@@ -3,7 +3,9 @@ import Base from '../layouts/Base.astro';
 import Gallery from '../components/Gallery.astro';
 import Timeline from '../components/Timeline.astro';
 import TextSOdkazy from '../components/TextSOdkazy.astro';
-import { docs, village, config, pojmy, velke } from '../lib/data.js';
+import Doplnky from '../components/Doplnky.astro';
+import MistaNaMape from '../components/MistaNaMape.astro';
+import { docs, places, village, config, pojmy, velke } from '../lib/data.js';
 
 const fotky = docs.filter((d) => d.houses.length === 0);   // fotky vsi, které nepatří k žádnému domu
 ---
@@ -17,6 +19,13 @@ const fotky = docs.filter((d) => d.houses.length === 0);   // fotky vsi, které 
     {village.parish && <tr><th>Farnost</th><td>{village.parish}</td></tr>}
     {village.estate && <tr><th>Panství (do 1848)</th><td>{village.estate}</td></tr>}
   </tbody></table></div>
+  <Doplnky misto="obec" />
+  {config.mapa_v_obci && (
+    <section id="mapa" style="scroll-margin-top: 80px">
+      <h2>Dnešní mapa</h2>
+      <p>Klikněte na bod a dozvíte se víc. Vpravo nahoře přepnete na letecký snímek nebo přidáte dnešní katastr.</p>
+      <MistaNaMape height="min(60vh, 460px)" seznam={places.length > 0} />
+    </section>)}
   <h2>Časová osa</h2>
   {village.events.length ? <Timeline events={village.events} /> : <p class="muted">Zatím nic.</p>}
   <p class="small muted">U každé události je, odkud ji víme: „doloženo pramenem“ = čteno přímo v archivním dokumentu, „z literatury“ = převzato z knihy nebo článku.</p>

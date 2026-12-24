@@ -4,7 +4,7 @@ import HouseMap from '../components/HouseMap.astro';
 import Doplnky from '../components/Doplnky.astro';
 import Timeline from '../components/Timeline.astro';
 import TextSOdkazy from '../components/TextSOdkazy.astro';
-import { stats, config, village, mainHouse, houseList, href, houseAddress, houseFullTitle, pojmy, velke, odkazyVTextu, textBezOdkazu } from '../lib/data.js';
+import { stats, config, village, mainHouse, houseList, href, houseAddress, houseFullTitle, pojmy, velke, odkazyVTextu, textBezOdkazu, popiskyMenu } from '../lib/data.js';
 import { frontmatter as pribeh } from '../generated/pribeh.md';
 import { Content as Novinky } from '../generated/novinky_nove.md';
 const uvod = config.uvod ?? {};
@@ -102,8 +102,8 @@ const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribe
       <div class="map-card-bar">
         <span class="muted small">Domy a místa z dějin {pojmy.misto_2}</span>
         <span class="map-card-links">
-          <a href="/mapa/">Velká mapa <span class="arr" aria-hidden="true"></span></a>
-          <a href="/mapy/">Staré mapy a letecké snímky <span class="arr" aria-hidden="true"></span></a>
+          <a href={config.mapa_v_obci ? '/obec/#mapa' : '/mapa/'}>Velká mapa <span class="arr" aria-hidden="true"></span></a>
+          <a href="/mapy/">{popiskyMenu['/mapy/'] || 'Staré mapy a letecké snímky'} <span class="arr" aria-hidden="true"></span></a>
         </span>
       </div>
     </div>

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { maps, mapGroups, pojmy, config } from '../lib/data.js';
+import { maps, mapGroups, pojmy, config, popiskyMenu } from '../lib/data.js';
 // Prolínat jen mapy s ověřeně stejným výřezem (export_web.py → mapGroups), ostatní skupiny vedle sebe.
 const plne = (m) => (m.full ? `/zdroje/${m.img}.jpg` : `/img/${m.img}.jpg`);
 const groups = Object.entries(Object.groupBy ? Object.groupBy(maps.filter((m) => m.group), (m) => m.group)
@@ -17,9 +17,9 @@ const popisCas = (m: { desc: string }) => m.desc.replace(/\s*Dům je v modré el
 const druh = (m: { title: string; druh?: string }) => m.druh ?? (/letec|ortofot|snímek|družic/i.test(m.title) ? 'snimek' : 'mapa');
 const obaDruhy = new Set(cas.map(druh)).size > 1;
 ---
-<Base title="Staré mapy" wide>
-  <h1>Staré mapy a letecké snímky</h1>
-  <p class="lead">{pojmy.vlastni ? `Proměny ${pojmy.misto_2} a okolí` : 'Jak se ves a okolí měnily'} – od vojenských mapování 18. století přes stabilní katastr po letecké snímky. Mapu v plném rozlišení otevře odkaz pod ní.</p>
+<Base title={popiskyMenu['/mapy/'] || 'Staré mapy'} wide>
+  <h1>{popiskyMenu['/mapy/'] || 'Staré mapy a letecké snímky'}</h1>
+  <p class="lead">{config.texty?.mapy || (pojmy.vlastni ? `Proměny ${pojmy.misto_2} a okolí` : 'Jak se ves a okolí měnily')} – od vojenských mapování 18. století přes stabilní katastr po letecké snímky. Mapu v plném rozlišení otevře odkaz pod ní.</p>
 
   {cas.length > 1 && (
     <section class="cas" data-cas>

@@ -12,7 +12,7 @@ const groups = [
   [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || 'Příběh domu']] : []), ['/zajimavosti/', 'Zajímavosti'], ...(config.maNovinky ? [['/novinky/', 'Co je nového']] : [])],
   [['/obec/', 'Obec'], ['/domy/', 'Domy'], ['/mapy/', 'Staré mapy'], ['/mapa/', 'Mapa'], ['/zapisy/', 'Prameny'], ['/hledame/', 'Co hledáme']],
   [['/hledat/', 'Hledat']],
-].map((g, i) => [...g, ...navic.filter((p) => p?.skupina === i + 1 && p.nazev).map((p) => [p.url, p.nazev])]);
+].map((g, i) => [...g.filter(([url]) => url !== '/mapa/' || !config.mapa_v_obci), ...navic.filter((p) => p?.skupina === i + 1 && p.nazev).map((p) => [p.url, p.nazev])]);
 const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 'page' : undefined);
 ---
 <!doctype html>

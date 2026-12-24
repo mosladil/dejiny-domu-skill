@@ -71,8 +71,10 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   `/obec/` i druh místa „Sousední vsi“ zůstanou. `stred` = 2. pád za „… od“ ve vzdálenosti v bublině mapy (náměstí,
   kapličky); bez něj „středu <misto_2>“. Bez `pojmy` obec / obce / návsi.
 - `menu.popisky`: jiný popisek stávající položky menu podle adresy stránky. Má přednost před popiskem odvozeným
-  z `pojmy.misto` i před `pribeh.menu`.
-- `texty`: vlastní úvodní věta stránek Domy a Příběhy, když výchozí nesedí (čísla domů se neměnila, jiné prameny).
+  z `pojmy.misto` i před `pribeh.menu`. Popisek `/mapy/` (třeba „Dům na mapách“) je i nadpisem té stránky.
+- `mapa_v_obci: true`: mapa domů a míst je na stránce obce (nad časovou osou), položka Mapa z menu zmizí a `/mapa/`
+  tam přesměruje. Hodí se, když je bodů málo a map na webu moc. Pravidlo pro hosta: ves v Obci, dům na mapách domu.
+- `texty`: vlastní úvodní věta stránek Domy, Příběhy a Staré mapy (`mapy`, začátek věty před „ – od vojenských…“), když výchozí nesedí (čísla domů se neměnila, jiné prameny).
 - `nahled`: port náhledu (víc projektů na jednom počítači) a jména, pod kterými ho smí otevřít ostatní v domácí síti
   (`astro preview --host`). Na nasazený web vliv nemá. Upravuj tady, ne v `astro.config.mjs`, ať aktualizace nemá konflikt.
 - `lide`: stránky Jména a Statistiky, viz `lide.md`.
@@ -86,7 +88,7 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   `verejne` jsou na webu a kontrola je vypíše k rozhodnutí. Fotky s `verejne: false` skryje i web bez odpovědi na
   přihlašovací otázku (export pak bránu vypne).
 - **Vlastní doplňky webu** (tlačítko, odkaz v patičce, skript): soubor `web/src/doplnky/<název>.astro`. Vykreslí se
-  na místech `uvod`, `uvod-dum`, `dum` (prop `dum`), `pribeh` (prop `slug`), `paticka` a `konec` a podle propu
+  na místech `uvod`, `uvod-dum`, `dum` (prop `dum`), `obec` (nad časovou osou), `pribeh` (prop `slug`), `paticka` a `konec` a podle propu
   `misto` sám rozhodne, kde něco ukáže (`{Astro.props.misto === 'paticka' && <> · <a href="…">…</a></>}`).
   Aktualizace skillu nepřepíše soubory navíc ve `web/src/` – vlastní stránky (`web/src/pages/<název>.astro`) ani
   složku `doplnky/`. Úpravy souborů šablony v projektu s gitem sloučí s novou šablonou a smazané nevrátí (stará
