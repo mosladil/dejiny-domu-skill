@@ -5,14 +5,14 @@ ves. Hledá v digitalizovaných archivech a knihovnách a výsledek sepíše jak
 Skill je pro lidi, kteří v archivu nikdy nebádali a neprogramují. Technickou práci dělá asistent, vy znáte místo
 a rozhodujete.
 
-**Aktuální verze: 0.21.0+mos.5 (prosinec 2026; fork nad 0.21.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
+**Aktuální verze: 0.21.0+mos.6 (prosinec 2026; fork nad 0.21.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
 i na Moravě, na Linuxu i na Windows. Pořád se vyvíjí a nové verze vycházejí zhruba každý týden. Když narazíte
 na chybu, dejte mi vědět.
 
 ## Co je v tomto forku navíc
 
 Fork vychází z [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) a přidává úpravy pro neveřejný
-rodinný web: stránky lidí a statistik, prohlížeč map domu v čase a pár pravidel pro psaní. Seznam všech změn
+rodinný web: stránky lidí a statistik, prohlížeč map domu v čase, 3D model vsi a pár pravidel pro psaní. Seznam všech změn
 s odkazy na původ je ve [FORK.md](FORK.md), verze forku má tvar `<verze originálu>+mos.<N>`.
 
 > Obrázky níže jsou z ukázkového projektu. Dům, lidé a události jsou vymyšlení, mapy a letecké snímky jsou skutečné
@@ -57,6 +57,23 @@ svatby, děti a úmrtí. V textech jde zvýraznit **důležité** místo. Pravid
 drží vyprávění bez řady přesných dat a `kontrola.py` upozorní na odstavec, kde jich je moc.
 
 <img src="docs/fork_dum.jpg" alt="Stránka domu: časová osa se zvýrazněnými jmény, tabulka držitelů a karty obyvatel s vyprávěním">
+
+### Ves ve 3D
+
+Model celé vsi podle císařského otisku stabilního katastru, kterým jde v prohlížeči otáčet (`skills/dejiny-domu/model3d/`). Přepíná se
+mezi vsí v daném roce, starou mapou a dneškem, posuvníkem se vrstvy prolnou. Kliknutí na dům ukáže číslo, materiál
+a co na místě stojí teď. Půdorysy a čísla domů připraví asistent z map a vy je potvrdíte. Blender není potřeba.
+Návod je v [`model3d/README.md`](skills/dejiny-domu/model3d/README.md).
+
+> Obrázky jsou z ukázky Vzorov. Ves, domy i mapa jsou vymyšlené.
+
+<table><tr>
+<td><img src="skills/dejiny-domu/model3d/docs/model.jpg" alt="3D model vymyšlené vsi: náves s rybníkem, domy, zahrady a pole"></td>
+<td><img src="skills/dejiny-domu/model3d/docs/mapa.jpg" alt="Stejná ves s vrstvou staré mapy, domy jsou průhledné"></td>
+</tr><tr>
+<td>Ves kolem roku 1840</td>
+<td>Stará mapa pod průhlednými domy</td>
+</tr></table>
 
 ### Další úpravy
 
