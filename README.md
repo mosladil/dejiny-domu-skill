@@ -5,7 +5,7 @@ ves. Hledá v digitalizovaných archivech a knihovnách a výsledek sepíše jak
 Skill je pro lidi, kteří v archivu nikdy nebádali a neprogramují. Technickou práci dělá asistent, vy znáte místo
 a rozhodujete.
 
-**Aktuální verze: 0.21.0+mos.6 (prosinec 2026; fork nad 0.21.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
+**Aktuální verze: 0.21.0+mos.7 (prosinec 2026; fork nad 0.21.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
 i na Moravě, na Linuxu i na Windows. Pořád se vyvíjí a nové verze vycházejí zhruba každý týden. Když narazíte
 na chybu, dejte mi vědět.
 
@@ -61,7 +61,7 @@ drží vyprávění bez řady přesných dat a `kontrola.py` upozorní na odstav
 ### Ves ve 3D
 
 Model celé vsi podle císařského otisku stabilního katastru, kterým jde v prohlížeči otáčet (`skills/dejiny-domu/model3d/`). Přepíná se
-mezi vsí v daném roce, starou mapou a dneškem, posuvníkem se vrstvy prolnou. Kliknutí na dům ukáže číslo, materiál
+mezi vsí v daném roce, starou mapou a dneškem, posuvníkem se vrstvy prolnou. Kliknutí na dům nebo na jeho číslo ukáže číslo, materiál
 a co na místě stojí teď. Půdorysy a čísla domů připraví asistent z map a vy je potvrdíte. Blender není potřeba.
 Návod je v [`model3d/README.md`](skills/dejiny-domu/model3d/README.md).
 
