@@ -53,8 +53,8 @@ let znacky = [], cislaZap = false, staraZap = false, stara = null; const w = new
 function popis() {
   const hlavni = (k) => k.find((b) => b.druh === 'obytná') ?? k.reduce((a, b) => (b.dily[0].L * b.dily[0].W > a.dily[0].L * a.dily[0].W ? b : a));
   znacky = [...new Set(P.stavby.map((b) => b.cp))].map((cp) => {
-    const k = P.stavby.filter((b) => b.cp === cp), d = hlavni(k).dily[0], o = uzel('span', 'cislo' + (cp === P.nase ? ' nase' : ''), cp + (k.some((b) => b.jiste) ? '' : '?'));
-    popisky.append(o); return { d: o, p: v3([...d.c, d.zmax + 5.1 + d.W / 2]), nase: cp === P.nase };
+    const k = P.stavby.filter((b) => b.cp === cp), s = hlavni(k), d = s.dily[0], o = uzel('span', 'cislo' + (cp === P.nase ? ' nase' : ''), cp + (k.some((b) => b.jiste) ? '' : '?'));
+    popisky.append(o); return { d: o, p: v3([...d.c, d.zmax + 5.1 + d.W / 2]), nase: cp === P.nase, s };
   }).sort((a, b) => b.nase - a.nase);
   if (P.misto) { const o = uzel('span', 'cislo misto', P.misto.text); popisky.append(o); stara = { d: o, p: v3(P.misto.p, 5) }; }
 }
@@ -105,15 +105,29 @@ function ukazKartu(nadpis, radky, odkaz) {
 }
 function zavri() { karta.hidden = true; model?.zvyrazni([], new Set()); kresli(); }
 const rc = new Raycaster();
+function stitek(x, y) {                                                // viditelné číslo domu pod prstem či myší (s rezervou 6 px), jinak nic
+  const o = plocha.getBoundingClientRect(); let n = null, nej = Infinity;
+  for (const z of znacky) {
+    if (z.d.style.visibility !== 'visible') continue;
+    const q = z.d.getBoundingClientRect(), dx = Math.abs(x + o.left - (q.left + q.right) / 2), dy = Math.abs(y + o.top - (q.top + q.bottom) / 2);
+    if (dx <= q.width / 2 + 6 && dy <= q.height / 2 + 6 && dx + dy < nej) { nej = dx + dy; n = z; }
+  }
+  return n;
+}
+plocha.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') return; const o = plocha.getBoundingClientRect(); plocha.style.cursor = stitek(e.clientX - o.left, e.clientY - o.top) ? 'pointer' : ''; });
 function tuk(x, y) {
-  if (!model) return; rc.setFromCamera(new Vector2(x / plocha.clientWidth * 2 - 1, 1 - y / plocha.clientHeight * 2), kam);
+  if (!model) return; const c = stitek(x, y); if (c) { kartaDomu(c.s); return; }
+  rc.setFromCamera(new Vector2(x / plocha.clientWidth * 2 - 1, 1 - y / plocha.clientHeight * 2), kam);
   const nove = podil >= .5 && P.vrstvy[vrstva]?.budovy, h = rc.intersectObjects(nove ? model.dnesni : model.domy, false)[0]; if (!h) { zavri(); return; }
   const id = h.object.userData.kdo[h.faceIndex];
   if (nove) {
     const b = P.dnes.find((q) => q.id === id), drive = P.stavby.filter((s) => dnesNa(s).some((q) => q.b === b)), cp = [...new Set(drive.map((s) => s.cp))]; model.zvyrazni(model.dnesni, new Set([id]));
     ukazKartu(b.cp ? `Dnešní ${dnesJmeno(b)}` : 'Dnešní budova bez čísla', [[cp.length ? `Částečně stojí na místě, kde v roce ${P.rok} byla stavba patřící k číslu ${cp.join(', ')}. Jestli je to tatáž stavba, z mapy nepoznáme.` : `V roce ${P.rok} na tomto místě žádná stavba nebyla.`], ['Obrys je z dnešního katastru, výška je odhad.', 'tise']]); kresli(); return;
   }
-  const s = P.stavby.find((q) => q.id === id), k = P.stavby.filter((q) => q.cp === s.cp), d = s.dily[0]; model.zvyrazni(model.domy, new Set(k.map((q) => q.id)));
+  kartaDomu(P.stavby.find((q) => q.id === id));
+}
+function kartaDomu(s) {
+  const k = P.stavby.filter((q) => q.cp === s.cp), d = s.dily[0]; model.zvyrazni(model.domy, new Set(k.map((q) => q.id)));
   const radky = [[`${DRUH[s.druh]}, ${s.material === 'zdivo' ? 'zděná stavba' : 'dřevěná stavba'}, asi ${m(d.L)} × ${m(d.W)} m.${k.length > 1 ? ` K číslu patří ještě ${staveb(k.length - 1)}.` : ''}`]];
   if (!s.jiste) radky.push(['Číslo domu je nejisté.']);
   if (P.dnes) { const n = dnesNa(s); radky.push([n.length ? `Dnes na tomto místě stojí ${n.slice(0, 2).map((q) => dnesJmeno(q.b)).join(' a ')}. Jestli jde o tutéž stavbu, z mapy nepoznáme.` : 'Dnes na tomto místě žádná budova nestojí.']); }

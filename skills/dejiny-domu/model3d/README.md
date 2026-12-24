@@ -28,7 +28,7 @@ Pak otevřete `/tmp/vzorov/index.html` dvojklikem. Na web se kopíruje celá vý
 
 - **Pohledy** na tlačítko a volné otáčení. Místo, které chytíte nebo na které přibližujete, zůstává na obrazovce stát.
 - **Tři vrstvy:** ves v daném roce, stará mapa a dnešek. Posuvníkem se prolínají.
-- **Kliknutí na dům** ukáže číslo, materiál, rozměry a co na místě stojí dnes.
+- **Kliknutí na dům nebo na jeho číslo** ukáže číslo, materiál, rozměry a co na místě stojí dnes.
 - **Značka místa**, například zaniklé chalupy.
 - Ovládání myší, dotykem i klávesnicí (šipky, + a −).
 
