@@ -97,7 +97,7 @@ Osvědčené pořadí:
    bylo předáno do archivu PVK (od kdy, neuvádí), zpoplatněno podle ceníku PVK. Jinde se ptej místní vodárny.
    Starší plány stokové sítě a kanalizačních přípojek mívá archiv města (Praha: AHMP, technické fondy).
 11. **Osudy obyvatel za války**, jakmile znáš lidi z let 1930–1945: všechny tehdejší adresy domu v Databázi obětí
-   (`obeti.py`), příjmení v databázi vojáků VÚA (`portaly.md` → Vojáci 1914–1945). Proč: adresáře o osudu lidí mlčí
+   (`obeti.py`), vězni a nuceně nasazení v Arolsen Archives (`arolsen.py`), příjmení v databázi vojáků VÚA (`portaly.md` → Vojáci 1914–1945). Proč: adresáře o osudu lidí mlčí
    a dům pak vypadá, jako by se v něm za války nic nestalo. Shoda jména bez adresy je jen „nejspíš“.
 Většina tisku 1900–1990 je v Krameriu NK **neveřejná, ale v režimu DNNT** – čitelná z domova po přihlášení
 (`portaly.md` → DNNT, nástroj `dnnt.py`: hledání, úryvky, hromadné čtení, `adresa` najde i rozdělená slova).

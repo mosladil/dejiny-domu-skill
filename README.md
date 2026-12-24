@@ -143,7 +143,7 @@ Bez vašeho souhlasu nic neodešle. Nástroj je převzatý ze skillu Rodokmen (d
 Projekt zůstává na vašem počítači. Asistent má pokyn nedávat na web údaje o žijících lidech a dnešních majitelích bez
 souhlasu a před zveřejněním s vámi projít, co web říká. Rozhodnutí je ale na vás. Pokud projekt zálohujete na GitHub,
 použijte **soukromý** repozitář.
-Databáze obětí nacismu obsahuje citlivé údaje a chce při vstupu souhlas s podmínkami. Ten potvrzujete vy sami
+Databáze obětí nacismu a Arolsen Archives obsahují citlivé údaje a chtějí při vstupu souhlas s podmínkami. Ten potvrzujete vy sami
 v terminálu, asistent ho za vás nepotvrdí.
 
 ## Bezpečnost a podmínky archivů

@@ -121,6 +121,7 @@ Vždy uveďte archiv, fond, signaturu, číslo snímku a trvalý odkaz. Zjiště
 | Indikační skici, Čechy (Národní archiv) | Ručně | ano | neřeší | souhlas | ano | Najdete je v aplikaci ČÚZK Archiv, patří ale Národnímu archivu |
 | Indikační skici, Morava (MZA) | Ručně | ano | neřeší | souhlas | ano | Platí podmínky MZA |
 | Evidence válečných hrobů (MO ČR) | Nástroj | ano | ano | souhlas | ano | Jména, data a nápisy s citací „Centrální evidence válečných hrobů, MO ČR“ a číslem hrobu nebo IČP (web nabízí export dat pro vlastní využití). Fotky nahrávají úřady obcí bez licence, jen odkazem |
+| Arolsen Archives (oběti nacismu, nucené práce) | Nástroj | ano | neřeší | souhlas | ano | `arolsen.py`, vstup se souhlasem uživatele (citlivé údaje). Podmínky z 24. 11. 2022: přepis s citací „…/ITS Digital Archive, Arolsen Archives“ ano, kopie dokumentů předávat dál jen soukromě a nevýdělečně, zveřejnění na webu oznámit archivu |
 | Mapové portály obcí (GisOnline.cz) | Nástroj | ano | neřeší | souhlas | ano | Pasporty hřbitovů: zemřelí se jménem a daty. Data patří obci, podmínky nezveřejněné (8. 11. 2026). Fotky náhrobků jen odkazem, jména zemřelých za posledních ~50 let na web jen se souhlasem rodiny |
 | Mapire (Arcanum) | Jen číst | ano | prohlížet ano | souhlas | ano | Roboti zakázáni, uložená data za peníze jen se smlouvou. Prohlížet a popsat smíte, snímky obrazovky ne |
 

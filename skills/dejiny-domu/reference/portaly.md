@@ -1190,8 +1190,12 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
   odsunu 1945 nebo až 1947, zůstat, nebo jet transportem bez dochovaného seznamu. Citlivé údaje → `soukromi.md`.
 
 ## Oběti 2. světové války
-- **Arolsen Archives** (collections.arolsen-archives.org): dokumenty o vězních, nuceně nasazených a vysídlených. Vyhledávání
-  v prohlížeči, vstupní prohlášení musí odsouhlasit uživatel.
+- **Arolsen Archives** (collections.arolsen-archives.org) – `tools/arolsen.py`: vězni, nuceně nasazení a vysídlení.
+  `hledat "Novák Josef 1905" --podrobne`, pak `karta <id> pracovni/x.jpg` a shodu ověřit na kartě (datum a místo narození).
+  - Vstupní prohlášení (citlivé údaje) potvrdí jen uživatel sám v terminálu: `python3 -I tools/arolsen.py souhlas`.
+  - Do výstupu přepis, citace a odkaz, obrázek ne: podmínky (24. 11. 2022) zakazují předávat kopie dál. Placené bádání
+    ani nástroje nezmiňují. Zveřejnění na webu chtějí oznámit archivu, řekni to uživateli.
+  - HTTP 503 bývá výpadek celého portálu: přestat a zkusit později, ne dokola.
 - **Mauthausen – Raum der Namen** (raumdernamen.mauthausen-memorial.org): vězni zemřelí v Mauthausenu, s datem a místem
   narození i úmrtí. Takové údaje jsou citlivé – na web jen se souhlasem rodiny (`soukromi.md`).
 

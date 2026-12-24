@@ -1,6 +1,6 @@
-"""Souhlas uživatele s podmínkami portálů s citlivými údaji o obětech (obeti.py).
+"""Souhlas uživatele s podmínkami portálů s citlivými údaji o obětech (obeti.py, arolsen.py).
 
-Databáze obětí žádá při vstupu o potvrzení podmínek (osobní odpovědnost za nakládání s údaji). Nástroj prohlížeč nemá,
+Databáze obětí i Arolsen Archives žádají při vstupu o potvrzení podmínek (osobní odpovědnost za nakládání s údaji). Nástroj prohlížeč nemá,
 takže by potvrzení přeskočil. Proto bez zapsaného souhlasu nic nestahuje a skončí s kódem 4. Souhlas zapíše jen
 uživatel sám: příkaz `souhlas` nástroje ukáže znění a chce odpověď „ano“ napsanou ručně v terminálu. Claude ho
 nespouští a nepotvrzuje za uživatele (v běžném terminálu; `!` v Claude Code nemá vstup z klávesnice, tam nejde). Jde o pojistku proti
