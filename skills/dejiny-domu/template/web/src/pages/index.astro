@@ -16,11 +16,13 @@ const kotva = (nadpis) => { const n = getHeadings().find((x) => x.text === nadpi
 const hasMap = houseList.some((h) => h.lat != null) || village.lat != null;
 const heroTitle = uvod.nadpis || config.nazev || (mainHouse ? houseFullTitle(mainHouse) : village.name) || 'Dějiny domu';
 const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribeh.lead] : []);
+// nejmenší letopočet událostí může být jen odhad vzniku vsi; web.json → nejstarsi_zminka má přednost
+const zminka = config.nejstarsi_zminka || stats.oldest;
 ---
 <Base title="">
   <section class="hero">
     <div class="hero-text">
-      {village.name && <p class="eyebrow">{village.name}{stats.oldest && ` · od roku ${stats.oldest}`}</p>}
+      {village.name && <p class="eyebrow">{village.name}{zminka && ` · od roku ${zminka}`}</p>}
       <h1>{heroTitle}</h1>
       {heroParagraphs.map((t, i) => <p class={i === 0 ? 'hero-lead' : ''}><TextSOdkazy text={t} /></p>)}
       <div class="hero-actions">
@@ -38,7 +40,7 @@ const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribe
   </section>
 
   <div class="stats">
-    {stats.oldest && <div><strong>{stats.oldest}</strong>nejstarší zmínka</div>}
+    {zminka && <div><strong>{zminka}</strong>nejstarší zmínka</div>}
     <div><strong>{stats.owners}</strong>známých držitelů</div>
     <div><strong>{stats.people}</strong>obyvatel</div>
     <div><strong>{stats.records}</strong>zápisů z pramenů</div>

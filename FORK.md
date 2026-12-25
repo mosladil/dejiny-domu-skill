@@ -38,6 +38,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.22.0+mos.5 | 25. 12. 2026 | `web.json` → `nejstarsi_zminka`: rok první zmínky na úvodu, když nejstarší událost je jen odhad |
 | 0.22.0+mos.4 | 25. 12. 2026 | menu ve čtyřech rozbalovacích skupinách podle skillu rodokmen. Vlastní položky `menu.navic` se skupinou 3 jsou teď v Obec a mapy (dřív vedle Hledat) |
 | 0.22.0+mos.3 | 25. 12. 2026 | Dnes před lety na úvodu, odkazy z kapitol příběhu na Dům v roce, návod k prověrce zajímavostí, ukázková data v `docs/ukazka` a nové obrázky v README |
 | 0.22.0+mos.2 | 25. 12. 2026 | Dům v roce s pásem držitelů, stránka každého člověka, lehčí stránka domu a Prameny. Dům bez dvou držitelů s rokem a projekt bez `lide.json` vypadají jako dřív, jen dlouhý seznam pramenů je sbalený |

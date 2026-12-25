@@ -70,6 +70,8 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   vyplňte oba. Převezmou je menu, nadpisy, tlačítko mapy a věty o místě (velké písmeno doplní šablona); adresa
   `/obec/` i druh místa „Sousední vsi“ zůstanou. `stred` = 2. pád za „… od“ ve vzdálenosti v bublině mapy (náměstí,
   kapličky); bez něj „středu <misto_2>“. Bez `pojmy` obec / obce / návsi.
+- `nejstarsi_zminka`: rok první písemné zmínky pro úvod (`1351`). Bez něj nejmenší letopočet ze všech událostí, a to může být
+  i odhad vzniku vsi („nejspíš před rokem 1250“). Pak ho vyplň.
 - `menu.popisky`: jiný popisek stávající položky menu podle adresy stránky. Má přednost před popiskem odvozeným
   z `pojmy.misto` i před `pribeh.menu`. Popisek `/mapy/` (třeba „Dům na mapách“) je i nadpisem té stránky.
 - `mapa_v_obci: true`: mapa domů a míst je na stránce obce (nad časovou osou), položka Mapa z menu zmizí a `/mapa/`
