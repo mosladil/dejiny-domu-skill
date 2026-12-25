@@ -352,9 +352,10 @@ def owner_year(o):
     return o["since"] if re.search(r"\d", o["since"]) else o["until"]
 
 
-def event(e, recs):
+def event(e, recs, poznamky=False):
+    """Událost pro web; note (může být pracovní) jen se zapnutým web.json → poznamky_udalosti."""
     return dict(year=str(e.get("rok", "")), text=e.get("text", ""), st=e.get("st", "unk"), status=STATUS.get(e.get("st"), ""),
-                source=e.get("zdroj", ""), caveats=vyhrady(e), records=cited(e, recs))
+                source=e.get("zdroj", ""), caveats=vyhrady(e), records=cited(e, recs), note=e.get("note", "") if poznamky is True else "")
 
 
 def main():
@@ -399,7 +400,7 @@ def main():
                        rod=str(o.get("rod") or ""), caveats=vyhrady(o), records=cited(o, recs)) for o in d.get("drzitele", [])]
         # neznámý začátek („?“ do 1820) řadí podle konce – před toho, kdo ve stejném roce začal
         owners.sort(key=lambda o: (year_key(owner_year(o)), bool(re.search(r"\d", o["since"]))))
-        events = sorted((event(e, recs) for e in d.get("udalosti", [])), key=lambda e: year_key(e["year"]))
+        events = sorted((event(e, recs, cfg.get("poznamky_udalosti")) for e in d.get("udalosti", [])), key=lambda e: year_key(e["year"]))
         refs = [r for x in events + owners + people for r in x["records"]]
         houses[slug] = dict(
             key=cp, cp=cislo_domu(cp, d), part=str(d.get("cast") or ""), slug=slug, name=d.get("nazev", ""), kind=d.get("druh", ""), st=d.get("st", "unk"),
@@ -414,7 +415,7 @@ def main():
     for i, h in enumerate(houses.values()):
         h["order"] = i   # JavaScript řadí klíče jako „1“, „22“ vždy číselně – pořadí nese tohle pole (lib/data.js)
 
-    village_events = sorted((event(e, recs) for e in ns["OBEC_UDALOSTI"]), key=lambda e: year_key(e["year"]))
+    village_events = sorted((event(e, recs, cfg.get("poznamky_udalosti")) for e in ns["OBEC_UDALOSTI"]), key=lambda e: year_key(e["year"]))
     village = dict(name=OBEC.get("nazev", ""), otherNames=OBEC.get("jine_nazvy", ""), municipality=OBEC.get("obec", ""),
                    parish=OBEC.get("farnost", ""), estate=OBEC.get("panstvi", ""), desc=OBEC.get("popis", ""),
                    lat=OBEC.get("lat"), lon=OBEC.get("lon"), events=village_events)

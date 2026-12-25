@@ -232,6 +232,12 @@ main .lead, main .prose, main .next-step { max-width: none; }
 
 /* časová osa: řádek se štítkem, zdrojem a odkazy na zápisy */
 .timeline .tl-body .tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.45rem; margin-top: 0.3rem; line-height: 1.4; }
+.tl-vic { margin-top: 0.35rem; }
+.tl-vic summary { display: inline-block; cursor: pointer; color: var(--accent); font-weight: 600; list-style: none; }
+.tl-vic summary::-webkit-details-marker { display: none; }
+.tl-vic summary::after { content: ' ▾'; }
+.tl-vic[open] summary::after { content: ' ▴'; }
+.tl-vic p { max-width: 46rem; overflow-wrap: anywhere; }
 .tl-meta .chip { padding: 0.15rem 0.65rem; font-size: 0.8rem; }
 
 /* štítek stavu nad nadpisem karty (Co hledáme) */

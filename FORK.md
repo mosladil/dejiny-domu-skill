@@ -38,6 +38,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.22.0+mos.7 | 25. 12. 2026 | `web.json` → `poznamky_udalosti`: poznámky událostí na časové ose pod „Víc“ (vypnuté, dokud je projekt nezapne) |
 | 0.22.0+mos.6 | 25. 12. 2026 | sloučený vývoj originálu po 0.22.0 (do `1df50bc`, zatím bez vydané verze): vězni a nuceně nasazení v Arolsen Archives (`arolsen.py`), Památkový katalog zase hledá; vlastní úpravy beze změny |
 | 0.22.0+mos.5 | 25. 12. 2026 | `web.json` → `nejstarsi_zminka`: rok první zmínky na úvodu, když nejstarší událost je jen odhad |
 | 0.22.0+mos.4 | 25. 12. 2026 | menu ve čtyřech rozbalovacích skupinách podle skillu rodokmen. Vlastní položky `menu.navic` se skupinou 3 jsou teď v Obec a mapy (dřív vedle Hledat) |

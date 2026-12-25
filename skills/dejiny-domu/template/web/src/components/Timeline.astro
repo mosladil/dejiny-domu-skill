@@ -18,6 +18,7 @@ const legend = [...new Map(events.map((e) => [e.st, e.status])).entries()];
           {e.source && <span class="tl-src"><TextSOdkazy text={e.source} /></span>}
           <RecLinks ids={e.records} />
         </p>
+        {e.note && <details class="tl-vic small"><summary aria-label={`Víc: ${e.year}`}>Víc</summary><p><TextSOdkazy text={e.note} /></p></details>}
       </div>
     </li>
   ))}
