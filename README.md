@@ -5,7 +5,7 @@ ves. Hledá v digitalizovaných archivech a knihovnách a výsledek sepíše jak
 Skill je pro lidi, kteří v archivu nikdy nebádali a neprogramují. Technickou práci dělá asistent, vy znáte místo
 a rozhodujete.
 
-**Aktuální verze: 0.22.0+mos.5 (prosinec 2026; fork nad 0.22.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
+**Aktuální verze: 0.22.0+mos.6 (prosinec 2026; fork nad 0.22.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
 i na Moravě, na Linuxu i na Windows. Pořád se vyvíjí a nové verze vycházejí zhruba každý týden. Když narazíte
 na chybu, dejte mi vědět.
 
@@ -273,7 +273,7 @@ Bez vašeho souhlasu nic neodešle. Nástroj je převzatý ze skillu Rodokmen (d
 Projekt zůstává na vašem počítači. Asistent má pokyn nedávat na web údaje o žijících lidech a dnešních majitelích bez
 souhlasu a před zveřejněním s vámi projít, co web říká. Rozhodnutí je ale na vás. Pokud projekt zálohujete na GitHub,
 použijte **soukromý** repozitář.
-Databáze obětí nacismu obsahuje citlivé údaje a chce při vstupu souhlas s podmínkami. Ten potvrzujete vy sami
+Databáze obětí nacismu a Arolsen Archives obsahují citlivé údaje a chtějí při vstupu souhlas s podmínkami. Ten potvrzujete vy sami
 v terminálu, asistent ho za vás nepotvrdí.
 
 ## Bezpečnost a podmínky archivů
