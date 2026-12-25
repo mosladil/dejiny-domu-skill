@@ -1,0 +1,45 @@
+---
+// „Dnes před lety“: nejbližší výročí podle data v prohlížeči (web je statický a mezi nasazeními se nemění).
+import site from '../data/site.json';
+---
+{site.vyroci && (
+  <section class="vyroci" data-vyroci data-pagefind-ignore hidden></section>
+)}
+<script>
+  const sec = document.querySelector<HTMLElement>('[data-vyroci]');
+  const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+  const BLIZKO = 10, NEJVIC = 2;   // dní od dneška, kolik výročí ukázat
+  if (sec) fetch('/data/vyroci.json').then((r) => (r.ok ? r.json() : [])).then((vse: any[]) => {
+    const ted = new Date(), dnes = new Date(ted.getFullYear(), ted.getMonth(), ted.getDate());
+    const blizke = vse.map((v) => {
+      // nejbližší výročí i přes přelom roku
+      const kdy = [-1, 0, 1].map((o) => new Date(dnes.getFullYear() + o, v.m - 1, v.d))
+        .sort((a, b) => Math.abs(+a - +dnes) - Math.abs(+b - +dnes))[0];
+      return { ...v, dni: Math.round((+kdy - +dnes) / 864e5), let: kdy.getFullYear() - v.rok };
+    }).filter((v) => Math.abs(v.dni) <= BLIZKO && v.let > 0)
+      .sort((a, b) => Math.abs(a.dni) - Math.abs(b.dni) || Number(a.kde !== 'dum') - Number(b.kde !== 'dum') || b.dni - a.dni).slice(0, NEJVIC);
+    if (!blizke.length) return;
+    for (const v of blizke) {
+      const p = document.createElement('p'), kdy = document.createElement('a');
+      kdy.href = v.url;
+      kdy.className = 'eyebrow';
+      kdy.textContent = `${v.dni === 0 ? 'Dnes' : `${v.d}. ${MESICE[v.m - 1]} ${v.rok},`} před ${v.let} ${v.let === 1 ? 'rokem' : 'lety'}`;
+      p.append(kdy);
+      for (const k of v.text) {
+        if (!k.href) { p.append(k.text); continue; }
+        const a = document.createElement('a');
+        a.href = k.href;
+        a.textContent = k.text;
+        p.append(a);
+      }
+      sec.append(p);
+    }
+    sec.hidden = false;
+  }).catch(() => { /* bez dat blok zůstane skrytý */ });
+</script>
+<style is:global>
+  .vyroci { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 0.8rem 2.5rem; margin: 0 0 1rem; padding: 1rem 1.3rem; border-left: 4px solid var(--amber); background: var(--paper); border-radius: 0 var(--radius) var(--radius) 0; }
+  .vyroci[hidden] { display: none; }
+  .vyroci p { margin: 0; }
+  .vyroci .eyebrow { display: block; text-decoration: none; margin-bottom: 0.2rem; }
+</style>

@@ -161,6 +161,8 @@ def main():
         for o in d.get("obyvatele", []):
             polozka(f"dům {cp}, obyvatel {o.get('n')}", o, "n")
             data_v(f"dům {cp}, obyvatel {o.get('n')}", o.get("y"), *o.get("f", []))
+            if o.get("osoba") and o["osoba"] not in jload("lide.json", {}):
+                err.append(f"dům {cp}, obyvatel {o.get('n')}: osoba „{o['osoba']}“ v lide.json není")
             if obracene_rozpeti(o.get("y")):
                 err.append(f"dům {cp}, obyvatel {o.get('n')}: roky {o['y']} jsou pozpátku")
         if d.get("lat") is None and d.get("lon") is None:
@@ -261,8 +263,8 @@ def main():
             continue
         if not str(p.get("nazev") or "").strip():
             err.append(f"web.json: menu.navic {p.get('url')}: chybí nazev")
-        if isinstance(p.get("skupina"), bool) or p.get("skupina") not in (1, 2, 3):   # True == 1 v Pythonu, ne v JS
-            err.append(f"web.json: menu.navic {p.get('url')}: skupina musí být 1, 2 nebo 3 (je {p.get('skupina')!r})")
+        if isinstance(p.get("skupina"), bool) or p.get("skupina") not in (1, 2, 3, 4):   # True == 1 v Pythonu, ne v JS
+            err.append(f"web.json: menu.navic {p.get('url')}: skupina musí být 1, 2, 3 nebo 4 (je {p.get('skupina')!r})")
         if c := chyba_adresy_menu(p.get("url")):
             err.append(f"web.json: menu.navic {p.get('nazev')}: {c}")
     pojmy = cfg.get("pojmy") if isinstance(cfg.get("pojmy"), dict) else {}

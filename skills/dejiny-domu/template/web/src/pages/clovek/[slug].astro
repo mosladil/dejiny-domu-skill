@@ -1,0 +1,63 @@
+---
+// Stránka jednoho člověka: karty z domy.py (vyprávění a údaje), rodina a zápisy z lide.json. Vzniká sama (tools/lide.py).
+import Base from '../../layouts/Base.astro';
+import Osoba from '../../components/Osoba.astro';
+import Record from '../../components/Record.astro';
+import Vyhrady from '../../components/Vyhrady.astro';
+import TextSOdkazy from '../../components/TextSOdkazy.astro';
+import { people, houses, houseList, records, dateKey, statusClass, houseTitle, href, textBezOdkazu } from '../../lib/data.js';
+
+export function getStaticPaths() {
+  return Object.entries(people).map(([id, o]) => ({ params: { slug: o.slug }, props: { id } }));
+}
+const { id } = Astro.props;
+const o = people[id];
+const zena = o.pohlavi === 'Z';
+const karty = o.karty.map(([slug, i]) => ({ dum: houses[slug], p: houses[slug].people[i] }));
+const domy = houseList.filter((h) => o.domy.includes(h.key));
+const misto = (klic) => { const h = houseList.find((x) => x.key === klic); return h ? `v domě ${houseTitle(h)}` : ''; };
+const radek = (...x) => x.filter(Boolean).join(', ');
+// údaje bez karty: jen to, co je v lide.json
+const udaje = karty.some((k) => k.p.facts.length) ? [] : [
+  o.narozeni.datum && ['Narození', radek(o.narozeni.datum, misto(o.narozeni.dum), o.narozeni.st === 'prob' && 'dům je pravděpodobný')],
+  o.odkud && ['Odkud', o.odkud],
+  o.povolani.length && ['Povolání', o.povolani.join(', ')],
+  o.umrti.datum && ['Úmrtí', radek(o.umrti.datum, misto(o.umrti.dum), o.umrti.vek && `věk ${o.umrti.vek}`, o.umrti.pricina && `příčina: ${o.umrti.pricina}`)],
+].filter(Boolean);
+const rodina = [
+  ['Rodiče', o.rodice], ['Sourozenci', o.sourozenci], [zena ? 'Otec dětí' : 'Matka dětí', o.druzi_rodice], ['Děti', o.deti],
+].filter(([, l]) => l.length);
+// zápisy člověka i jeho karet
+const zapisy = [...new Set([...o.r, ...karty.flatMap((k) => k.p.records)])].filter((r) => records[r]).sort((a, b) => dateKey(records[a].date) - dateKey(records[b].date));
+const roky = karty.length === 1 && karty[0].p.years ? karty[0].p.years : o.let;
+const rokDomu = (h) => h.rok?.lide.find((l) => l.id === id)?.od;
+---
+<Base title={o.jmeno} description={karty[0]?.p.note ? textBezOdkazu(karty[0].p.note) : undefined}>
+  <p class="crumbs"><a href="/jmena/">Jména</a>{o.rodina && o.rodina !== 'ostatní' && <> · <span>{o.rodina}</span></>}</p>
+  <h1>{o.jmeno}</h1>
+  <p class="lead">{[roky, ...new Set(karty.map((k) => k.p.role).filter(Boolean))].filter(Boolean).join(' · ')}</p>
+  {domy.length > 0 && (
+    <p>{domy.map((h, i) => <>{i > 0 && ' · '}<a href={href.house(h.slug)}>{houseTitle(h)}</a>{rokDomu(h) && <> (<a href={`${href.house(h.slug)}#rok=${rokDomu(h)}`}>dům v roce {rokDomu(h)}</a>)</>}</>)}</p>
+  )}
+  {karty.map(({ dum, p }) => (
+    <section>
+      {karty.length > 1 && <h2>{houseTitle(dum)}</h2>}
+      {p.note && <p><TextSOdkazy text={p.note} /></p>}
+      {p.facts.length > 0 && (karty.length > 1 ? <h3>Co o {zena ? 'ní' : 'něm'} víme</h3> : <h2>Co o {zena ? 'ní' : 'něm'} víme</h2>)}
+      {p.facts.length > 0 && <ul class="facts">{p.facts.map((f) => <li><TextSOdkazy text={f} /></li>)}</ul>}
+      <p class="small"><span class={`chip ${statusClass(p.st)}`}>{p.status}</span> <Vyhrady caveats={p.caveats} /></p>
+    </section>
+  ))}
+  {udaje.length > 0 && <div class="table-box"><table><tbody>{udaje.map(([k, x]) => <tr><th>{k}</th><td>{x}</td></tr>)}</tbody></table></div>}
+  {(rodina.length > 0 || o.manzele.length > 0) && (
+    <>
+      <h2>Rodina</h2>
+      <div class="table-box"><table><tbody>
+        {rodina.slice(0, 1).filter(([n]) => n === 'Rodiče').map(([n, l]) => <tr><th>{n}</th><td>{l.map((x) => <div><Osoba id={x} /></div>)}</td></tr>)}
+        {o.manzele.length > 0 && <tr><th>{zena ? 'Manžel' : 'Manželka'}</th><td>{o.manzele.map((m) => <div>{m.id ? <Osoba id={m.id} /> : m.jmeno || 'jméno neznáme'}{m.datum && <span class="muted"> · svatba {m.datum}</span>}</div>)}</td></tr>}
+        {rodina.filter(([n]) => n !== 'Rodiče').map(([n, l]) => <tr><th>{n}</th><td>{l.map((x) => <div><Osoba id={x} /></div>)}</td></tr>)}
+      </tbody></table></div>
+    </>
+  )}
+  {zapisy.length > 0 && <><h2>Prameny</h2><div class="recs">{zapisy.map((r) => <Record id={r} />)}</div></>}
+</Base>

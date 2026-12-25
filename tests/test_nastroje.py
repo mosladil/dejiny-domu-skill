@@ -382,8 +382,8 @@ class TestKontrola(Projekt):
         self.assertIn(f"zápis {ZAZNAM['klic']}: chybí číslo snímku", out)
 
     def test_menu_navic_skupina_a_adresa(self):
-        navic = [{"url": "/sousede/", "nazev": "Sousedé", "skupina": 1}, {"url": "/kaple/", "nazev": "Kaple", "skupina": 3},
-                 {"url": "/mlyn/", "nazev": "Mlýn", "skupina": 0}, {"url": "/pole/", "nazev": "Pole", "skupina": 4},
+        navic = [{"url": "/sousede/", "nazev": "Sousedé", "skupina": 1}, {"url": "/kaple/", "nazev": "Kaple", "skupina": 4},
+                 {"url": "/mlyn/", "nazev": "Mlýn", "skupina": 0}, {"url": "/pole/", "nazev": "Pole", "skupina": 5},
                  {"url": "/les/", "nazev": "Les", "skupina": "1"}, {"url": "sousede/", "nazev": "Bez lomítka", "skupina": 2},
                  {"url": "/luh/", "skupina": 2}, {"url": "/haj/", "nazev": "Háj", "skupina": True}, None,
                  {"url": "/\\cizi.example/", "nazev": "Cizí", "skupina": 1}]

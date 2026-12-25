@@ -2,18 +2,25 @@
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import '../styles/modern.css';
-import { config, popiskyMenu } from '../lib/data.js';
+import { config, popiskyMenu, mainHouse, href, pojmy, velke } from '../lib/data.js';
 import Doplnky from '../components/Doplnky.astro';
 const siteName = config.nazev || 'Dějiny domu';
 const { title, description = config.popis || siteName, wide = false, narrow = false } = Astro.props;
 const path = Astro.url.pathname;
 const navic = Array.isArray(config.menu?.navic) ? config.menu.navic : [];
+const lide = navic.filter((p) => ['/jmena/', '/statistiky/'].includes(p?.url));
+// Menu: rozbalovací skupiny [název, [[adresa, název, k čemu je]]] a Hledat (podle skillu rodokmen). Úvod = název webu vlevo.
 const groups = [
-  [['/', 'Úvod'], ...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || 'Příběh domu']] : []), ['/zajimavosti/', 'Zajímavosti'], ...(config.maNovinky ? [['/novinky/', 'Co je nového']] : [])],
-  [['/obec/', 'Obec'], ['/domy/', 'Domy'], ['/mapy/', 'Staré mapy'], ['/mapa/', 'Mapa'], ['/zapisy/', 'Prameny'], ['/hledame/', 'Co hledáme']],
-  [['/hledat/', 'Hledat']],
-].map((g, i) => [...g.filter(([url]) => url !== '/mapa/' || !config.mapa_v_obci), ...navic.filter((p) => p?.skupina === i + 1 && p.nazev).map((p) => [p.url, p.nazev])]);
-const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 'page' : undefined);
+  ['Příběhy', [...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || 'Příběh domu', 'delší vyprávění']] : []), ['/zajimavosti/', 'Zajímavosti', 'krátké příhody a nálezy'], ...(config.maNovinky ? [['/novinky/', 'Co je nového', 'poslední nálezy']] : [])]],
+  ['Dům a lidé', [...(mainHouse ? [[href.house(mainHouse.slug), 'Dějiny domu', 'komu patřil a kdo v něm žil']] : []), ['/domy/', 'Domy', 'podle čísla popisného'], ...lide.map((p) => [p.url, p.nazev, p.url === '/jmena/' ? 'kdo tu žil a jak se jmenoval' : 'děti, věk, povolání'])]],
+  [`${velke(pojmy.misto)} a mapy`, [['/obec/', 'Obec', 'časová osa a místa'], ['/mapy/', 'Staré mapy', 'mapy a letecké snímky v čase'], ...(config.mapa_v_obci ? [] : [['/mapa/', 'Mapa', 'domy a místa na dnešní mapě']])]],
+  ['Prameny', [['/zapisy/', 'Zápisy', 'výřezy s přepisem a překladem'], ['/hledame/', 'Co hledáme', 'otevřené otázky'], ['/denik/', 'Deník hledání', 'co jsme prošli, i bez výsledku']]],
+].map(([nazev, odkazy], i) => [nazev, [...odkazy, ...navic.filter((p) => p?.skupina === i + 1 && p.nazev && !lide.includes(p)).map((p) => [p.url, p.nazev, p.popis])]]);
+// podstránka patří pod svou stránku v menu: další domy pod Domy, člověk pod Jména, zápis pod Zápisy
+const NADRAZENA = { '/domy/': '/dum/', '/jmena/': '/clovek/', '/zapisy/': '/zdroj/' };
+const hlavni = mainHouse ? href.house(mainHouse.slug) : '';
+const tady = (url) => path.startsWith(url) || (!!NADRAZENA[url] && path.startsWith(NADRAZENA[url]) && path !== hlavni);
+const current = (url) => (path === url ? 'page' : tady(url) ? 'true' : undefined);
 ---
 <!doctype html>
 <html lang="cs">
@@ -29,14 +36,18 @@ const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/">{siteName}</a>
+      <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>{siteName}</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav">
-        {groups.map((g, i) => (
-          <div class={`nav-group nav-group-${i + 1}`}>
-            {g.map(([url, label]) => <a href={url} aria-current={current(url)}>{popiskyMenu[url] || label}</a>)}
-          </div>
+        {groups.map(([nazev, odkazy]) => (
+          <details class:list={['nav-group', { 'nav-tady': odkazy.some(([url]) => tady(url)) }]} name="menu">
+            <summary>{nazev}</summary>
+            <ul>
+              {odkazy.map(([url, label, popis]) => <li><a href={url} aria-current={current(url)}>{popiskyMenu[url] || label}{popis && <small>{popis}</small>}</a></li>)}
+            </ul>
+          </details>
         ))}
+        <a class="nav-search" href="/hledat/" aria-current={current('/hledat/')}>Hledat</a>
       </nav>
     </header>
     <script>
@@ -55,7 +66,15 @@ const current = (url) => ((url === '/' ? path === '/' : path.startsWith(url)) ? 
       window.addEventListener('scroll', () => {
         if (document.body.classList.contains('nav-open') && Math.abs(window.scrollY - odkud) > 40) nastav(false);
       }, { passive: true });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nastav(false); });
+      // rozbalená skupina: zavře ji klepnutí mimo menu a Esc (vrátí kurzor na její název); otevřená smí být jen jedna
+      const skupiny = [...document.querySelectorAll<HTMLDetailsElement>('.nav-group')];
+      for (const s of skupiny) s.addEventListener('toggle', () => { if (s.open) for (const x of skupiny) if (x !== s) x.open = false; });
+      document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.nav-group')) for (const s of skupiny) s.open = false; });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const s = skupiny.find((x) => x.open);
+        if (s) { s.open = false; if (s.contains(document.activeElement)) s.querySelector('summary')?.focus(); } else nastav(false);
+      });
     </script>
     <main class={wide ? 'wide' : narrow ? 'narrow' : ''} data-pagefind-body>
       <slot />

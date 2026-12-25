@@ -19,13 +19,7 @@ const kinds = [...new Set(list.map((r) => r.kindName))];
         <tr data-kind={r.kindName}>
           <td class="small" style="white-space:nowrap">{r.date}</td>
           <td class="small">{r.kindName}</td>
-          <td><a href={href.record(r.key)}>{r.title}</a><div class="small muted">{r.volume || r.vdesc}</div>
-            {r.orig && (
-              <details class="transcript">
-                <summary>Text pramene a překlad</summary>
-                <div class="tr-grid"><div><h4>Přepis originálu</h4><p class="tr-orig">{r.orig}</p></div><div><h4>Překlad</h4><p class="tr-cs">{r.cs}</p></div></div>
-              </details>
-            )}
+          <td><a href={href.record(r.key)}>{r.title}</a><div class="small muted">{r.volume || r.vdesc}{r.orig && ' · s přepisem a překladem'}</div>
           </td>
           <td class="small">{r.houses.map((s, i) => <>{i > 0 && ', '}<HouseLink slug={s} /></>)}{r.village && <>{r.houses.length ? ', ' : ''}<a href="/obec/">{pojmy.misto}</a></>}</td>
         </tr>

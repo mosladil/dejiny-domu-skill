@@ -24,11 +24,13 @@ export const popiskyMenu = {
 };
 export const records = Object.fromEntries(site.records.map((r) => [r.key, r]));
 export const recordList = site.records;
+export const people = site.osoby ?? {};   // lidé z lide.json s vlastní stránkou (tools/lide.py)
 export const houseList = Object.values(houses).sort((a, b) => a.order - b.order);
 
 export const href = {
   house: (slug) => `/dum/${slug}/`,
   record: (key) => `/zdroj/${key}/`,
+  person: (id) => `/clovek/${people[id].slug}/`,
 };
 
 /** Sortable number from dates like "12. 5. 1811", "3/1867", "12/1790", "1797", "asi 1600". */

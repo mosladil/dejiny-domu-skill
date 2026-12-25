@@ -1,0 +1,965 @@
+{
+ "novak_matej_1741": {
+  "jmeno": "Matěj",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "asi 1741"
+  },
+  "umrti": {
+   "datum": "12. 3. 1801",
+   "dum": "7-puvodni",
+   "vek": "60 let",
+   "pricina": "sešlost věkem"
+  },
+  "povolani": [
+   "chalupník"
+  ],
+  "svatby": [
+   {
+    "datum": "20. 11. 1768",
+    "s": "novakova_barbora_1747"
+   }
+  ],
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novakova_barbora_1747": {
+  "jmeno": "Barbora",
+  "prijmeni": "Nováková",
+  "pohlavi": "Z",
+  "rodina": "Novákovi",
+  "rodne": "Kubátová",
+  "narozeni": {
+   "datum": "asi 1747"
+  },
+  "umrti": {
+   "datum": "4. 1. 1810",
+   "dum": "7-puvodni",
+   "vek": "63 let"
+  },
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_jan_1771": {
+  "jmeno": "Jan",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "17. 4. 1771",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "14. 2. 1772",
+   "dum": "7-puvodni",
+   "vek": "1 rok",
+   "pricina": "spála"
+  },
+  "otec": "novak_matej_1741",
+  "matka": "novakova_barbora_1747",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_jan_1772": {
+  "jmeno": "Jan",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "2. 5. 1772",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "9. 9. 1838",
+   "dum": "7-puvodni",
+   "vek": "66 let",
+   "pricina": "zápal plic"
+  },
+  "otec": "novak_matej_1741",
+  "matka": "novakova_barbora_1747",
+  "povolani": [
+   "chalupník",
+   "tkadlec"
+  ],
+  "svatby": [
+   {
+    "datum": "8. 2. 1796",
+    "s": "novakova_anna_1776"
+   }
+  ],
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_martin_1773": {
+  "jmeno": "Martin",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "2. 10. 1773",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "4. 10. 1773",
+   "dum": "7-puvodni",
+   "vek": "2 dny",
+   "pricina": "neštovice"
+  },
+  "otec": "novak_matej_1741",
+  "matka": "novakova_barbora_1747",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_ludmila_1775": {
+  "jmeno": "Ludmila",
+  "prijmeni": "Nováková",
+  "pohlavi": "Z",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "19. 7. 1775",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "21. 7. 1775",
+   "dum": "7-puvodni",
+   "vek": "2 dny",
+   "pricina": "psotník"
+  },
+  "otec": "novak_matej_1741",
+  "matka": "novakova_barbora_1747",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novakova_anna_1776": {
+  "jmeno": "Anna",
+  "prijmeni": "Nováková",
+  "pohlavi": "Z",
+  "rodina": "Novákovi",
+  "rodne": "Dvořáková",
+  "narozeni": {
+   "datum": "asi 1776"
+  },
+  "umrti": {
+   "datum": "1. 4. 1831",
+   "dum": "7-puvodni",
+   "vek": "55 let",
+   "pricina": "souchotiny"
+  },
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_katerina_1778": {
+  "jmeno": "Kateřina",
+  "prijmeni": "Nováková",
+  "pohlavi": "Z",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "10. 7. 1778",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "12. 7. 1778",
+   "dum": "7-puvodni",
+   "vek": "2 dny",
+   "pricina": "neštovice"
+  },
+  "otec": "novak_matej_1741",
+  "matka": "novakova_barbora_1747",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_vaclav_1780": {
+  "jmeno": "Václav",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "4. 10. 1780",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "otec": "novak_matej_1741",
+  "matka": "novakova_barbora_1747",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_josef_1782": {
+  "jmeno": "Josef",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "18. 12. 1782",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "20. 12. 1782",
+   "dum": "7-puvodni",
+   "vek": "2 dny",
+   "pricina": "neštovice"
+  },
+  "otec": "novak_matej_1741",
+  "matka": "novakova_barbora_1747",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_antonin_1783": {
+  "jmeno": "Antonín",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "14. 6. 1783",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "otec": "novak_matej_1741",
+  "matka": "novakova_barbora_1747",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_magdalena_1786": {
+  "jmeno": "Magdalena",
+  "prijmeni": "Nováková",
+  "pohlavi": "Z",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "10. 4. 1786",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "otec": "novak_matej_1741",
+  "matka": "novakova_barbora_1747",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_karel_1799": {
+  "jmeno": "Karel",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "3. 2. 1799",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "otec": "novak_jan_1772",
+  "matka": "novakova_anna_1776",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_jakub_1802": {
+  "jmeno": "Jakub",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "5. 8. 1802",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "otec": "novak_jan_1772",
+  "matka": "novakova_anna_1776",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_anna_1804": {
+  "jmeno": "Anna",
+  "prijmeni": "Nováková",
+  "pohlavi": "Z",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "25. 9. 1804",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "otec": "novak_jan_1772",
+  "matka": "novakova_anna_1776",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_magdalena_1806": {
+  "jmeno": "Magdalena",
+  "prijmeni": "Nováková",
+  "pohlavi": "Z",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "11. 12. 1806",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "otec": "novak_jan_1772",
+  "matka": "novakova_anna_1776",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_vojtech_1808": {
+  "jmeno": "Vojtěch",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "3. 2. 1808",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "otec": "novak_jan_1772",
+  "matka": "novakova_anna_1776",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_josef_1811": {
+  "jmeno": "Josef",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "2. 12. 1811",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "otec": "novak_jan_1772",
+  "matka": "novakova_anna_1776",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_josefa_1812": {
+  "jmeno": "Josefa",
+  "prijmeni": "Nováková",
+  "pohlavi": "Z",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "10. 12. 1812",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "otec": "novak_jan_1772",
+  "matka": "novakova_anna_1776",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "dvorak_frantisek_1812": {
+  "jmeno": "František",
+  "prijmeni": "Dvořák",
+  "pohlavi": "M",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "asi 1812"
+  },
+  "umrti": {
+   "datum": "17. 2. 1879",
+   "dum": "7",
+   "vek": "67 let",
+   "pricina": "sešlost věkem"
+  },
+  "povolani": [
+   "kovář",
+   "domkář"
+  ],
+  "svatby": [
+   {
+    "datum": "26. 1. 1840",
+    "s": "dvorakova_katerina_1818",
+    "dum": "7"
+   }
+  ],
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "novak_marie_1813": {
+  "jmeno": "Marie",
+  "prijmeni": "Nováková",
+  "pohlavi": "Z",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "15. 6. 1813",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "17. 6. 1813",
+   "dum": "7-puvodni",
+   "vek": "2 dny",
+   "pricina": "úplavice"
+  },
+  "otec": "novak_jan_1772",
+  "matka": "novakova_anna_1776",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "novak_matej_1815": {
+  "jmeno": "Matěj",
+  "prijmeni": "Novák",
+  "pohlavi": "M",
+  "rodina": "Novákovi",
+  "narozeni": {
+   "datum": "5. 12. 1815",
+   "dum": "7-puvodni",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "28. 8. 1816",
+   "dum": "7-puvodni",
+   "vek": "1 rok",
+   "pricina": "psotník"
+  },
+  "otec": "novak_jan_1772",
+  "matka": "novakova_anna_1776",
+  "domy": [
+   "7-puvodni"
+  ],
+  "r": []
+ },
+ "dvorakova_katerina_1818": {
+  "jmeno": "Kateřina",
+  "prijmeni": "Dvořáková",
+  "pohlavi": "Z",
+  "rodina": "Dvořákovi",
+  "rodne": "Malá",
+  "narozeni": {
+   "datum": "asi 1818"
+  },
+  "umrti": {
+   "datum": "3. 12. 1884",
+   "dum": "7",
+   "vek": "66 let"
+  },
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "dvorak_vaclav_1843": {
+  "jmeno": "Václav",
+  "prijmeni": "Dvořák",
+  "pohlavi": "M",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "5. 4. 1843",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "dvorak_magdalena_1845": {
+  "jmeno": "Magdalena",
+  "prijmeni": "Dvořáková",
+  "pohlavi": "Z",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "22. 7. 1845",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "dvorak_karel_1847": {
+  "jmeno": "Karel",
+  "prijmeni": "Dvořák",
+  "pohlavi": "M",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "6. 5. 1847",
+   "dum": "7",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "8. 5. 1847",
+   "dum": "7",
+   "vek": "2 dny",
+   "pricina": "úplavice"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "dvorak_ludmila_1849": {
+  "jmeno": "Ludmila",
+  "prijmeni": "Dvořáková",
+  "pohlavi": "Z",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "19. 6. 1849",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "dvorak_rozalie_1853": {
+  "jmeno": "Rozálie",
+  "prijmeni": "Dvořáková",
+  "pohlavi": "Z",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "20. 11. 1853",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "dolozen": "1869"
+ },
+ "dvorak_antonin_1854": {
+  "jmeno": "Antonín",
+  "prijmeni": "Dvořák",
+  "pohlavi": "M",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "13. 7. 1854",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "dolozen": "1869"
+ },
+ "dvorak_martin_1855": {
+  "jmeno": "Martin",
+  "prijmeni": "Dvořák",
+  "pohlavi": "M",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "2. 4. 1855",
+   "dum": "7",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "4. 4. 1855",
+   "dum": "7",
+   "vek": "2 dny",
+   "pricina": "úplavice"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "dvorak_jakub_1856": {
+  "jmeno": "Jakub",
+  "prijmeni": "Dvořák",
+  "pohlavi": "M",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "20. 1. 1856",
+   "dum": "7",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "5. 9. 1859",
+   "dum": "7",
+   "vek": "3 roky",
+   "pricina": "psotník"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "dvorak_ludmila_1857": {
+  "jmeno": "Ludmila",
+  "prijmeni": "Dvořáková",
+  "pohlavi": "Z",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "1. 2. 1857",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "dolozen": "1880"
+ },
+ "dvorak_katerina_1858": {
+  "jmeno": "Kateřina",
+  "prijmeni": "Dvořáková",
+  "pohlavi": "Z",
+  "rodina": "Dvořákovi",
+  "narozeni": {
+   "datum": "21. 5. 1858",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "dolozen": "1880"
+ },
+ "svoboda_josef_1858": {
+  "jmeno": "Josef",
+  "prijmeni": "Svoboda",
+  "pohlavi": "M",
+  "rodina": "Svobodovi",
+  "narozeni": {
+   "datum": "asi 1858"
+  },
+  "umrti": {
+   "datum": "30. 6. 1921",
+   "dum": "7",
+   "vek": "63 let"
+  },
+  "povolani": [
+   "kovář",
+   "rolník"
+  ],
+  "svatby": [
+   {
+    "datum": "14. 2. 1886",
+    "s": "svobodova_marie_1864",
+    "dum": "7"
+   }
+  ],
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "svobodova_marie_1864": {
+  "jmeno": "Marie",
+  "prijmeni": "Svobodová",
+  "pohlavi": "Z",
+  "rodina": "Svobodovi",
+  "rodne": "Dvořáková",
+  "narozeni": {
+   "datum": "12. 8. 1864",
+   "dum": "7",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "2. 2. 1930",
+   "dum": "7",
+   "vek": "65 let"
+  },
+  "otec": "dvorak_frantisek_1812",
+  "matka": "dvorakova_katerina_1818",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "kral_vojtech_1865": {
+  "jmeno": "Vojtěch",
+  "prijmeni": "Král",
+  "pohlavi": "M",
+  "rodina": "Čeleď",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "narozeni": {
+   "datum": "asi 1865"
+  },
+  "povolani": [
+   "kovářský učeň"
+  ],
+  "dolozen": "1880"
+ },
+ "svoboda_josef_1890": {
+  "jmeno": "Josef",
+  "prijmeni": "Svoboda",
+  "pohlavi": "M",
+  "rodina": "Svobodovi",
+  "narozeni": {
+   "datum": "5. 2. 1890",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "svoboda_josef_1858",
+  "matka": "svobodova_marie_1864",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "dolozen": "1921"
+ },
+ "svoboda_josefa_1894": {
+  "jmeno": "Josefa",
+  "prijmeni": "Svobodová",
+  "pohlavi": "Z",
+  "rodina": "Svobodovi",
+  "narozeni": {
+   "datum": "27. 12. 1894",
+   "dum": "7",
+   "st": "doc"
+  },
+  "umrti": {
+   "datum": "28. 12. 1894",
+   "dum": "7",
+   "vek": "1 den",
+   "pricina": "spála"
+  },
+  "otec": "svoboda_josef_1858",
+  "matka": "svobodova_marie_1864",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "marek_karel_1896": {
+  "jmeno": "Karel",
+  "prijmeni": "Marek",
+  "pohlavi": "M",
+  "rodina": "Markovi",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "narozeni": {
+   "datum": "asi 1896"
+  },
+  "umrti": {
+   "datum": "8. 10. 1961",
+   "dum": "7",
+   "vek": "65 let"
+  },
+  "povolani": [
+   "kolář"
+  ],
+  "svatby": [
+   {
+    "datum": "1924",
+    "s": "markova_bozena_1901"
+   }
+  ],
+  "dolozen": "1930–1961"
+ },
+ "svoboda_rozalie_1898": {
+  "jmeno": "Rozálie",
+  "prijmeni": "Svobodová",
+  "pohlavi": "Z",
+  "rodina": "Svobodovi",
+  "narozeni": {
+   "datum": "12. 3. 1898",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "svoboda_josef_1858",
+  "matka": "svobodova_marie_1864",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "umrti": {
+   "datum": "2. 2. 1899",
+   "dum": "7",
+   "vek": "10 měsíců",
+   "pricina": "spála"
+  }
+ },
+ "svoboda_rozalie_1899": {
+  "jmeno": "Rozálie",
+  "prijmeni": "Svobodová",
+  "pohlavi": "Z",
+  "rodina": "Svobodovi",
+  "narozeni": {
+   "datum": "10. 11. 1899",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "svoboda_josef_1858",
+  "matka": "svobodova_marie_1864",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "svoboda_terezie_1900": {
+  "jmeno": "Terezie",
+  "prijmeni": "Svobodová",
+  "pohlavi": "Z",
+  "rodina": "Svobodovi",
+  "narozeni": {
+   "datum": "17. 6. 1900",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "svoboda_josef_1858",
+  "matka": "svobodova_marie_1864",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "dolozen": "1921"
+ },
+ "svoboda_frantisek_1901": {
+  "jmeno": "František",
+  "prijmeni": "Svoboda",
+  "pohlavi": "M",
+  "rodina": "Svobodovi",
+  "narozeni": {
+   "datum": "18. 9. 1901",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "svoboda_josef_1858",
+  "matka": "svobodova_marie_1864",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "umrti": {
+   "datum": "30. 9. 1901",
+   "dum": "7",
+   "vek": "12 dní",
+   "pricina": "psotník"
+  }
+ },
+ "markova_bozena_1901": {
+  "jmeno": "Božena",
+  "prijmeni": "Marková",
+  "pohlavi": "Z",
+  "rodina": "Markovi",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "rodne": "Malá",
+  "narozeni": {
+   "datum": "asi 1901"
+  },
+  "umrti": {
+   "datum": "19. 1. 1974",
+   "dum": "7",
+   "vek": "73 let"
+  },
+  "dolozen": "1930–1974"
+ },
+ "svoboda_barbora_1903": {
+  "jmeno": "Barbora",
+  "prijmeni": "Svobodová",
+  "pohlavi": "Z",
+  "rodina": "Svobodovi",
+  "narozeni": {
+   "datum": "7. 9. 1903",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "svoboda_josef_1858",
+  "matka": "svobodova_marie_1864",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "svoboda_frantisek_1905": {
+  "jmeno": "František",
+  "prijmeni": "Svoboda",
+  "pohlavi": "M",
+  "rodina": "Svobodovi",
+  "narozeni": {
+   "datum": "3. 3. 1905",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "svoboda_josef_1858",
+  "matka": "svobodova_marie_1864",
+  "domy": [
+   "7"
+  ],
+  "r": []
+ },
+ "marek_jan_1931": {
+  "jmeno": "Jan",
+  "prijmeni": "Marek",
+  "pohlavi": "M",
+  "rodina": "Markovi",
+  "domy": [
+   "7"
+  ],
+  "r": [],
+  "narozeni": {
+   "datum": "6. 6. 1931",
+   "dum": "7",
+   "st": "doc"
+  },
+  "otec": "marek_karel_1896",
+  "matka": "markova_bozena_1901",
+  "dolozen": "1931–1950"
+ }
+}

@@ -99,7 +99,8 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   to je hlavní práce. Návod `model3d/README.md` ve složce skillu; `python3 -I SKILL_DIR/model3d/sestav.py <složka
   s ves.json> web/public/model`, na web odkaz z doplňku (`obec`, `dum`).
 - **Vlastní stránka v menu:** `menu.navic` ve `web.json`, např. `[{"url": "/sousede/", "nazev": "Sousedé",
-  "skupina": 1}]` (skupina 1–3 zleva, položka jde na konec skupiny). Adresa jen `/…` (stránka tohoto webu);
+  "popis": "kdo bydlel vedle", "skupina": 2}]`. Skupina: 1 Příběhy, 2 Dům a lidé, 3 Obec a mapy, 4 Prameny; položka jde na
+  její konec, `popis` (nepovinný) je drobně pod názvem. Celé menu je v `web/src/layouts/Base.astro` (`groups`). Adresa jen `/…` (stránka tohoto webu);
   jinou export odmítne. Data si stránka načte sama, např.
   z `web/src/doplnky/<název>.json`.
 - Šablona `web.json` je prázdná – název nastav hned na začátku.
@@ -164,6 +165,17 @@ a načítá je Astro (`astro.config.mjs` → `fonts`, `<Font>` v `Base.astro`) s
 takže text při načtení neposkočí; nic se nestahuje z Google Fonts. Rozložení `web/src/layouts/Base.astro`, stránky
 `web/src/pages/`. Šířka stránky: `<Base>` bez parametru = 1120 px, `wide` = 1600 px, `narrow` = čtecí sloupec (příběh).
 Upravuj jen na přání uživatele a po úpravě zkontroluj web na mobilu i počítači.
+
+## Dnes před lety (úvod)
+Pod čísly na úvodu nejbližší výročí (dnes, jinak do 10 dní): události domů a obce s celým datem a narození a úmrtí v domě.
+Vznikne samo od 20 takových událostí (`tools/vyroci.py`), vypne ho `web.json` → `"vyroci": false`. Jen `doc` a `lit`.
+
+## Dům v roce (stránka domu)
+Pás držitelů s posuvníkem: pro zvolený rok ukáže držitele, kdo v domě žil, sčítání, události domu i obce a nejbližší mapu
+z Domu v čase (jen hlavní dům). Objeví se sám od dvou držitelů s rokem, počítá `tools/dum_v_roce.py`. Odkaz na rok:
+`/dum/<slug>/#rok=1880`. Kapitoly příběhu domu s rokem v nadpisu na něj odkazují samy; příběh s jiným slugem než
+`cp<číslo>` potřebuje v hlavičce `dum: 12`. Mezera mezi držiteli je „nevíme“, `do` bez roku se nedomýšlí (jen „dosud“ = dodnes).
+Lidé jsou z `lide.json`, barva rodiny z pole `rod` u držitele. Prameny domu jsou od 13 zápisů sbalené podle druhu bez výřezů.
 
 ## Mapa
 Mapa (`components/HouseMap.astro`) má OpenStreetMap, ortofoto ČÚZK (WMS `ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO`) a dnešní

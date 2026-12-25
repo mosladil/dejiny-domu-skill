@@ -159,6 +159,21 @@ def group_buttons(md):
     return "".join(parts)
 
 
+def odkazy_na_rok(md, slug, rok):
+    """Pod kapitolu příběhu domu s rokem v nadpisu („## Novákovi (1858–1906)“) odkaz na Dům v roce (dum_v_roce.py)."""
+    casti, pouzite = re.split(r"(?m)^(?=## )", md), set()
+    for i, c in enumerate(casti):
+        m = re.match(r"## .*\([^)]*?(\d{4})[^)]*\)\s*\n", c)
+        y = int(m.group(1)) if m else 0
+        if not m or not rok["od"] <= y <= rok["do"] or y in pouzite:
+            continue
+        pouzite.add(y)
+        p = re.search(r"(?m)^\[\^", c)   # poslední kapitola: před definice poznámek
+        konec = p.start() if p else len(c)
+        casti[i] = c[:konec].rstrip() + f'\n\n<p class="rok-odkaz"><a href="/dum/{slug}/#rok={y}">Dům v roce {y}</a></p>\n\n' + c[konec:]
+    return "".join(casti)
+
+
 def year_key(text):
     """Řadicí klíč z „1351“, „22. 7. 1351“, „asi 1600“, „1786–1820“ (první čtyřčíslí, pak den a měsíc)."""
     t = str(text or "")
@@ -381,7 +396,7 @@ def main():
                        caveats=vyhrady(o), records=cited(o, recs)) for o in d.get("obyvatele", [])]
         owners = [dict(since=str(o.get("od", "")), until=str(o.get("do", "")), name=o.get("n", ""), how=o.get("jak", ""),
                        st=o.get("st", "unk"), status=STATUS.get(o.get("st"), ""), note=o.get("note", ""),
-                       caveats=vyhrady(o), records=cited(o, recs)) for o in d.get("drzitele", [])]
+                       rod=str(o.get("rod") or ""), caveats=vyhrady(o), records=cited(o, recs)) for o in d.get("drzitele", [])]
         # neznámý začátek („?“ do 1820) řadí podle konce – před toho, kdo ve stejném roce začal
         owners.sort(key=lambda o: (year_key(owner_year(o)), bool(re.search(r"\d", o["since"]))))
         events = sorted((event(e, recs) for e in d.get("udalosti", [])), key=lambda e: year_key(e["year"]))
@@ -456,10 +471,11 @@ def main():
         if not m:
             continue
         text = strip_comments(open(os.path.join(DATA, fn), encoding="utf-8-sig").read())
-        fm = dict(re.findall(r"^(title|lead|poradi|obdobi|obrazek):\s*(.*)$", text.split("---")[1] if text.startswith("---") else "", re.M))
+        fm = dict(re.findall(r"^(title|lead|poradi|obdobi|obrazek|dum):\s*(.*)$", text.split("---")[1] if text.startswith("---") else "", re.M))
         extra_stories.append(dict(slug=m.group(1), title=fm.get("title", m.group(1)).strip().strip("'\""),
                                   lead=fm.get("lead", "").strip().strip("'\""), text=text,
                                   poradi=int(fm.get("poradi", "99").strip() or 99),
+                                  dum=slugify(fm.get("dum", "").strip().strip("'\"")) or re.sub(r"^cp", "", m.group(1)),
                                   obdobi=fm.get("obdobi", "").strip(), obrazek=fm.get("obrazek", "").strip()))
     over_jmena_obrazku("data/pribeh_*.md obrazek", [st["obrazek"] for st in extra_stories if st["obrazek"]])
     extra_stories.sort(key=lambda st: (st["poradi"], st["slug"]))
@@ -482,7 +498,11 @@ def main():
                       for d in docs_cfg if os.path.exists(os.path.join(VYREZY, d["img"] + ".jpg"))])
 
     import lide   # stránky Jména a Statistiky (data/lide.json, reference/lide.md); bez dat site nemění
-    lide.pridej(site, DATA)
+    lide.pridej(site, DATA, D)
+    import dum_v_roce   # posuvník „Dům v roce“ a pás držitelů na stránce domu; s méně než dvěma držiteli nic
+    dum_v_roce.pridej(site, DATA)
+    import vyroci   # „Dnes před lety“ na úvodu
+    vyroci.pridej(site, DATA)
     write(os.path.join(WEB, "src", "data", "site.json"), json.dumps(site, ensure_ascii=False, indent=1))
     gen_dir = os.path.join(WEB, "src", "generated")
     for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md")):
@@ -498,7 +518,8 @@ def main():
         if old.endswith(".md") and old[:-3] not in {st["slug"] for st in extra_stories}:
             os.remove(os.path.join(stories_dir, old))
     for st in extra_stories:
-        write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(st["text"]))
+        rok = houses.get(st["dum"], {}).get("rok")
+        write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(odkazy_na_rok(st["text"], st["dum"], rok) if rok else st["text"]))
 
     # novinky: data/novinky.md → /novinky/ (archiv) a na úvod oddíly z posledních ~3 měsíců; "novinky": false = vypnuté
     write(os.path.join(gen_dir, "novinky.md"), vse)
@@ -545,13 +566,13 @@ def main():
           f"{len(maps)} map, {len(village_events)} událostí obce; zkopírováno {copied} obrázků, odebráno {removed}; "
           f"přihlášení {'zapnuté' if gated else 'VYPNUTÉ (web je otevřený)'}")
 
-    targets = dict(dum=houses, zdroj=recs)
+    targets = dict(dum=houses, zdroj=recs, clovek={o["slug"] for o in site.get("osoby", {}).values()})
     texts = {f: open(os.path.join(gen_dir, f), encoding="utf-8").read() for f in ("pribeh.md", "zajimavosti.md", "novinky.md")}
     texts.update({f"pribeh_{st['slug']}.md": st["text"] for st in extra_stories})
     texts["web.json"] = json.dumps(cfg, ensure_ascii=False)
     broken = [(f, m.group(0)) for f, t in texts.items()
               # cesta uvnitř cizí adresy (https://jina-ves.cz/dum/78/) nevede na tento web
-              for m in re.finditer(r"(?<![\w.:/-])/(dum|zdroj)/([^/\s)\"'#?<>\]]+)", t) if m.group(2) not in targets[m.group(1)]]
+              for m in re.finditer(r"(?<![\w.:/-])/(dum|zdroj|clovek)/([^/\s)\"'#?<>\]]+)", t) if m.group(2) not in targets[m.group(1)]]
     for f, link in dict.fromkeys(broken):
         print(f"POZOR: nefunkční odkaz {link}/ v {f} – oprav ho (adresy stránek jsou ve web/src/data/site.json)")
 

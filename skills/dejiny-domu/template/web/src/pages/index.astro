@@ -3,12 +3,16 @@ import Base from '../layouts/Base.astro';
 import HouseMap from '../components/HouseMap.astro';
 import Doplnky from '../components/Doplnky.astro';
 import Timeline from '../components/Timeline.astro';
+import Vyroci from '../components/Vyroci.astro';
 import TextSOdkazy from '../components/TextSOdkazy.astro';
 import { stats, config, village, mainHouse, houseList, href, houseAddress, houseFullTitle, pojmy, velke, odkazyVTextu, textBezOdkazu, popiskyMenu } from '../lib/data.js';
 import { frontmatter as pribeh } from '../generated/pribeh.md';
+import { getHeadings } from '../generated/zajimavosti.md';
 import { Content as Novinky } from '../generated/novinky_nove.md';
 const uvod = config.uvod ?? {};
 const cards = config.zajimavosti_na_uvodu ?? [];
+// karta vede na svou zajímavost, když má stejný nadpis
+const kotva = (nadpis) => { const n = getHeadings().find((x) => x.text === nadpis); return `/zajimavosti/${n ? `#${n.slug}` : ''}`; };
 const hasMap = houseList.some((h) => h.lat != null) || village.lat != null;
 const heroTitle = uvod.nadpis || config.nazev || (mainHouse ? houseFullTitle(mainHouse) : village.name) || 'Dějiny domu';
 const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribeh.lead] : []);
@@ -40,6 +44,7 @@ const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribe
     <div><strong>{stats.records}</strong>zápisů z pramenů</div>
     {stats.maps > 0 && <div><strong>{stats.maps}</strong>starých map</div>}
   </div>
+  <Vyroci />
   <Doplnky misto="uvod" />
 
   {mainHouse && (
@@ -76,8 +81,8 @@ const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribe
       <div class="grid2">
         {cards.map((c) => (
           odkazyVTextu(c.text).some((k) => k.href)
-            ? <div class="card"><h3><a href="/zajimavosti/">{c.nadpis}</a></h3><p class="small muted"><TextSOdkazy text={c.text} /></p></div>
-            : <a class="card card-link" href="/zajimavosti/"><h3>{c.nadpis}</h3><p class="small muted">{c.text}</p></a>
+            ? <div class="card"><h3><a href={kotva(c.nadpis)}>{c.nadpis}</a></h3><p class="small muted"><TextSOdkazy text={c.text} /></p></div>
+            : <a class="card card-link" href={kotva(c.nadpis)}><h3>{c.nadpis}</h3><p class="small muted">{c.text}</p></a>
         ))}
       </div>
     </>

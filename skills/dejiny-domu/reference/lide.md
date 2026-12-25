@@ -26,6 +26,7 @@ Nabídni je, když je v domě ~15 doložených křtů a úmrtí. Pak zapisuj **s
 - `svatby`: `[{"datum": "5. 2. 1792", "s": "<id>", "dum": "12"}]`, cizí člověk jménem v `s_kym`. Stačí u obou i u jednoho.
 - `povolani`: seznam (`["krejčí", "domkář"]`), u všech stejné tvary. Manželka „krejčího“ povolání nemá. `odkud` = obec původu.
 - `dolozen`: rok nebo rozsah („1848–1853“), kdy byl v domě. `domy` = klíče domů, když jich projekt má víc.
+  Jen roky v domě, ne celý život: podle něj ho ukáže Dům v roce (`web.md`). Kontrola: `tools/dum_v_roce.py <dům> <rok>`.
 - Žil ve dvou domech projektu: `domy` oba, `dolozen` po domech (`{"12": "1812–1820", "12-nove": "1841"}`), u svatby
   mimo dům `z_domu` = kde tehdy bydlel (jinak se počítá u obou).
 
@@ -35,6 +36,12 @@ Nabídni je, když je v domě ~15 doložených křtů a úmrtí. Pak zapisuj **s
 {"rok": "1870", "domu": 62, "lidi": 387, "zdroj": "Topografický slovník (1870), s. 777"}
 ```
 Bez `dum` jde o celou obec. Zvířata: skot, ovce, kozy, prasata, koně, slepice, ostatní drůbež, úly. Co arch neuvádí, vynech.
+
+## Stránka člověka (`/clovek/<id>/`)
+Každý z `lide.json` ji dostane sám: rodina s odkazy, zápisy a karta z `obyvatele` (`note`, `f`). Karta na stránce domu je
+pak krátká (jméno, role, `note`) a údaje `f` jsou jen na stránce člověka. Karta se spojí podle jména a roku narození;
+když nesedí nebo je lidí víc, zůstane celá na stránce domu. `tools/lide.py` nespojené vypíše, u jednoho člověka doplň
+ke kartě v `domy.py` `osoba="<id>"`. Kdo může žít a `zijici` není zapnuté, stránku nemá.
 
 ## Nastavení (`web.json` → `lide`)
 - `poznamky`: výklad k částem stránek, `{"matky": "…"}`; klíče `jmena`, `rodiny`, `narozeni`, `matky`, `deti`, `umrti`,

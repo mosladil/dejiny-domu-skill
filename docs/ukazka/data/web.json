@@ -1,0 +1,59 @@
+{
+ "nazev": "Lhota u Lesa čp. 7",
+ "popis": "Ukázkový web s vymyšlenými daty",
+ "zapati": "Dohledáno v digitalizovaných pramenech státních oblastních archivů",
+ "kontakt": {
+  "jmeno": "",
+  "email": ""
+ },
+ "prihlaseni": {
+  "otevreny": true
+ },
+ "uvod": {
+  "nadpis": "Kovárna na návsi",
+  "odstavce": [
+   "**Ukázková data:** lidé, dům i události jsou vymyšlení.",
+   "Číslo 7 patřilo nejdřív chalupě na konci vsi. V roce 1840 ho dostala nová kovárna na návsi."
+  ],
+  "foto": "",
+  "foto_popis": ""
+ },
+ "hlavni_dum": "7",
+ "pribeh": {
+  "menu": "",
+  "tlacitko": "Přečíst příběh kovárny",
+  "hlavni": "cp7"
+ },
+ "galerie": {
+  "skupiny": []
+ },
+ "zajimavosti_na_uvodu": [
+  {
+   "nadpis": "Betlém v kovárně",
+   "text": "O Vánocích 1901 se do kovárny vešla půlka vsi."
+  },
+  {
+   "nadpis": "Kovadlina jako věno",
+   "text": "Marie dostala od otce kovadlinu. Ženicha si k ní našla o sedm let později."
+  }
+ ],
+ "verejny": false,
+ "texty": {
+  "domy": "Domy podle čísla popisného. Číslo 7 patřilo postupně dvěma domům, každý má vlastní stránku.",
+  "pribehy": "Příběhy domů a vsi."
+ },
+ "lide": {
+  "zijici": true,
+  "podle_domu": true,
+  "poznamky": {
+   "jmena": "Nejčastější jména jsou tu František a Rozálie. Dědila se z rodičů na děti.",
+   "narozeni": "Počítáme děti narozené od roku 1840, kdy kovárna stojí. Starší děti z čísla 7 jsou u původní chalupy.",
+   "matky": "Nejvíc dětí tu porodila Kateřina Dvořáková, kovářova žena."
+  },
+  "poznamky_domu": {
+   "7-puvodni": {
+    "narozeni": "Všechny děti z chalupy jsou Novákovy. Po roce 1818 už se tu žádné nenarodilo."
+   }
+  }
+ }
+}

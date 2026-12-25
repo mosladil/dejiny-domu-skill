@@ -5,20 +5,65 @@ ves. Hledá v digitalizovaných archivech a knihovnách a výsledek sepíše jak
 Skill je pro lidi, kteří v archivu nikdy nebádali a neprogramují. Technickou práci dělá asistent, vy znáte místo
 a rozhodujete.
 
-**Aktuální verze: 0.22.0+mos.1 (prosinec 2026; fork nad 0.22.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
+**Aktuální verze: 0.22.0+mos.4 (prosinec 2026; fork nad 0.22.0, viz [FORK.md](FORK.md)).** Skill je vyzkoušený na řadě domů na vsi i ve městě, v Čechách
 i na Moravě, na Linuxu i na Windows. Pořád se vyvíjí a nové verze vycházejí zhruba každý týden. Když narazíte
 na chybu, dejte mi vědět.
 
 ## Co je v tomto forku navíc
 
 Fork vychází z [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) a přidává úpravy pro neveřejný
-rodinný web: stránky lidí a statistik, prohlížeč map domu v čase, 3D model vsi a pár pravidel pro psaní. Seznam všech změn
+rodinný web: posuvník „Dům v roce“, stránku každého člověka, jména a statistiky, prohlížeč map domu v čase, 3D model vsi
+a pár pravidel pro psaní. Seznam všech změn
 s odkazy na původ je ve [FORK.md](FORK.md), verze forku má tvar `<verze originálu>+mos.<N>`.
 
-> Obrázky níže jsou z ukázkového projektu. Dům, lidé a události jsou vymyšlení, mapy a letecké snímky jsou skutečné
+> Obrázky níže jsou z ukázkového projektu, jeho data jsou v [`docs/ukazka`](docs/ukazka/README.md) a jdou vyzkoušet.
+> Dům, lidé a události jsou vymyšlení, mapy a letecké snímky jsou skutečné
 > (Holašovice, kaple na návsi). Zdroje: pozemkový katastr – Ústřední archiv zeměměřictví a katastru; snímek 1952 –
 > Historická ortofotomapa © CENIA 2010 a © GEODIS BRNO, spol. s r.o. 2010, Podkladové letecké snímky poskytl VGHMÚř
 > Dobruška, © MO ČR 2009; ortofota 2000–2023 – ČÚZK, rok snímku, licence CC BY 4.0. Obrázky jsou oříznuté a zmenšené.
+
+### Dům v roce
+
+Barevný pás na stránce domu ukazuje, komu dům patřil a jak dlouho, stejná barva je jedna rodina. Posuvníkem se vybere rok
+a pod ním je, kdo tehdy dům držel, kdo v něm žil a kolik mu bylo, sčítání lidu, události a nejbližší mapa
+(`tools/dum_v_roce.py`). Co není doložené, zůstane jako „nevíme“. Na rok jde poslat odkaz.
+
+<img src="docs/fork_rok.jpg" alt="Dům v roce 1880: pás držitelů podle rodin, posuvník, seznam pěti obyvatel s věkem, sčítání, události a výřez staré mapy">
+
+### Stránka každého člověka
+
+Každý, kdo v domě žil, má vlastní stránku: krátké vyprávění, údaje ze zápisů, rodiče, sourozence, manžela a děti
+s odkazy a prameny. Jména na celém webu na ni vedou. Stránka domu je díky tomu kratší a dlouhé seznamy pramenů
+jsou sbalené.
+
+<img src="docs/fork_clovek.jpg" alt="Stránka Marie Svobodové: kdo to byla, údaje ze zápisů a tabulka rodiny s odkazy">
+
+### Dnes před lety a příběhy
+
+Úvod připomene, co se v domě nebo ve vsi stalo v tyto dny (`tools/vyroci.py`). Vybírá jen doložené události s celým
+datem. Z kapitol příběhu domu vede odkaz rovnou na Dům v roce.
+
+<table><tr>
+<td><img src="docs/fork_dnes.jpg" alt="Úvod webu s blokem Dnes před 125 lety: živý betlém v kovárně"></td>
+<td><img src="docs/fork_pribeh.jpg" alt="Příběh domu, pod každou kapitolou odkaz Dům v roce"></td>
+</tr><tr>
+<td>Výročí na úvodu</td>
+<td>Kapitoly příběhu s odkazem na rok</td>
+</tr></table>
+
+### Přehledné menu
+
+Stránky jsou v menu ve čtyřech rozbalovacích skupinách (Příběhy, Dům a lidé, Obec a mapy, Prameny) a u každé je napsané,
+k čemu slouží. Skupina, ve které zrovna jste, je podtržená. Na mobilu se tytéž skupiny rozbalují pod sebou. Podoba menu
+je převzatá ze skillu rodokmen.
+
+<table><tr>
+<td width="68%"><img src="docs/fork_menu.jpg" alt="Menu na počítači s rozbalenou skupinou Dům a lidé"></td>
+<td><img src="docs/fork_menu_mobil.jpg" alt="Totéž menu na mobilu"></td>
+</tr><tr>
+<td>Na počítači</td>
+<td>Na mobilu</td>
+</tr></table>
 
 ### Dům v čase
 
@@ -52,11 +97,11 @@ co čísla znamenají. Když se číslo domu přestěhovalo na jiný pozemek, m�
 
 ### Karta člověka a texty
 
-Karta obyvatele začíná krátkým vyprávěním, pod ním jsou údaje: nejdřív podoba jména v zápisech, pak narození,
-svatby, děti a úmrtí. V textech jde zvýraznit **důležité** místo. Pravidla „Příběh a fakta“ (`reference/texty.md`)
+Karta obyvatele na stránce domu je krátké vyprávění. Údaje jsou na stránce člověka: nejdřív podoba jména v zápisech, pak
+narození, svatby, děti a úmrtí. V textech jde zvýraznit **důležité** místo. Pravidla „Příběh a fakta“ (`reference/texty.md`)
 drží vyprávění bez řady přesných dat a `kontrola.py` upozorní na odstavec, kde jich je moc.
 
-<img src="docs/fork_dum.jpg" alt="Stránka domu: časová osa se zvýrazněnými jmény, tabulka držitelů a karty obyvatel s vyprávěním">
+<img src="docs/fork_dum.jpg" alt="Stránka domu: časová osa se zvýrazněnými jmény, tabulka držitelů a krátké karty obyvatel">
 
 ### Ves ve 3D
 

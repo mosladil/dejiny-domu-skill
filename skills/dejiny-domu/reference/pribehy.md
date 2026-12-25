@@ -27,6 +27,15 @@ dlouhé texty z ní dělají nečitelný svitek. Stejný nadpis drží kotvu `/z
 | Mapy | co ukazuje stabilní katastr (1824–1843) a co zmizelo (stodola, rybník, cesta) |
 | Ústní podání vs. prameny | co vypráví sousedé a co potvrdil (nebo vyvrátil) archiv |
 
+### Prověrka zajímavostí
+Udělej ji, když jich je přes ~25, nebo po napsání příběhu; návrh ukaž uživateli dřív, než něco zmizí. U každé se ptej:
+1. **Řekl by ji host doma u stolu?** Jedna pointa, žádný výklad. Statistika patří na Statistiky, výklad metody do příběhu.
+2. **Není celá v příběhu?** Pak dvě věty a odkaz, nebo pryč. Silná historka smí zůstat na obou místech.
+3. **Nemluví dvě o tomtéž člověku nebo věci?** Spoj je.
+Vyřazuj, až když je každý údaj jinde na webu (událost, člověk, zápis, příběh), jinak ho tam nejdřív přesuň. Nejlepší
+historky dej první, i když nejsou o hlavním domě. **Proč:** zajímavosti jen přibývají, opakují příběhy a to nejlepší
+skončí dole, kam nikdo nedočte.
+
 Nejlepší 2–4 dej na úvod webu (`web.json` → `zajimavosti_na_uvodu`).
 
 ## Příběh domu

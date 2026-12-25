@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Record from '../../components/Record.astro';
+import SeznamPramenu from '../../components/SeznamPramenu.astro';
+import DumVRoce from '../../components/DumVRoce.astro';
 import Timeline from '../../components/Timeline.astro';
 import RecLinks from '../../components/RecLinks.astro';
 import Vyhrady from '../../components/Vyhrady.astro';
@@ -9,7 +10,7 @@ import Doplnky from '../../components/Doplnky.astro';
 import Gallery from '../../components/Gallery.astro';
 import { strankyDomu } from '../../lib/lide.js';
 import TextSOdkazy from '../../components/TextSOdkazy.astro';
-import { docs, houses, records, dateKey, village, houseAddress, houseFullTitle, statusClass, config, mainHouse, textBezOdkazu } from '../../lib/data.js';
+import { docs, houses, records, dateKey, village, houseAddress, houseFullTitle, statusClass, config, mainHouse, textBezOdkazu, href } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return Object.keys(houses).map((slug) => ({ params: { slug } }));
@@ -40,6 +41,7 @@ const recs = h.records.filter((r) => records[r]).sort((a, b) => dateKey(records[
       {h.story.paras.map((p) => <p>{p}</p>)}
     </section>
   )}
+  {h.rok && <DumVRoce h={h} />}
   <Doplnky misto="dum" dum={h} />
 
   {h.numbers.length > 0 && (
@@ -77,11 +79,15 @@ const recs = h.records.filter((r) => records[r]).sort((a, b) => dateKey(records[
       <div class="grid2">
         {h.people.map((p) => (
           <div class="card">
-            <h3>{p.name} {p.years && <span class="muted small">{p.years}</span>}</h3>
+            <h3>{p.osoba ? <a href={href.person(p.osoba)}>{p.name}</a> : p.name} {p.years && <span class="muted small">{p.years}</span>}</h3>
             {p.role && <p class="small"><strong>{p.role}</strong></p>}
-            {p.note && <p class="small">{p.note}</p>}
-            {p.facts.length > 0 && <ul class="facts small">{p.facts.map((f) => <li>{f}</li>)}</ul>}
-            <p class="small src-line"><span class={`chip ${statusClass(p.st)}`}>{p.status}</span><Vyhrady caveats={p.caveats} /><RecLinks ids={p.records} /></p>
+            {p.note && <p class="small"><TextSOdkazy text={p.note} /></p>}
+            {p.osoba
+              ? <p class="small"><a class="head-link" href={href.person(p.osoba)}>Celý život a prameny <span class="arr" aria-hidden="true"></span></a></p>
+              : <>
+                {p.facts.length > 0 && <ul class="facts small">{p.facts.map((f) => <li><TextSOdkazy text={f} /></li>)}</ul>}
+                <p class="small src-line"><span class={`chip ${statusClass(p.st)}`}>{p.status}</span><Vyhrady caveats={p.caveats} /><RecLinks ids={p.records} /></p>
+              </>}
           </div>
         ))}
       </div>
@@ -93,6 +99,6 @@ const recs = h.records.filter((r) => records[r]).sort((a, b) => dateKey(records[
   {fotky.length > 0 && <Gallery items={fotky} />}
 
   <h2>Prameny</h2>
-  {recs.length ? <div class="recs">{recs.map((r) => <Record id={r} showHouses exclude={h.slug} />)}</div>
+  {recs.length ? <SeznamPramenu ids={recs} exclude={h.slug} />
     : <p class="muted">K tomuto domu zatím nemáme přečtený zápis.</p>}
 </Base>

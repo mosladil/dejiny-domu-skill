@@ -1,0 +1,44 @@
+{
+ "kovarna_1869": {
+  "rok": "1869",
+  "dum": "7",
+  "lidi": 7
+ },
+ "kovarna_1880": {
+  "rok": "1880",
+  "dum": "7",
+  "lidi": 5,
+  "zvirata": {
+   "skot": 2,
+   "prasata": 1,
+   "slepice": 9
+  }
+ },
+ "kovarna_1900": {
+  "rok": "1900",
+  "dum": "7",
+  "lidi": 7,
+  "zvirata": {
+   "skot": 3,
+   "prasata": 2,
+   "slepice": 14
+  }
+ },
+ "kovarna_1921": {
+  "rok": "1921",
+  "dum": "7",
+  "lidi": 5
+ },
+ "lhota_1869": {
+  "rok": "1869",
+  "domu": 46,
+  "lidi": 301,
+  "zdroj": "vymyšlený lexikon"
+ },
+ "lhota_1921": {
+  "rok": "1921",
+  "domu": 51,
+  "lidi": 274,
+  "zdroj": "vymyšlený lexikon"
+ }
+}

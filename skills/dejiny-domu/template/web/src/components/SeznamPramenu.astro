@@ -1,0 +1,39 @@
+---
+// Prameny domu. Do KRATKY zápisů celé s výřezem a přepisem; delší seznam po druzích, sbalený a jen s odkazy na stránky
+// zápisů. Proč: přepisy stovek zápisů dělaly ze stránky domu stovky kB, které musel stáhnout každý telefon.
+import { records, href } from '../lib/data.js';
+import Record from './Record.astro';
+import HouseLink from './HouseLink.astro';
+const { ids = [], exclude } = Astro.props;
+const KRATKY = 12;
+const list = ids.map((id) => records[id]).filter(Boolean);
+const druhy = [...new Set(list.map((r) => r.kindName))].map((nazev) => ({ nazev, kdo: list.filter((r) => r.kindName === nazev) }))
+  .sort((a, b) => b.kdo.length - a.kdo.length);
+---
+{list.length <= KRATKY
+  ? <div class="recs">{list.map((r) => <Record id={r.key} showHouses exclude={exclude} />)}</div>
+  : (
+    <>
+      <p class="muted">{list.length} zápisů podle druhu. Výřez, přepis a překlad má každý na své stránce.</p>
+      {druhy.map((d) => (
+        <details class="prameny-druh">
+          <summary><strong>{d.nazev}</strong> <span class="muted small">{d.kdo.length}</span></summary>
+          <ul>
+            {d.kdo.map((r) => {
+              const jinde = r.houses.filter((s) => s !== exclude);
+              return <li><span class="small muted">{r.date}</span><span><a href={href.record(r.key)}>{r.title}</a>{jinde.length > 0 && <span class="small muted"> · také {jinde.map((s, i) => <>{i > 0 && ', '}<HouseLink slug={s} /></>)}</span>}</span></li>;
+            })}
+          </ul>
+        </details>
+      ))}
+    </>
+  )}
+<style>
+  .prameny-druh { border-top: 1px solid var(--line); }
+  .prameny-druh:last-of-type { border-bottom: 1px solid var(--line); }
+  .prameny-druh summary { cursor: pointer; padding: 0.7rem 0.2rem; }
+  .prameny-druh summary:hover { background: var(--accent-soft); }
+  .prameny-druh ul { list-style: none; margin: 0 0 1rem; padding: 0; }
+  .prameny-druh li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.8rem; padding: 0.25rem 0.2rem; }
+  @media (max-width: 600px) { .prameny-druh li { grid-template-columns: 1fr; gap: 0; } }
+</style>

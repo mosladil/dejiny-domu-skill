@@ -18,6 +18,11 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | mosladil (vlastní) | **Dům v čase** na stránce Staré mapy: mapy zarovnané do stejného rámce kolem domu (`tools/dum_v_case.py`, pole `zarovnani` v `mapy.json`, `web.json → mapy_v_case`), posuvník přes roky s prolínáním a obrysem dnešní parcely, přepínač Vše / Jen letecké snímky / Jen mapy a plány (podle názvu mapy, jinak pole `druh`), porovnání dvou map vedle sebe s posuvnou hranou, odkazy na jiné mapové weby (`web.json → mapy_odkazy`); porovnávání skupin se pak nezobrazuje |
 | mosladil (vlastní) | mapa domů a míst přímo na stránce obce (`web.json → mapa_v_obci`), popisek a úvodní věta stránky Staré mapy (`menu.popisky`, `texty.mapy`), místo `obec` pro vlastní doplňky webu |
 | mosladil (vlastní) | **Ves ve 3D** (`skills/dejiny-domu/model3d/`): otáčecí model celé vsi podle stabilního katastru s vrstvami stará mapa a dnešek, kartami domů a vymyšlenou ukázkou Vzorov. Součástí je zabalená knihovna three.js (MIT) |
+| mosladil (vlastní) | **Dům v roce** na stránce domu (`tools/dum_v_roce.py`): pás držitelů barevně podle rodu (pole `rod`) a posuvník, který k roku ukáže držitele, obyvatele, sčítání, události a mapu |
+| mosladil (vlastní) | **stránka každého člověka** `/clovek/<id>/` z `lide.json` a karty v `domy.py` (pole `osoba`), jména na webu vedou na ni |
+| skill rodokmen (0.13.1+mos.7, mosladil) | **menu v rozbalovacích skupinách** s popisy stránek (`Base.astro`, `global.css`); navíc zvýrazní skupinu i na podstránkách a `menu.navic` umí skupinu 4 a `popis`; na mobilu menu leží přes stránku (dřív se na odrolované stránce hned zavřelo) |
+| mosladil (vlastní) | **Dnes před lety** na úvodu (`tools/vyroci.py`), odkazy z kapitol příběhu domu na Dům v roce, karty na úvodu vedou na svou zajímavost, návod k prověrce zajímavostí |
+| mosladil (vlastní) | lehčí stránky: prameny domu od 13 zápisů sbalené po druzích, přepisy v seznamu Prameny jen na stránce zápisu |
 | mosladil (vlastní) | `narp.py`: hláška u id fondů ze staré adresy portal.nacr.cz, jak fond najít znovu (novou adresu už má i originál) |
 | mosladil (vlastní) | verze forku `+mos.N` ve `verze.py`, u forku v gitu rada k aktualizaci přes `git merge upstream/master` |
 
@@ -33,6 +38,9 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.22.0+mos.4 | 25. 12. 2026 | menu ve čtyřech rozbalovacích skupinách podle skillu rodokmen. Vlastní položky `menu.navic` se skupinou 3 jsou teď v Obec a mapy (dřív vedle Hledat) |
+| 0.22.0+mos.3 | 25. 12. 2026 | Dnes před lety na úvodu, odkazy z kapitol příběhu na Dům v roce, návod k prověrce zajímavostí, ukázková data v `docs/ukazka` a nové obrázky v README |
+| 0.22.0+mos.2 | 25. 12. 2026 | Dům v roce s pásem držitelů, stránka každého člověka, lehčí stránka domu a Prameny. Dům bez dvou držitelů s rokem a projekt bez `lide.json` vypadají jako dřív, jen dlouhý seznam pramenů je sbalený |
 | 0.22.0+mos.1 | 24. 12. 2026 | sloučený originál 0.22.0 a vývoj po něm (do `5d0a995`): databáze vojáků VÚA, osudy obyvatel za války, pražské tituly Městské knihovny, neveřejná strana Krameria nezastaví celou dávku; vlastní úpravy beze změny |
 | 0.21.0+mos.7 | 24. 12. 2026 | Ves ve 3D: karta domu se otevře i kliknutím na číslo domu |
 | 0.21.0+mos.6 | 24. 12. 2026 | Ves ve 3D: modul `model3d/` s ukázkovou vsí, návodem a testem, oddíl v README |

@@ -1,0 +1,208 @@
+---
+// Pás držitelů a posuvník „Dům v roce“. Pás je v HTML (funguje i bez JavaScriptu), podrobnosti k roku se stáhnou
+// z /data/dum-<slug>.json, až se blok objeví na obrazovce. Výpočet: tools/dum_v_roce.py.
+const { h } = Astro.props;
+const { od, do: konec, pas, rody, scitani } = h.rok;
+const delka = konec - od;
+const BARVY = ['#9a5b22', '#4f7aa8', '#4f8f5a', '#bf6a5d', '#8e6ab5', '#b58a1b', '#3f8c8c', '#a34f7d'];
+const styl = (x) => `left:${((x.od - od) / delka) * 100}%;width:${((x.do - x.od) / delka) * 100}%`;
+// držitelé, kteří na sebe navazují (do 1906, od 1907), jsou v pásu bez mezery
+const doDalsiho = (x, i) => ({ od: x.od, do: pas[i + 1]?.od === x.do + 1 ? x.do + 1 : x.do });
+// barva podle rodu, bez `rod` má každý držitel vlastní
+const klic = (x, i) => (x.i == null || x.st === 'unk' ? null : h.owners[x.i].rod || `#${i}`);
+const klice = [...new Set(pas.map(klic).filter(Boolean))];
+const barva = (k) => BARVY[klice.indexOf(k) % BARVY.length];
+const jmeno = (x) => (x.i == null ? 'nevíme' : h.owners[x.i].name);
+const start = scitani[0]?.rok ?? od;
+const letopocty = [];
+const krok = delka > 220 ? 50 : delka > 90 ? 25 : 10;
+for (let y = Math.ceil(od / krok) * krok; y <= konec; y += krok) letopocty.push(y);
+const let_ = (n) => `${n} ${n === 1 ? 'rok' : n < 5 ? 'roky' : 'let'}`;
+---
+<section class="vr" data-vr={`/data/dum-${h.slug}.json`} data-start={start} data-pagefind-ignore>
+  <h2 id="v-roce">Komu dům patřil a kdo v něm žil</h2>
+  <div class="vr-pas">
+    {rody.length > 0 && <div class="vr-rody">{rody.filter((r) => (r.do - r.od) / delka > 0.12).map((r) => <span style={`${styl(r)};--b:${barva(r.nazev)}`} title={`${r.nazev}, ${r.od}–${r.do}`}><b>{r.nazev}</b> {r.do > r.od && let_(r.do - r.od)}</span>)}</div>}
+    <div class="vr-drz">
+      {pas.map((x, i) => {
+        const k = klic(x, i);
+        return <button type="button" data-rok={x.od} class={k ? undefined : 'vr-nevime'} style={`${styl(doDalsiho(x, i))};--b:${k ? barva(k) : ''}`} title={`${jmeno(x)}, ${x.presne ? '' : 'asi '}${x.od}–${x.do}`} aria-label={`${jmeno(x)}, ${x.od} až ${x.do}`}></button>;
+      })}
+    </div>
+    <input type="range" min={od} max={konec} value={start} step="1" aria-label="Rok" disabled data-posuv />
+    <div class="vr-osa" aria-hidden="true">{letopocty.map((y) => <span style={`left:${((y - od) / delka) * 100}%`}>{y}</span>)}</div>
+  </div>
+  {rody.length > 0 && <ul class="vr-legenda small">{rody.map((r) => <li><i style={`background:${barva(r.nazev)}`}></i>{r.nazev} <span class="muted">{r.od === r.do ? r.od : `${r.od}–${r.do}`}</span></li>)}</ul>}
+  <div class="vr-panel card" data-panel hidden>
+    <div class="vr-hlava">
+      <button type="button" data-skok="-1" aria-label="předchozí rok, o kterém něco víme">‹</button>
+      <p class="vr-rok" data-cislo></p>
+      <button type="button" data-skok="1" aria-label="další rok, o kterém něco víme">›</button>
+      <div class="vr-drzitel" data-drzitel aria-live="polite"></div>
+    </div>
+    <div class="vr-telo">
+      <div data-text></div>
+      <figure data-mapa hidden><a href="/mapy/"><img alt="" /></a><figcaption class="small muted"></figcaption></figure>
+    </div>
+  </div>
+  <noscript><p class="small muted">Podrobnosti k jednotlivým rokům potřebují zapnutý JavaScript, všechno je ale i níže na stránce.</p></noscript>
+</section>
+<script>
+  type Kus = { text: string; href?: string; ven?: boolean; silne?: boolean };
+  type Udalost = { rok: string; useky: number[][]; jiste: boolean; status: string; text: Kus[] };
+  const el = (znacka: string, trida = '', ...deti: (Node | string)[]) => {
+    const e = document.createElement(znacka);
+    if (trida) e.className = trida;
+    e.append(...deti);
+    return e;
+  };
+  const odkaz = (text: string, url: string, ven = false) => {
+    const a = el('a', '', text) as HTMLAnchorElement;
+    a.href = url;
+    if (ven) { a.target = '_blank'; a.rel = 'noopener'; }
+    return a;
+  };
+  const kusy = (t: Kus[]) => t.map((k) => (k.href ? odkaz(k.text, k.href, k.ven) : k.silne ? el('strong', '', k.text) : k.text));
+  const tvar = (n: number, a: string, b: string, c: string) => `${n} ${n === 1 ? a : n > 1 && n < 5 ? b : c}`;
+  const v = (x: { od: number; do: number }, r: number) => x.od <= r && r <= x.do;
+  const vUseku = (e: Udalost, r: number) => e.useky.some(([a, b]) => a <= r && r <= b);
+  const sire = (e: Udalost) => Math.min(...e.useky.map(([a, b]) => b - a));
+
+  function spust(sec: HTMLElement, d: any) {
+    const $ = <T extends HTMLElement>(s: string) => sec.querySelector<T>(s)!;
+    const posuv = $<HTMLInputElement>('[data-posuv]'), mapa = $('[data-mapa]'), img = mapa.querySelector('img')!;
+    // roky, kde se něco stalo: události domu, sčítání a zápisy o lidech
+    const znama = [...new Set<number>([
+      ...d.udalosti.flatMap((e: Udalost) => e.useky.map(([a]) => a)), ...d.scitani.map((s: any) => s.rok),
+      ...d.lide.flatMap((l: any) => [l.narozen, l.zemrel, ...l.svatba]),
+    ].filter((r) => r >= d.od && r <= d.do))].sort((a, b) => a - b);
+
+    const ukaz = (r: number) => {
+      posuv.value = String(r);
+      posuv.style.setProperty('--p', `${((r - d.od) / (d.do - d.od)) * 100}%`);
+      posuv.setAttribute('aria-valuetext', String(r));
+      $('[data-cislo]').textContent = String(r);
+      $<HTMLButtonElement>('[data-skok="-1"]').disabled = !znama.some((x) => x < r);
+      $<HTMLButtonElement>('[data-skok="1"]').disabled = !znama.some((x) => x > r);
+
+      const drz = d.drzitele.filter((x: any) => v(x, r) && !x.nezname);
+      $('[data-drzitel]').replaceChildren(el('p', 'house-label', 'Dům patřil'), ...(drz.length
+        ? drz.map((x: any) => {
+          const pozn = [x.presne ? '' : `roky neznáme přesně: ${x.kdy.filter(Boolean).join(' – ')}`, x.status].filter(Boolean).join(' · ');
+          return el('p', '', el('strong', '', x.jmeno), ...(pozn ? [el('span', 'small muted', ` ${pozn}`)] : []));
+        })
+        : [el('p', 'muted', 'Komu dům v tomto roce patřil, nevíme.')]));
+
+      const text = $('[data-text]');
+      text.replaceChildren();
+      const lide = d.lide.filter((l: any) => v(l, r));
+      const dnesni = !lide.length && drz.some((x: any) => x.do === d.do);   // dnešní majitelé: „nemáme doklad“ by nedávalo smysl
+      if (!dnesni) text.append(el('h3', '', 'Kdo tu žil'));
+      if (lide.length) {
+        text.append(el('ul', 'vr-lide', ...lide.map((l: any) => {
+          const vek = l.nar == null ? '' : r === l.nar ? '' : `${l.asi ? 'asi ' : ''}${tvar(r - l.nar, 'rok', 'roky', 'let')}`;
+          const co = [l.narozen === r && 'narození', l.svatba.includes(r) && 'svatba', l.zemrel === r && 'úmrtí'].filter(Boolean).join(', ');
+          return el('li', '', odkaz(l.jmeno, l.url), ...(vek ? [el('span', 'small muted', ` ${vek}`)] : []), ...(co ? [' ', el('span', 'chip', co)] : []));
+        })));
+      } else if (!dnesni) text.append(el('p', 'muted small', 'Z tohoto roku nemáme o obyvatelích žádný doklad.'));
+      const s = d.scitani.find((x: any) => x.rok === r);
+      if (s) {
+        const zv = Object.entries(s.zvirata).map(([k, n]) => `${k} ${n}`).join(', ');
+        text.append(el('p', 'small vr-scitani', el('strong', '', `Sčítání lidu ${r}: `), `${s.lidi != null ? tvar(s.lidi, 'člověk', 'lidé', 'lidí') : ''}${zv ? `${s.lidi != null ? '; ' : ''}zvířata: ${zv}` : ''}`));
+      }
+      for (const [nadpis, vse] of [['V domě a kolem něj', d.udalosti], ['Ve stejnou dobu v okolí', d.obec]] as [string, Udalost[]][]) {
+        const ted = vse.filter((e) => vUseku(e, r)).sort((a, b) => sire(a) - sire(b));
+        if (!ted.length) continue;
+        text.append(el('h3', '', nadpis), el('ul', 'vr-ud', ...ted.map((e) =>
+          el('li', '', el('span', 'vr-kdy', e.rok), el('span', '', ...kusy(e.text), ...(e.jiste ? [] : [' ', el('span', 'small muted', `(${e.status})`)]))))));
+      }
+
+      // nejbližší mapa; při stejné vzdálenosti ta s užším rozmezím let
+      const dal = (m: any) => (v(m, r) ? 0 : Math.min(Math.abs(m.od - r), Math.abs(m.do - r)));
+      const m = [...d.mapy].sort((a: any, b: any) => dal(a) - dal(b) || (a.do - a.od) - (b.do - b.od))[0];
+      mapa.hidden = !m;
+      if (m && img.getAttribute('src') !== m.img) {
+        img.src = m.img;
+        img.alt = `${m.nazev}, ${m.rok}`;
+      }
+      if (m) mapa.querySelector('figcaption')!.textContent = `${dal(m) ? 'Nejbližší mapa nebo snímek: ' : ''}${m.nazev}, ${m.rok}`;
+    };
+    const zHashe = () => {
+      const r = Number(/^#rok=(\d{4})$/.exec(location.hash)?.[1]);
+      return r ? Math.min(d.do, Math.max(d.od, r)) : 0;
+    };
+    const zvol = (r: number) => { ukaz(r); history.replaceState(null, '', `#rok=${r}`); };
+    posuv.disabled = false;
+    posuv.addEventListener('input', () => ukaz(Number(posuv.value)));
+    posuv.addEventListener('change', () => zvol(Number(posuv.value)));
+    sec.querySelectorAll<HTMLElement>('[data-rok]').forEach((b) => b.addEventListener('click', () => zvol(Number(b.dataset.rok))));
+    sec.querySelectorAll<HTMLElement>('[data-skok]').forEach((b) => b.addEventListener('click', () => {
+      const ted = Number(posuv.value);
+      const cil = b.dataset.skok === '1' ? znama.find((x) => x > ted) : znama.findLast((x) => x < ted);
+      if (cil) zvol(cil);
+    }));
+    window.addEventListener('hashchange', () => { const r = zHashe(); if (r) ukaz(r); });
+    $('[data-panel]').hidden = false;
+    ukaz(zHashe() || Number(sec.dataset.start));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-vr]').forEach((sec) => {
+    const nacti = async () => {
+      try {
+        const res = await fetch(sec.dataset.vr!);
+        if (res.ok) spust(sec, await res.json());
+      } catch { /* bez dat zůstane jen pás držitelů */ }
+    };
+    if (/^#rok=\d{4}$/.test(location.hash)) {
+      sec.scrollIntoView();
+      nacti();
+      return;
+    }
+    const io = new IntersectionObserver((z) => { if (z.some((x) => x.isIntersecting)) { io.disconnect(); nacti(); } }, { rootMargin: '300px' });
+    io.observe(sec);
+  });
+</script>
+<style is:global>
+  .vr { scroll-margin-top: 5rem; }
+  .vr-pas { position: relative; }
+  .vr-rody { position: relative; height: 1.9rem; }
+  .vr-rody span { position: absolute; bottom: 0.25rem; padding-left: 0.3rem; border-left: 2px solid var(--b); font-size: 0.85rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  .vr-rody b { color: var(--brown); }
+  .vr-drz { position: relative; height: 2.6rem; border-radius: 8px; overflow: hidden; background: #ece4d7; }
+  .vr-drz button { position: absolute; top: 0; bottom: 0; min-width: 4px; padding: 0; border: 0; border-right: 1px solid var(--paper); background: var(--b); cursor: pointer; }
+  .vr-drz button:hover { filter: brightness(1.15); }
+  .vr-drz button:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
+  .vr-drz .vr-nevime { background: repeating-linear-gradient(135deg, #cfc3b1 0 5px, #ece4d7 5px 10px); }
+  .vr-pas input[type='range'] { display: block; width: calc(100% + 22px); margin: 0.9rem -11px 0.6rem; }
+  .vr-osa { position: relative; height: 1.4rem; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .vr-osa span { position: absolute; transform: translateX(-50%); }
+  .vr-legenda { display: flex; list-style: none; padding: 0; margin: 0.6rem 0 0; flex-wrap: wrap; gap: 0.2rem 1rem; }
+  .vr-legenda i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.35rem; }
+  .vr-panel { margin-top: 1rem; padding: 1.2rem 1.4rem 1.4rem; }
+  .vr-panel[hidden], .vr figure[hidden] { display: none; }
+  .vr-hlava { display: flex; align-items: center; gap: 0.6rem; }
+  .vr-hlava > button { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid #d6cbbb; background: var(--paper); color: var(--accent); font: 600 1.2rem/1 var(--sans); cursor: pointer; }
+  .vr-hlava > button:disabled { opacity: 0.35; cursor: default; }
+  .vr-rok { margin: 0; min-width: 4.4ch; text-align: center; font: 500 2.6rem/1 var(--serif); color: var(--brown); font-variant-numeric: tabular-nums; }
+  .vr-drzitel { margin-left: 1rem; }
+  .vr-drzitel p { margin: 0; }
+  .vr-telo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2rem; margin-top: 0.6rem; }
+  .vr-telo:has(figure:not([hidden])) { grid-template-columns: minmax(0, 1fr) 17rem; }
+  .vr-telo h3 { font-size: 1.1rem; margin: 1.1rem 0 0.3rem; }
+  .vr-telo figure { margin: 1.1rem 0 0; }
+  .vr-telo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: #ece6da; }
+  .vr-telo ul { list-style: none; margin: 0; padding: 0; }
+  .vr-lide { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.15rem 1.2rem; }
+  .vr-ud li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.8rem; padding: 0.35rem 0; font-size: 0.95rem; }
+  .vr-kdy { font: 600 0.95rem/1.6 var(--serif); color: var(--brown); }
+  .vr-scitani { margin: 0.6rem 0 0; }
+  @media (max-width: 760px) {
+    .vr-rody { display: none; }
+    .vr-panel { padding: 1rem; }
+    .vr-hlava { flex-wrap: wrap; }
+    .vr-rok { font-size: 2.1rem; }
+    .vr-drzitel { flex-basis: 100%; margin: 0.3rem 0 0; }
+    .vr-telo:has(figure:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+    .vr-ud li { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>

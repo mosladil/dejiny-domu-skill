@@ -381,7 +381,72 @@ def _roky(p):
     return f"* {a}" if a else f"† {b}" if b else (f"v domě {dolozen(p)}" if dolozen(p) else "")
 
 
-def pridej(site, data_dir):
+def slug_osoby(i):
+    return i.replace("_", "-")
+
+
+def _jmena_karty(n):
+    """„Anna Nováková, roz. Dvořáková“ → (Anna, {Nováková, Dvořáková}); karta více lidí nebo „Děti …“ → None."""
+    hlava, _, rodne = re.sub(r"\([^)]*\)", " ", n).partition(", roz.")
+    slova = hlava.split()
+    if len(slova) < 2 or " a " in hlava:
+        return None
+    return " ".join(slova[:-1]), {slova[-1], *rodne.split()}
+
+
+def karty_osob(lide, karty, dum):
+    """Karta obyvatele z domy.py → člověk z lide.json: {pořadí karty: id}. Rozhoduje pole `osoba`, jinak jméno a rok
+    narození; když sedí víc lidí, rozhodnou společné zápisy. Nejednoznačné se nespojí (hlásí kontrola.py)."""
+    kandidati = {i: p for i, p in lide.items() if dum in domy_cloveka(p)}
+    out = {}
+    for k, o in enumerate(karty):
+        if o.get("osoba"):
+            if o["osoba"] in lide:
+                out[k] = o["osoba"]
+            continue
+        jm = _jmena_karty(o.get("n", ""))
+        if not jm:
+            continue
+        m = re.match(r"\D*?(\d{4})", re.split(r"dolož|v domě", str(o.get("y", "")))[0])
+        rok = int(m.group(1)) if m else None
+        shoda = []
+        for i, p in kandidati.items():
+            n = narozen(p)
+            if p.get("jmeno") == jm[0] and {p.get("prijmeni"), p.get("rodne")} & jm[1] and (not rok or not n or n["y"] == rok):
+                shoda.append((len(set(p.get("r", [])) & set(o.get("r", []))), i))
+        shoda.sort(reverse=True)
+        if shoda and (len(shoda) == 1 or shoda[0][0] > shoda[1][0]):
+            out[k] = shoda[0][1]
+    for i in {i for i in out.values() if list(out.values()).count(i) > 1}:   # dvě karty na jednoho člověka: nevíme která
+        out = {k: v for k, v in out.items() if v != i or karty[k].get("osoba")}
+    return out
+
+
+def osoby_na_web(lide):
+    """Podklad pro stránky lidí /clovek/<slug>/: údaje z lide.json a rodina (jen lidé, kteří na webu jsou)."""
+    def podle_veku(ids):
+        return sorted(ids, key=lambda i: ((narozen(lide[i]) or {"y": 9999})["y"], (narozen(lide[i]) or {}).get("m") or 0, i))
+    out = {}
+    for i, p in lide.items():
+        rodice = [p[x] for x in ("otec", "matka") if p.get(x) in lide]
+        deti = [j for j, q in lide.items() if i in (q.get("otec"), q.get("matka"))]
+        sourozenci = [j for j, q in lide.items() if j != i and any(q.get(x) and q.get(x) == p.get(x) for x in ("otec", "matka"))]
+        manzele = {}   # svatba zapsaná u jednoho z manželů platí pro oba, rodiče společného dítěte bez svatby se neuvádějí jako manželé
+        for kdo, s in [(s.get("s"), s) for s in p.get("svatby", [])] + [(j, s) for j, q in lide.items() for s in q.get("svatby", []) if s.get("s") == i]:
+            klic = kdo or s.get("s_kym") or ""
+            stary = manzele.get(klic, {})
+            manzele[klic] = dict(id=kdo if kdo in lide else None, jmeno=s.get("s_kym", ""), datum=stary.get("datum") or str(s.get("datum") or ""))
+        spolu = {j for d in deti for j in (lide[d].get("otec"), lide[d].get("matka")) if j in lide and j != i}
+        out[i] = dict(slug=slug_osoby(i), jmeno=cele_jmeno(p), pohlavi=p.get("pohlavi"), let=_roky(p), rodina=p.get("rodina") or "",
+                      narozeni={k: str(v) for k, v in udalost(p, "narozeni").items() if v}, umrti={k: str(v) for k, v in udalost(p, "umrti").items() if v},
+                      povolani=p.get("povolani", []), odkud=p.get("odkud", ""), rodice=rodice, sourozenci=podle_veku(sourozenci),
+                      manzele=list(manzele.values()), druzi_rodice=podle_veku(spolu - {m["id"] for m in manzele.values()}), deti=podle_veku(deti),
+                      domy=sorted(domy_cloveka(p)), dolozen={d: dolozen(p, d) if isinstance(p.get("dolozen"), dict) else dolozen(p) for d in sorted(domy_cloveka(p))},
+                      r=p.get("r", []), karty=[])
+    return out
+
+
+def pridej(site, data_dir, domy_py=None):
     """Doplní do site.json klíč `lide` a stránky do menu. Bez dat (nebo s málo lidmi) nechá site beze změny."""
     lide, cfg = nacti(data_dir, "lide"), site["config"]
     nast = cfg.get("lide") if isinstance(cfg.get("lide"), dict) else {}
@@ -401,6 +466,15 @@ def pridej(site, data_dir):
         v.update(dum=dum, poznamky={k: str(x) for k, x in (pozn or {}).items() if x})
         if n:
             v["obec"] = []   # čísla celé obce stačí jednou, u hlavního domu
+    letos = datetime.date.today().year
+    site["osoby"] = osoby_na_web({i: p for i, p in lide.items() if zijici or not muze_zit(p, letos)})
+    for o in site["osoby"].values():
+        o["r"] = [r for r in o["r"] if r in znama]
+    for h in site["houses"].values():
+        for k, i in karty_osob(lide, (domy_py or {}).get(h["key"], {}).get("obyvatele", []), h["key"]).items():
+            if i in site["osoby"]:
+                h["people"][k]["osoba"] = i
+                site["osoby"][i]["karty"].append([h["slug"], k])
     site["lide"] = vysledky[0][1]
     if len(vysledky) > 1:
         site["lide_domy"] = [v for _, v in vysledky[1:]]
@@ -443,6 +517,10 @@ def main():
             print(f"dům {d}: méně než {MIN_LIDI} lidí, vlastní stránku nemá")
     if len(domy) > 1 and (bez := [i for i, p in lide.items() if not domy_cloveka(p)]):
         print("upozornění: bez domu (doplň pole domy):", ", ".join(bez))
+    for k, d in ns.get("D", {}).items():   # bez spojení zůstane karta celá na stránce domu a stránka člověka je jen z lide.json
+        karty = d.get("obyvatele", [])
+        if bez := [o.get("n", "?") for i, o in enumerate(karty) if i not in karty_osob(lide, karty, k)]:
+            print(f"dům {k}: karty bez člověka v lide.json (jméno nebo rok nesedí, jde doplnit pole osoba): {', '.join(bez)}")
     c = s["cisla"]
     print("celkem: " if len(domy) > 1 else "", end="")
     print(f"{c['lidi']} lidí; v domě narozeno {c['narozeni']} dětí ({c['dolozeno']} doloženo, {c['chlapci']} chlapců, {c['divky']} dívek), "

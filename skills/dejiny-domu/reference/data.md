@@ -56,6 +56,8 @@ ISSUES = [("Kdy dům dostal číslo 12?", "Otevřené: v matrice 1786 je Novák 
 - `rok` / `od` / `do` jako text: „1352“, „22. 7. 1352“, „asi 1600“, „před 1654“. Web řadí podle prvního čtyřčíslí.
 - `udalosti`: stavba, požár, přestavba, dělení gruntu, prodej, sčítání (shrnutí domácnosti), válka, elektrifikace…
 - `drzitele`: jeden řádek = jeden držitel (u manželů „Jan a Marie Novákovi“), `jak` = koupě / dědictví / přiženění / dražba / přídělem.
+  `rod` (nepovinné) = společné jméno rodiny, která dům držela přes víc držitelů, i po dceři (`"Novákovi a potomci"`): na webu
+  jedna barva pásu a součet let.
 - `obyvatele`: lidé, kteří v domě žili (i výměnkáři, čeleď, nájemníci). `f` krátká fakta
   (`* narození`, `× sňatek`, `† úmrtí`). **Žijící jen jméno** (soukromí).
 - Na stránky Jména a Statistiky mají lidé vlastní soubor `lide.json` (narození, úmrtí, pohlaví, rodiče), viz `lide.md`.
