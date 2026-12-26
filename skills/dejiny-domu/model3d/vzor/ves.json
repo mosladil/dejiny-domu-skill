@@ -4,7 +4,7 @@
 "rok":1840,
 "nase":5,
 "pohledy":{"ves":{"nazev":"Celá ves","c":[0,5,5],"a":160,"e":38,"d":560,"s":330},"naves":{"nazev":"Náves","c":[0,8,6],"a":165,"e":26,"d":190,"s":120},"dum":{"nazev":"Číslo 5","c":[52,38,7],"a":205,"e":25,"d":95,"s":60},"misto":{"nazev":"Zaniklá chalupa","c":[150,-40,6],"a":170,"e":30,"d":140,"s":80}},
-"misto":{"p":[152,-40,15.9],"text":"Tady podle vymyšlené knihy stála chalupa","tlacitko":"Značka chalupy","pohled":"misto"},
+"misto":{"p":[152,-40,15.9],"text":"Tady podle vymyšlené knihy stála chalupa","pohled":"misto"},
 "domy":{"5":{"text":"Hlavní dům ukázky. Sem patří jedna až dvě věty o domě."},"1":{"jmeno":"Vzorovi","text":"Vymyšlený dvůr rodiny Vzorových."},"8":{"jmeno":"Příkladovi","text":"Vymyšlený dvůr rodiny Příkladových."}},
 "skupiny":{"rod":{"nazev":"Dvory rodu","cp":[1,8],"text":"Vymyšlené dvory, na kterých hospodařili předkové. Kliknutím na dům se ukáže, kdo to byl."}},
 "vrstvy":{"mapa":{"nazev":"Stará mapa","kresba":"mapa","popis":"Mapa nakreslená z dat ukázky. Ve skutečném projektu je tu výřez staré mapy."},"dnes":{"nazev":"Dnes","budovy":true,"popis":"Šedé jsou dnešní budovy, čáry ukazují domy z roku 1840."}},

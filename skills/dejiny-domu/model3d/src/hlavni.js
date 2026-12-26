@@ -165,10 +165,12 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') zavri(); });
 
 // ---------- tlačítka podle dat
 const tlacitko = (kam_, text, data, f) => { const b = uzel('button', '', text); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); Object.assign(b.dataset, data); b.addEventListener('click', () => f(b)); kam_.append(b); return b; };
-for (const [k, p] of Object.entries(P.pohledy)) tlacitko(el('pohledy'), p.nazev, { pohled: k }, () => { if (P.misto?.pohled === k && !staraZap) znackaB.click(); pohled(k); });
+// značka místa: s pohledem jedno tlačítko (zapne značku a přiletí k ní, podruhé ji jen vypne), bez pohledu jen přepínač
+const znackaTl = (kam_, text, let2) => tlacitko(kam_, text, { volba: 'misto' }, (b) => { staraZap = !staraZap; b.setAttribute('aria-pressed', staraZap); if (model?.znacka) model.znacka.visible = staraZap; if (staraZap) let2?.(); kresli(); });
+for (const [k, p] of Object.entries(P.pohledy)) if (P.misto?.pohled === k) znackaTl(el('pohledy'), p.nazev, () => pohled(k)); else tlacitko(el('pohledy'), p.nazev, { pohled: k }, () => pohled(k));
 for (const [k, q] of Object.entries(P.skupiny ?? {})) tlacitko(el('volby'), q.nazev, { skupina: k }, (b) => { if (!model) return; if (b.getAttribute('aria-pressed') === 'true') zavri(); else ukazDomy(q.cp.map(String)); });
 tlacitko(el('volby'), 'Čísla domů', { volba: 'cisla' }, (b) => { cislaZap = !cislaZap; b.setAttribute('aria-pressed', cislaZap); kresli(); });
-const znackaB = P.misto && tlacitko(el('volby'), P.misto.tlacitko, { volba: 'misto' }, (b) => { staraZap = !staraZap; b.setAttribute('aria-pressed', staraZap); if (model) model.znacka.visible = staraZap; kresli(); });
+if (P.misto && !P.pohledy[P.misto.pohled]) znackaTl(el('volby'), P.misto.tlacitko ?? 'Značka místa');
 if (P.vrstvy) { for (const [k, q] of [['model', { nazev: `Rok ${P.rok}` }], ...Object.entries(P.vrstvy)]) tlacitko(el('vrstvy'), q.nazev, { vrstva: k }, () => model && prepni(k)); document.querySelector('[data-vrstva=model]').setAttribute('aria-pressed', 'true'); el('podilod').textContent = P.rok; el('krajina').hidden = false; }
 
 velikost(); pohled(Object.keys(P.pohledy)[0], true);

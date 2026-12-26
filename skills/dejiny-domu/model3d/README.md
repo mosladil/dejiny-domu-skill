@@ -53,7 +53,7 @@ v metrech od středu modelu: x na východ, y na sever, z výška.
 | `stromy`, `ploty`, `krizky`, `socha` | nepovinné doplňky |
 | `dnes` | nepovinné: dnešní budovy `id`, `cp`, `podlazi`, obrys `p`, otvory `diry`, `evid` = číslo evidenční |
 | `vrstvy` | nepovinné: `mapa` a `dnes`, každá má `nazev`, `popis` a buď `obrazek` (čtverec stejný jako model), nebo `kresba`; `budovy: true` ukáže dnešní budovy |
-| `misto` | nepovinné: značka místa `p`, `text`, `tlacitko`, `pohled` |
+| `misto` | nepovinné: značka místa `p`, `text` a `pohled` (klíč z `pohledy`): jeho tlačítko značku zapne a přiletí k ní, podruhé ji vypne. Bez `pohled` je to jen přepínač s popisem `tlacitko` |
 | `domy` | nepovinné: podle čísla domu `text` a `odkaz` {`url`, `text`} na kartu a `jmeno` ke štítku vybraného domu |
 | `skupiny` | nepovinné: tlačítka, která zvýrazní víc domů: `nazev`, `cp` (seznam čísel), `text` a `odkaz` na kartu |
 

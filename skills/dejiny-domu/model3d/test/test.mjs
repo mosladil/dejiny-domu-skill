@@ -29,6 +29,11 @@ for (const [w, h, mob] of [[1280, 800, false], [390, 844, true]]) {
   if (!mob) { await m('mousePressed', ...A); for (let i = 1; i <= 15; i++) { await m('mouseMoved', A[0] + i * 12, A[1] + i * 3); await cekej(16); } await m('mouseReleased', A[0] + 180, A[1] + 45); }
   else { const T = (type, p) => c('Input.dispatchTouchEvent', { type, touchPoints: p.map(([x, y], id) => ({ x, y, id })) }); await T('touchStart', [A]); for (let i = 1; i <= 15; i++) { await T('touchMove', [[A[0] + i * 8, A[1] + i * 3]]); await cekej(16); } await T('touchEnd', []); }
   await cekej(1200); const b = await js(`TEST.naObr(${JSON.stringify(a)})`), u = Math.hypot(b[0] - A[0], b[1] - A[1]); over('chycené místo při otáčení stojí', u < 3, u.toFixed(1) + ' px');
+  if (await js('!!VES.misto')) {                                       // jedno tlačítko: zapne značku a přiletí, podruhé ji vypne a pohled nechá být
+    const mis = 'document.querySelector(".cislo.misto").style.visibility==="visible"', kde = () => js('TEST.zem(innerWidth/2,innerHeight/2)');
+    await klik('[data-volba=misto]'); await cekej(1600); const k1 = await kde(); over('značka místa zapnutá', await js(mis)); await foto(n + '_misto');
+    await klik('[data-volba=misto]'); await cekej(900); const k2 = await kde(); over('značka místa vypnutá, pohled stojí', !(await js(mis)) && JSON.stringify(k1) === JSON.stringify(k2));
+  }
   await klik(`[data-pohled=${pohl[0]}]`); await cekej(1600);
   for (const k of await js('Object.keys(VES.vrstvy??{})')) {
     await klik(`[data-vrstva=${k}]`); await cekej(2500); over('vrstva ' + k, (await js('document.querySelector("#podil").value')) === '100'); await foto(`${n}_${k}`); await klik(`[data-pohled=${dum}]`); await cekej(1600); await foto(`${n}_${k}_dum`);

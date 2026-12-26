@@ -41,7 +41,7 @@ for b in stavby:
 for i in range(7): budova((-150 + i * 26, 132 + 3 * (i % 2)), 11, 10, str(13 + i), 2)
 V = dict(nazev="Vzorov kolem roku 1840 (vymyšlená ves)", uvod="Ukázka 3D modelu na vymyšlené vsi. Otáčejte tažením, přibližujte kolečkem nebo dvěma prsty. Klikněte na dům.", rok=1840, nase=5,
     pohledy=dict(ves=dict(nazev="Celá ves", c=[0, 5, 5], a=160, e=38, d=560, s=330), naves=dict(nazev="Náves", c=[0, 8, 6], a=165, e=26, d=190, s=120), dum=dict(nazev="Číslo 5", c=[52, 38, 7], a=205, e=25, d=95, s=60), misto=dict(nazev="Zaniklá chalupa", c=[150, -40, 6], a=170, e=30, d=140, s=80)),
-    misto=dict(p=[152, -40, z(152, -40)], text="Tady podle vymyšlené knihy stála chalupa", tlacitko="Značka chalupy", pohled="misto"),
+    misto=dict(p=[152, -40, z(152, -40)], text="Tady podle vymyšlené knihy stála chalupa", pohled="misto"),
     domy={"5": dict(text="Hlavní dům ukázky. Sem patří jedna až dvě věty o domě."), "1": dict(jmeno="Vzorovi", text="Vymyšlený dvůr rodiny Vzorových."),
           "8": dict(jmeno="Příkladovi", text="Vymyšlený dvůr rodiny Příkladových.")},
     skupiny=dict(rod=dict(nazev="Dvory rodu", cp=[1, 8], text="Vymyšlené dvory, na kterých hospodařili předkové. Kliknutím na dům se ukáže, kdo to byl.")),
