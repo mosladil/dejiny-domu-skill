@@ -29,6 +29,8 @@ Pak otevřete `/tmp/vzorov/index.html` dvojklikem. Na web se kopíruje celá vý
 - **Pohledy** na tlačítko a volné otáčení. Místo, které chytíte nebo na které přibližujete, zůstává na obrazovce stát.
 - **Tři vrstvy:** ves v daném roce, stará mapa a dnešek. Posuvníkem se prolínají.
 - **Kliknutí na dům nebo na jeho číslo** ukáže číslo, materiál, rozměry a co na místě stojí dnes.
+- **Odkaz na dům:** adresa modelu s `#cp=5` přiletí k domu a otevře jeho kartu, `#cp=1,8` zvýrazní víc domů najednou.
+  Hodí se do příběhů: „dvůr číslo 5“ vede rovnou na místo ve vsi. Stejně fungují tlačítka skupin, třeba dvory jednoho rodu.
 - **Značka místa**, například zaniklé chalupy.
 - Ovládání myší, dotykem i klávesnicí (šipky, + a −).
 
@@ -52,7 +54,8 @@ v metrech od středu modelu: x na východ, y na sever, z výška.
 | `dnes` | nepovinné: dnešní budovy `id`, `cp`, `podlazi`, obrys `p`, otvory `diry`, `evid` = číslo evidenční |
 | `vrstvy` | nepovinné: `mapa` a `dnes`, každá má `nazev`, `popis` a buď `obrazek` (čtverec stejný jako model), nebo `kresba`; `budovy: true` ukáže dnešní budovy |
 | `misto` | nepovinné: značka místa `p`, `text`, `tlacitko`, `pohled` |
-| `domy` | nepovinné: vlastní text a odkaz ke kartě domu podle čísla |
+| `domy` | nepovinné: podle čísla domu `text` a `odkaz` {`url`, `text`} na kartu a `jmeno` ke štítku vybraného domu |
+| `skupiny` | nepovinné: tlačítka, která zvýrazní víc domů: `nazev`, `cp` (seznam čísel), `text` a `odkaz` na kartu |
 
 `sestav.py` data zkontroluje a chyby vypíše česky.
 

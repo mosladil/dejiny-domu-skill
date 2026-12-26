@@ -29,6 +29,17 @@ class Model3d(unittest.TestCase):
             self.assertNotEqual(p.returncode, 0)
             self.assertIn("neznámý materiál", p.stderr)
 
+    def test_skupina_s_neznamym_cislem(self):
+        with open(os.path.join(M, "vzor", "ves.json"), encoding="utf-8") as f:
+            ves = json.load(f)
+        ves["skupiny"] = {"rod": {"nazev": "Dvory rodu", "cp": [1, 999]}}
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "ves.json"), "w", encoding="utf-8") as f:
+                json.dump(ves, f)
+            p = sestav(d, os.path.join(d, "out"))
+            self.assertNotEqual(p.returncode, 0)
+            self.assertIn("číslo 999", p.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

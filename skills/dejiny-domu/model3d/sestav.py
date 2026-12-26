@@ -21,6 +21,13 @@ def kontrola(V):
         for d in b["dily"]:
             if "smer" not in d and "u" not in d: ch.append(f"stavba {b['id']}: chybí smer")
             if max(map(abs, d["c"])) > t["sirka"] / 2: ch.append(f"stavba {b['id']}: leží mimo model")
+    cisla = {str(b["cp"]) for b in V["stavby"]}
+    for k in V.get("domy") or {}:
+        if str(k) not in cisla: ch.append(f"domy: číslo {k} mezi stavbami není")
+    for k, q in (V.get("skupiny") or {}).items():
+        if not q.get("nazev") or not q.get("cp"): ch.append(f"skupina {k}: chybí nazev nebo cp")
+        for c in q.get("cp") or []:
+            if str(c) not in cisla: ch.append(f"skupina {k}: číslo {c} mezi stavbami není")
     if V["nase"] not in {b["cp"] for b in V["stavby"]}: ch.append(f"hlavní dům {V['nase']} mezi stavbami není")
     return ch
 

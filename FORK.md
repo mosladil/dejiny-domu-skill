@@ -44,6 +44,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | 0.22.0+mos.8 | 26. 12. 2026 | `reference/prameny.md`: sčítání, ke kterému chybějí archy domů, může mít aspoň přehled obce po číslech domů (lidé, zaměstnání, dobytek) |
 | 0.22.0+mos.8 | 26. 12. 2026 | nasazení na Cloudflare za heslem, 3D model městské čtvrti, porovnání tehdy a dnes jako doplněk. Dosavadní modely vypadají stejně |
 | 0.22.0+mos.10 | 26. 12. 2026 | `web.json` → `udalosti_na_uvodu`: úvodní stránka ukáže vybrané události domu (podle pole `rok`) místo prvních šesti; odkazy a zvýraznění fungují i v otázkách na stránce Co hledáme |
+| 0.22.0+mos.11 | 26. 12. 2026 | 3D model: odkaz na dům (`#cp=5`) i víc domů (`#cp=1,8`) z příběhů, tlačítka skupin (`skupiny`, třeba dvory jednoho rodu), jména u vybraných domů (`domy` → `jmeno`); na mobilu karta nezakrývá vybraný dům |
 | 0.22.0+mos.9 | 26. 12. 2026 | oprava: odkaz na začátku věty nebo hned za jiným odkazem zůstane v textu, dřív se změnil v číslo poznámky a jeho slova zmizela |
 | 0.22.0+mos.7 | 25. 12. 2026 | `web.json` → `poznamky_udalosti`: poznámky událostí na časové ose pod „Víc“ (vypnuté, dokud je projekt nezapne) |
 | 0.22.0+mos.6 | 25. 12. 2026 | sloučený vývoj originálu po 0.22.0 (do `1df50bc`, zatím bez vydané verze): vězni a nuceně nasazení v Arolsen Archives (`arolsen.py`), Památkový katalog zase hledá; vlastní úpravy beze změny |
