@@ -1,0 +1,16 @@
+{
+  // {{DOMENA}} – web o dějinách domu, za heslem (přihlašovací brána v brana.js)
+  // Nasazení z kořene projektu: nasazeni/nasadit.sh (sestaví web, připraví public/ a spustí wrangler deploy)
+  "name": "{{JMENO}}",
+  "main": "brana.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "{{DOMENA}}", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  }
+}

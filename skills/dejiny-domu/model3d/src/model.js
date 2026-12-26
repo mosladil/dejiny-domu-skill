@@ -6,6 +6,7 @@ import { namaluj } from './namaluj.js';
 const BARVY = {
   zdivo: [238, 229, 211], zdivo2: [231, 220, 199], drevo: [141, 107, 77], drevo2: [124, 95, 71], drevo3: [153, 120, 88], stit: [156, 127, 96], 
   dosky: [166, 148, 113], dosky2: [152, 136, 106], dosky3: [178, 159, 121], hreben: [128, 112, 85], okno: [74, 72, 68], ram: [246, 240, 226], dvere: [104, 78, 56], komin: [221, 208, 186],
+  omitka: [236, 226, 203], omitka2: [222, 209, 184], omitka3: [229, 219, 206], tasky: [170, 88, 62], tasky2: [156, 80, 60], tasky3: [142, 84, 68], hrebenac: [128, 66, 50], cihla: [158, 98, 78],
   plot: [176, 154, 122], voda: [138, 166, 174], puda: [172, 146, 112], kmen: [112, 90, 68], kamen: [214, 206, 190], kriz: [92, 72, 54], znacka: [178, 88, 62], dnes: [226, 226, 222],
 };
 const LISTI = [[126, 152, 92], [140, 163, 99], [116, 143, 90], [151, 170, 106], [136, 157, 116], [149, 166, 121]];
@@ -39,29 +40,38 @@ function kvadr(plocha, a, b, m) {
 function dum(T, b, d, prvni) {
   const { c, u, v, L, W, zc } = d, sgn = u[0] * v[1] - u[1] * v[0] > 0;
   const P = (pts, m) => { const q = pts.map((p) => [c[0] + u[0] * p[0] + v[0] * p[1], c[1] + u[1] * p[0] + v[1] * p[1], p[2]]); T.plocha(sgn ? q : q.reverse(), m); };
-  const druh = prvni ? b.druh : 'hospodářská', zd = b.material === 'zdivo';
-  const h = { obytná: 2.5, stodola: 3.1, hospodářská: 2.4, malá: 1.95 }[druh], ea = Math.max(zc + h, d.zmax + h * .72), sk = Math.tan((W > 9 ? 43 : 47) * Math.PI / 180);
-  const wm = zd ? ['zdivo', 'zdivo2', 'zdivo'][b.id % 3] : ['drevo', 'drevo2', 'drevo3'][b.id % 3];
-  const rm = ['dosky', 'dosky2', 'dosky3'][(b.id * 7 + 3) % 3], gm = zd ? 'stit' : wm;
+  const druh = prvni ? b.druh : 'hospodářská', zd = b.material !== 'dřevo', mesto = b.krytina === 'tašky', pater = mesto && druh === 'obytná' ? Math.min(Math.max(b.podlazi ?? 1, 1), 4) : 1;
+  const h = pater * 2.9 + .5 > 3.3 && mesto && druh === 'obytná' ? pater * 2.9 + .5 : { obytná: 2.5, stodola: 3.1, hospodářská: 2.4, malá: 1.95 }[druh], ea = Math.max(zc + h, d.zmax + h * .72), sk = Math.tan((mesto ? (druh === 'obytná' ? 36 : 22) : W > 9 ? 43 : 47) * Math.PI / 180);
+  const wm = mesto && zd ? ['omitka', 'omitka2', 'omitka3'][b.id % 3] : zd ? ['zdivo', 'zdivo2', 'zdivo'][b.id % 3] : ['drevo', 'drevo2', 'drevo3'][b.id % 3];
+  const rm = (mesto ? ['tasky', 'tasky2', 'tasky3'] : ['dosky', 'dosky2', 'dosky3'])[(b.id * 7 + 3) % 3], gm = zd && !mesto ? 'stit' : wm, hm = mesto ? 'hrebenac' : 'hreben';
   const z0 = d.zmin - .8, X = L / 2, Y = W / 2, r = ea + Y * sk;
   P([[-X, -Y, z0], [X, -Y, z0], [X, -Y, ea], [-X, -Y, ea]], wm); P([[X, Y, z0], [-X, Y, z0], [-X, Y, ea], [X, Y, ea]], wm);
   P([[X, -Y, z0], [X, Y, z0], [X, Y, ea], [X, -Y, ea]], wm); P([[-X, Y, z0], [-X, -Y, z0], [-X, -Y, ea], [-X, Y, ea]], wm);
   P([[X, -Y, ea], [X, Y, ea], [X, 0, r]], gm); P([[-X, Y, ea], [-X, -Y, ea], [-X, 0, r]], gm);
   // střecha s přesahem a tloušťkou došků
-  const o = W > 3.5 ? .45 : .25, t = W > 4.5 ? .34 : .22, a = Y + o, ze = ea - o * sk, XX = X + (L > 5 ? .4 : .2), top = r + t * 1.25, et = ze + t * .9;
+  const o = W > 3.5 ? .45 : .25, t = mesto ? .14 : W > 4.5 ? .34 : .22, a = Y + o, ze = ea - o * sk, XX = X + (d.radova ? 0 : L > 5 ? .4 : .2), top = r + t * 1.25, et = ze + t * .9;
   for (const s of [1, -1]) {                       // obě poloviny střechy, druhá otočená o 180°
     const R = (pts) => P(pts.map((p) => [s * p[0], s * p[1], p[2]]), rm);
     R([[-XX, -a, et], [XX, -a, et], [XX, 0, top], [-XX, 0, top]]); R([[-XX, -a, ze], [XX, -a, ze], [XX, -a, et], [-XX, -a, et]]);
     R([[XX, -a, ze], [XX, 0, r], [XX, 0, top], [XX, -a, et]]); R([[XX, 0, r], [XX, a, ze], [XX, a, et], [XX, 0, top]]);
     R([[-XX, -a, ze], [-XX, 0, r], [XX, 0, r], [XX, -a, ze]]);
     if (W > 4) {
-      const w = .38, k = top - w * sk + .1, H = (pts) => P(pts.map((p) => [s * p[0], s * p[1], p[2]]), 'hreben');
+      const w = .38, k = top - w * sk + .1, H = (pts) => P(pts.map((p) => [s * p[0], s * p[1], p[2]]), hm);
       H([[-XX, -w, k], [XX, -w, k], [XX, 0, top + .13], [-XX, 0, top + .13]]); H([[XX, -w, k], [XX, 0, top - .05], [XX, w, k], [XX, 0, top + .13]]);
     }
   }
   const dvur = (x, z, w, hh, m, e = .03) => P([[x + w / 2, Y + e, z], [x - w / 2, Y + e, z], [x - w / 2, Y + e, z + hh], [x + w / 2, Y + e, z + hh]], m);
   const celo = (y, z, w, hh, m, e = .03) => P([[X + e, y - w / 2, z], [X + e, y + w / 2, z], [X + e, y + w / 2, z + hh], [X + e, y - w / 2, z + hh]], m);
-  if (druh === 'obytná') {
+  if (druh === 'obytná' && mesto) {                // městský dům: okna v řadách po patrech na ulici i do dvora, dveře ze dvora
+    const f = ea - pater * 2.9, okna = (n, kresli) => { for (let i = 0; i < n; i++) for (let k = 0; k < pater; k++) kresli((i + .5) / n - .5, f + k * 2.9 + .95, i, k); };
+    const ulice = (x, z, w, hh, m, e) => P([[x - w / 2, -Y - e, z], [x + w / 2, -Y - e, z], [x + w / 2, -Y - e, z + hh], [x - w / 2, -Y - e, z + hh]], m);
+    const n = Math.max(1, Math.round(L / 3.2)), q = Math.max(1, Math.round(W / 4));
+    okna(n, (x, z) => { ulice(x * L, z, 1.35, 1.5, 'ram', .03); ulice(x * L, z + .12, 1.1, 1.26, 'okno', .05); });
+    okna(n, (x, z, i, k) => { if (i || k) { dvur(x * L, z, 1.35, 1.5, 'ram'); dvur(x * L, z + .12, 1.1, 1.26, 'okno', .05); } else dvur(x * L, f + .1, 1.05, 2.1, 'dvere'); });
+    okna(q, (y, z) => { celo(y * W, z, 1.25, 1.5, 'ram'); celo(y * W, z + .12, 1, 1.26, 'okno', .05); });
+    if (Y * sk > 2) { celo(0, ea + .5, 1, 1.1, 'ram'); celo(0, ea + .6, .8, .9, 'okno', .05); }
+    kvadr(P, [L * .12 - .35, -.35, r - .8], [L * .12 + .35, .35, top + .9], 'cihla');
+  } else if (druh === 'obytná') {
     const f = ea - 2.5; dvur(-L * .08, f + .05, 1.05, 1.95, 'dvere');
     for (const x of [...(L > 9 ? [L * .16, L * .33] : [L * .25]), ...(L > 13 ? [-L * .3] : [])]) { dvur(x, f + .85, 1, 1.1, 'ram'); dvur(x, f + .97, .72, .86, 'okno', .05); }
     for (const y of W > 5 ? [-W * .2, W * .2] : [0]) { celo(y, f + .85, 1, 1.1, 'ram'); celo(y, f + .97, .72, .86, 'okno', .05); }

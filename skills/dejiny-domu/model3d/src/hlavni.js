@@ -128,11 +128,11 @@ function tuk(x, y) {
 }
 function kartaDomu(s) {
   const k = P.stavby.filter((q) => q.cp === s.cp), d = s.dily[0]; model.zvyrazni(model.domy, new Set(k.map((q) => q.id)));
-  const radky = [[`${DRUH[s.druh]}, ${s.material === 'zdivo' ? 'zděná stavba' : 'dřevěná stavba'}, asi ${m(d.L)} × ${m(d.W)} m.${k.length > 1 ? ` K číslu patří ještě ${staveb(k.length - 1)}.` : ''}`]];
+  const radky = [[`${DRUH[s.druh]}, ${{ zdivo: 'zděná stavba', dřevo: 'dřevěná stavba' }[s.material] ?? 'materiál mapa neuvádí'}, asi ${m(d.L)} × ${m(d.W)} m.${k.length > 1 ? ` K číslu patří ještě ${staveb(k.length - 1)}.` : ''}`]];
   if (!s.jiste) radky.push(['Číslo domu je nejisté.']);
   if (P.dnes) { const n = dnesNa(s); radky.push([n.length ? `Dnes na tomto místě stojí ${n.slice(0, 2).map((q) => dnesJmeno(q.b)).join(' a ')}. Jestli jde o tutéž stavbu, z mapy nepoznáme.` : 'Dnes na tomto místě žádná budova nestojí.']); }
   const info = P.domy?.[s.cp]; if (info?.text) radky.unshift([info.text]);
-  radky.push(['Z mapy je půdorys a materiál. Účel stavby, výška a střecha jsou odhad.', 'tise']); ukazKartu(`Číslo ${s.cp}`, radky, info?.odkaz); kresli();
+  radky.push([P.karta ?? 'Z mapy je půdorys a materiál. Účel stavby, výška a střecha jsou odhad.', 'tise']); ukazKartu(`Číslo ${s.cp}`, radky, info?.odkaz); kresli();
 }
 addEventListener('keydown', (e) => { if (e.key === 'Escape') zavri(); });
 

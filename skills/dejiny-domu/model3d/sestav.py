@@ -16,7 +16,8 @@ def kontrola(V):
     if len(ids) != len(set(ids)): ch.append("stavby: opakuje se id")
     for b in V["stavby"]:
         if b["druh"] not in ("obytná", "stodola", "hospodářská", "malá"): ch.append(f"stavba {b['id']}: neznámý druh {b['druh']}")
-        if b["material"] not in ("zdivo", "dřevo"): ch.append(f"stavba {b['id']}: neznámý materiál {b['material']}")
+        if b.get("krytina") not in (None, "došky", "tašky"): ch.append(f"stavba {b['id']}: neznámá krytina {b['krytina']}")
+        if b["material"] not in ("zdivo", "dřevo", "neuvedeno"): ch.append(f"stavba {b['id']}: neznámý materiál {b['material']}")
         for d in b["dily"]:
             if "smer" not in d and "u" not in d: ch.append(f"stavba {b['id']}: chybí smer")
             if max(map(abs, d["c"])) > t["sirka"] / 2: ch.append(f"stavba {b['id']}: leží mimo model")

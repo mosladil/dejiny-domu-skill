@@ -42,10 +42,11 @@ v metrech od středu modelu: x na východ, y na sever, z výška.
 | `nazev`, `rok`, `nase` | nadpis, rok mapy, číslo hlavního domu (jeho štítek je vidět pořád) |
 | `uvod`, `vysvetleni`, `zpet` | texty stránky; `zpet` = `{url, text}` odkazu zpátky na web |
 | `teren` | výšky v centimetrech po řádcích od severozápadu: `n` × `n` bodů po `krok` metrech, `sirka` = (n − 1) × krok |
-| `stavby` | `id`, `cp`, `jiste` (číslo je jisté), `material` (`zdivo` / `dřevo`), `druh` (`obytná`, `stodola`, `hospodářská`, `malá`), `dily` |
+| `stavby` | `id`, `cp`, `jiste` (číslo je jisté), `material` (`zdivo` / `dřevo` / `neuvedeno`, když ho mapa neříká), `krytina` (nepovinné: `došky` výchozí, `tašky` = městský dům s omítkou a řadami oken) a `podlazi` (jen s taškami), `druh` (`obytná`, `stodola`, `hospodářská`, `malá`), `dily` |
 | `dily` | obdélníky půdorysu: `c` střed, `L` délka, `W` šířka, `smer` = kam míří přední štít (stupně od severu po směru hodin), `dvur` = `vlevo` / `vpravo` při pohledu tím směrem. Výšky se dopočítají z terénu. |
 | `pohledy` | tlačítka: `nazev`, cíl `c`, azimut `a`, výška nad obzorem `e`, vzdálenost `d`, šířka záběru `s`. První je úvodní. |
 | `plochy`, `cesty`, `potoky`, `rybniky` | z nich se namaluje zem; druh plochy: `pole`, `louka`, `pastvina`, `zahrada`, `ves`, `cesta`, `voda` |
+| `karta` | nepovinné: věta pod kartou domu, co je z mapy a co odhad (jiná mapa než stabilní katastr) |
 | `zeme` | nepovinné: vlastní čtvercový obrázek země místo malované |
 | `stromy`, `ploty`, `krizky`, `socha` | nepovinné doplňky |
 | `dnes` | nepovinné: dnešní budovy `id`, `cp`, `podlazi`, obrys `p`, otvory `diry`, `evid` = číslo evidenční |
@@ -84,6 +85,9 @@ Shoda místa neznamená stejný dům. Karta proto říká jen, co na místě sto
 - `node test/test.mjs file:///…/index.html <složka na snímky>` projde stránku v Chromu na počítači i mobilu: vrstvy,
   klikání, otáčení. Cestu k jinému Chromu dejte do proměnné `CHROME`.
 - `foto.mjs` vyfotí pohledy s měkkými stíny (`dist/foto.js`). První obrázek `ves_celek.jpg` stránka ukáže tam, kde 3D nejde.
+  Do složky modelu nejdřív zkopírujte `foto.html` a `dist/foto.js`, po vyfocení je zase smažte.
+- `doplnky/tehdy_a_dnes.astro` je porovnání staré mapy s dneškem posuvnou hranou na stránku Obec. Zkopírujte ho do
+  `web/src/doplnky/` a vedle něj dejte `tehdy_a_dnes.json` (co v něm má být, je napsáno na začátku souboru).
 - `vzor/vytvor_vzor.py` znovu vyrobí ukázkovou ves.
 
 Součástí je three.js (licence MIT, `dist/three_LICENSE.txt`).

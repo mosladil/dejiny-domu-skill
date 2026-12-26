@@ -100,7 +100,7 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   Bez gitu (nebo poprvé po zavedení slučování) soubor šablony přepíše a úpravu je třeba převzít ze zálohy.
 - **3D model vsi:** stránka, na které jde otáčet vsí podle stabilního katastru a prolnout ji se starou mapou a dneškem.
   Nabídni ho, až je web hotový a uživatel chce ukázat celou ves: půdorysy a čísla domů se musí přečíst z mapy a ověřit,
-  to je hlavní práce. Návod `model3d/README.md` ve složce skillu; `python3 -I SKILL_DIR/model3d/sestav.py <složka
+  to je hlavní práce. Městská čtvrť z 20. století jde podle katastrální mapy 1 : 1 000 (`krytina: tašky`). Návod `model3d/README.md` ve složce skillu; `python3 -I SKILL_DIR/model3d/sestav.py <složka
   s ves.json> web/public/model`, na web odkaz z doplňku (`obec`, `dum`).
 - **Vlastní stránka v menu:** `menu.navic` ve `web.json`, např. `[{"url": "/sousede/", "nazev": "Sousedé",
   "popis": "kdo bydlel vedle", "skupina": 2}]`. Skupina: 1 Příběhy, 2 Dům a lidé, 3 Obec a mapy, 4 Prameny; položka jde na
@@ -130,6 +130,16 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
 Další aktualizace = jen `npm run nasadit`. Vlastní doménu lze nastavit v administraci Netlify.
 
 **Pozor:** „Netlify Drop“ (přetažení složky v prohlížeči) neumí Edge Functions → web by byl bez přihlášení. Nepoužívat.
+
+## Zveřejnění na Cloudflare (vlastní doména, za heslem)
+Pro uživatele, který má doménu v účtu Cloudflare a je přihlášený ve wrangleru (`npx wrangler whoami`; přihlášení
+`! npx wrangler login` dělá sám).
+1. `python3 -I SKILL_DIR/nasazeni_cloudflare/zaloz.py <projekt> <doména> [jméno workeru]` vytvoří `nasazeni/` a doplní `.gitignore`.
+2. Otázku a heslo dej do `web.json` → `prihlaseni`. Bez hesla skript nenasadí nic.
+3. `nasazeni/nasadit.sh` z kořene projektu: kontrola dat, sestavení a nahrání.
+   Doménu a certifikát založí Cloudflare při prvním nasazení, naběhnou do pár minut.
+4. Ověř, že bez hesla server vrací 401 na úvod, na některý obrázek z `/img/` i na `/model/`, a s heslem 200.
+Brána (`nasazeni/brana.js`) běží před každým souborem, i před obrázky a 3D modelem. Soubor může mít nejvýš 25 MB.
 
 ## Vlastní webhosting (FTP)
 Má-li uživatel běžný webhosting a chce ho použít: `cd web && npm run data -- --nasazeni && npm run build`, pak obsah
