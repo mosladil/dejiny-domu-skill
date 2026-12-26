@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import TextSOdkazy from '../components/TextSOdkazy.astro';
 import { issues, config } from '../lib/data.js';
 import { Content as Dotazy } from '../generated/dotazy.md';
 ---
@@ -12,7 +13,7 @@ import { Content as Dotazy } from '../generated/dotazy.md';
       <div class="card">
         <span class={`chip status-chip ${i.text.startsWith('Vyřešeno') ? 'st-doc' : i.text.startsWith('Hypotéza') ? 'st-prob' : 'st-unk'}`}>{i.text.split(':')[0]}</span>
         <h3>{i.title}</h3>
-        <p class="small">{i.text.slice(i.text.indexOf(':') + 1).trim()}</p>
+        <p class="small"><TextSOdkazy text={i.text.slice(i.text.indexOf(':') + 1).trim()} /></p>
       </div>
     ))}
   </div>

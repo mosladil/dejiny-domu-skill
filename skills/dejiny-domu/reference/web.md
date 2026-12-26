@@ -37,6 +37,7 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
  "menu": {"popisky": {"/zapisy/": "Zápisy"}},
  "galerie": {"skupiny": [{"id": "tehdy", "nazev": "Tehdy a dnes", "uvod": "Stará fotka a dnešní ze stejného místa."}]},
  "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší zmínka", "text": "1351 – …"}],
+ "udalosti_na_uvodu": ["1838", "10. 11. 1858"],
  "texty": {"domy": "Úvodní věta stránky Domy", "pribehy": "Úvodní věta stránky Příběhy"},
  "nahled": {"port": 4329, "jmena": ["dum.domaci-sit"]},
  "lide": {"poznamky": {"matky": "Výklad k číslům"}, "zijici": false},

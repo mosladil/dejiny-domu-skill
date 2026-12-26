@@ -13,6 +13,9 @@ const uvod = config.uvod ?? {};
 const cards = config.zajimavosti_na_uvodu ?? [];
 // karta vede na svou zajímavost, když má stejný nadpis
 const kotva = (nadpis) => { const n = getHeadings().find((x) => x.text === nadpis); return `/zajimavosti/${n ? `#${n.slug}` : ''}`; };
+// web.json → udalosti_na_uvodu: které události domu (podle pole rok) ukázat na úvodu, jinak prvních šest
+const vybrane = (mainHouse?.events ?? []).filter((e) => (config.udalosti_na_uvodu ?? []).includes(e.year));
+const udalosti = vybrane.length ? vybrane : (mainHouse?.events ?? []).slice(0, 6);
 const hasMap = houseList.some((h) => h.lat != null) || village.lat != null;
 const heroTitle = uvod.nadpis || config.nazev || (mainHouse ? houseFullTitle(mainHouse) : village.name) || 'Dějiny domu';
 const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribeh.lead] : []);
@@ -58,7 +61,7 @@ const zminka = config.nejstarsi_zminka || stats.oldest;
         </div>
       </div>
       {mainHouse.desc && <p class="lead"><TextSOdkazy text={mainHouse.desc} /></p>}
-      {mainHouse.events.length > 0 && <Timeline events={mainHouse.events.slice(0, 6)} />}
+      {udalosti.length > 0 && <Timeline events={udalosti} />}
       <p><a class="btn" href={href.house(mainHouse.slug)}>Celé dějiny domu →</a></p>
       <Doplnky misto="uvod-dum" />
     </>
