@@ -358,6 +358,12 @@ def event(e, recs, poznamky=False):
                 source=e.get("zdroj", ""), caveats=vyhrady(e), records=cited(e, recs), note=e.get("note", "") if poznamky is True else "")
 
 
+def podoba_jmena(p, recs):
+    """Jak se jméno obce psalo: řádek tabulky na stránce obce (domy.py → OBEC["podoby_jmena"])."""
+    return dict(year=str(p.get("rok", "")), form=p.get("podoba", ""), where=p.get("kde", ""), source=p.get("zdroj", ""),
+                st=p.get("st", "unk"), status=STATUS.get(p.get("st"), ""), records=cited(p, recs))
+
+
 def main():
     if sys.argv[1:2] in (["-h"], ["--help"]):
         sys.exit(__doc__)
@@ -418,7 +424,8 @@ def main():
     village_events = sorted((event(e, recs, cfg.get("poznamky_udalosti")) for e in ns["OBEC_UDALOSTI"]), key=lambda e: year_key(e["year"]))
     village = dict(name=OBEC.get("nazev", ""), otherNames=OBEC.get("jine_nazvy", ""), municipality=OBEC.get("obec", ""),
                    parish=OBEC.get("farnost", ""), estate=OBEC.get("panstvi", ""), desc=OBEC.get("popis", ""),
-                   lat=OBEC.get("lat"), lon=OBEC.get("lon"), events=village_events)
+                   lat=OBEC.get("lat"), lon=OBEC.get("lon"), events=village_events,
+                   nameForms=[podoba_jmena(p, recs) for p in OBEC.get("podoby_jmena", [])], nameFormsIntro=OBEC.get("podoby_uvod", ""))
 
     refs = {}
     for h in houses.values():

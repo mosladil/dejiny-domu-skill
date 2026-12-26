@@ -1,0 +1,32 @@
+---
+// Jak se jméno obce psalo v různých letech (domy.py → OBEC.podoby_jmena). Bez dat se neukáže nic.
+import RecLinks from './RecLinks.astro';
+import TextSOdkazy from './TextSOdkazy.astro';
+import { statusClass } from '../lib/data.js';
+const { forms = [], intro = '' } = Astro.props;
+---
+{forms.length > 0 && (
+  <section id="jmeno" style="scroll-margin-top: 80px">
+    <h2>Jak se jméno psalo</h2>
+    {intro && <p><TextSOdkazy text={intro} /></p>}
+    <div class="table-box"><table class="podoby">
+      <thead><tr><th>Rok</th><th>Podoba</th><th>Kde stojí</th></tr></thead>
+      <tbody>
+        {forms.map((p) => (
+          <tr>
+            <td class="podoby-rok">{p.year}</td>
+            <td class="podoby-jmeno">{p.form}</td>
+            <td>
+              {p.where}
+              <p class="podoby-zdroj small muted">
+                {p.st !== 'doc' && <span class={`chip ${statusClass(p.st)}`}>{p.status}</span>}
+                {p.source && <span><TextSOdkazy text={p.source} /></span>}
+                <RecLinks ids={p.records} />
+              </p>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table></div>
+  </section>
+)}

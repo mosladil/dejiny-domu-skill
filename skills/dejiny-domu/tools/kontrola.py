@@ -138,6 +138,8 @@ def main():
         for h in hodnoty:
             for dt in nemozna_data(h):
                 err.append(f"{kde}: datum {dt} v kalendáři není (oprav podle pramenu)")
+    for p in OBEC.get("podoby_jmena", []):
+        polozka(f"podoba jména {p.get('rok')}", p, "podoba")
     for i, e in enumerate(ns.get("OBEC_UDALOSTI", [])):
         if not re.search(r"\d{4}", str(e.get("rok", ""))):
             warn.append(f"událost obce č. {i + 1}: rok bez letopočtu – na webu se zařadí na konec")

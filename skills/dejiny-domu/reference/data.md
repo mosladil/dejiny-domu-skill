@@ -30,6 +30,12 @@ druhu `J` se svazkem `{"archiv": "u rodiny Novákových", "svazek": "Kupní smlo
 OBEC = dict(nazev="Horní Lhota", jine_nazvy="Ober-Lhotta", obec="Dolní Lhota, okres Pelhřimov",
             farnost="Dolní Lhota", panstvi="Kamenice (8 domů) a Pacov (10 domů)",
             popis="…", lat=…, lon=…)
+# volitelně: tabulka „Jak se jméno psalo“ na stránce obce (řádky v pořadí, jak je napíšeš; podoba přesně podle pramene)
+OBEC["podoby_uvod"] = "Písaři psali podle sluchu."
+OBEC["podoby_jmena"] = [
+ dict(rok="1352", podoba="Lhotta", kde="Listina, vydaná tiskem", st="lit", zdroj="Vlastivěda okresu (1899), s. 389"),
+ dict(rok="1786", podoba="Lhotta Horžegssy", kde="Matrika, česky", st="doc", r=["lhota_krest_cp12_1786"]),
+]
 OBEC_UDALOSTI = [
  dict(rok="22. 7. 1352", text="Ves poprvé zmíněna v listině…", st="lit",
       zdroj="Vlastivěda okresu (1899), s. 389"),

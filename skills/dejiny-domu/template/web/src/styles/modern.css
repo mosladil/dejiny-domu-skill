@@ -232,6 +232,17 @@ main .lead, main .prose, main .next-step { max-width: none; }
 
 /* časová osa: řádek se štítkem, zdrojem a odkazy na zápisy */
 .timeline .tl-body .tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.45rem; margin-top: 0.3rem; line-height: 1.4; }
+.podoby-rok { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.podoby-jmeno { font: 600 1.08rem/1.4 var(--serif); color: var(--brown); }
+@media (max-width: 640px) {
+  table.podoby { min-width: 0; }
+  .podoby, .podoby tbody { display: block; }
+  .podoby thead { display: none; }
+  .podoby tr { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
+  .podoby td { border: 0; padding-block: 0.15rem; }
+  .podoby td:last-child { grid-column: 2; }
+}
+.podoby-zdroj { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; margin: 0.25rem 0 0; }
 .tl-vic { margin-top: 0.35rem; }
 .tl-vic summary { display: inline-block; cursor: pointer; color: var(--accent); font-weight: 600; list-style: none; }
 .tl-vic summary::-webkit-details-marker { display: none; }

@@ -360,6 +360,10 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   Portál snímky jen ukazuje, kopírovat je podmínky nedovolují: čte uživatel, ty radíš (`podminky.md`). Na ostatních
   portálech stahuj nástrojem nebo snímek uloží uživatel podle `portaly.md`.
 - Sčítání 1857–1880 nemusí být pro každý soudní okres online, 1890–1921 obvykle ano.
+- **Chybí-li archy domů, hledej „souhrn“ (Orts-Übersicht, Přehled místní):** přehled za obec má řádek pro každé číslo
+  domu: počet lidí podle pohlaví, stavu, víry a domovského práva, zaměstnání a dobytek (1869 Porta fontium: stránka
+  roku a soudního okresu, odkaz „souhrn“ u obce). Jména nemá, složení rodiny ale často pozná matrika. Čtení ověř
+  součtem řádku (zaměstnání = počet lidí). **Proč:** adresa domu vrátí 404 a rok pak vypadá jako ztracený.
 - **Brno** (město, předměstí, připojené obce) má vlastní sčítání v Archivu města Brna s rejstříkem jmen po domech:
   `brno_scitani.py dum "Ulice" <číslo>`, `osoby …` (`portaly.md` → Archiv města Brna). 1910 jen v badatelně.
 - **Ostrava:** sčítání je podle tehdejšího politického okresu, ne podle dnešního města. Archiv města Ostravy má jen

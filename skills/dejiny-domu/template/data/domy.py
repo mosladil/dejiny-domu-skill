@@ -11,6 +11,7 @@ OBEC = dict(
     nazev="",            # dnešní název („Horní Lhota“)
     jine_nazvy="",       # historické a německé názvy („Ober-Lhotta“)
     obec="",             # dnešní obec / katastr, okres („Dolní Lhota, okres Pelhřimov“)
+    # podoby_jmena=[dict(rok="1379", podoba="Lhotta", kde="urbář", st="lit", zdroj="kniha, strana")],  # tabulka na stránce obce
     farnost="",          # kam patřila farou (matriky!) („Dolní Lhota“)
     panstvi="",          # panství před 1848 („Kamenice / Pacov“)
     popis="",            # 2–4 věty pro úvod stránky obce

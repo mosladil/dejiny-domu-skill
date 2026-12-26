@@ -38,6 +38,8 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.22.0+mos.8 | 25. 12. 2026 | `domy.py` → `OBEC["podoby_jmena"]`: tabulka na stránce obce, jak se jméno obce v různých letech psalo, s prameny |
+| 0.22.0+mos.8 | 26. 12. 2026 | `reference/prameny.md`: sčítání, ke kterému chybějí archy domů, může mít aspoň přehled obce po číslech domů (lidé, zaměstnání, dobytek) |
 | 0.22.0+mos.7 | 25. 12. 2026 | `web.json` → `poznamky_udalosti`: poznámky událostí na časové ose pod „Víc“ (vypnuté, dokud je projekt nezapne) |
 | 0.22.0+mos.6 | 25. 12. 2026 | sloučený vývoj originálu po 0.22.0 (do `1df50bc`, zatím bez vydané verze): vězni a nuceně nasazení v Arolsen Archives (`arolsen.py`), Památkový katalog zase hledá; vlastní úpravy beze změny |
 | 0.22.0+mos.5 | 25. 12. 2026 | `web.json` → `nejstarsi_zminka`: rok první zmínky na úvodu, když nejstarší událost je jen odhad |
