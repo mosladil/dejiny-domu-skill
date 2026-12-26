@@ -26,6 +26,12 @@ class PramenyDoPoznamek(unittest.TestCase):
         md = "Podle [zápisu](/zdroj/a/) z roku 1900 stál [dům čp. 3](/dum/3/). [Celý příběh →](/pribehy/obec/)\n"
         self.assertEqual(f(md), md)
 
+    def test_odkaz_na_zacatku_vety_a_za_odkazem_zustane(self):
+        for md in ("Kovář Jan. [Zemřel](/zdroj/a/) v roce 1804.\n",
+                   "Tady se [narodila](/zdroj/a/) [Marie](https://x.cz/m/), dcera kováře.\n",
+                   "Odešel. [Nezbylo nic](/zdroj/a/). Pak přišel jiný.\n"):
+            self.assertEqual(f(md), md)
+
     def test_poznamky_nadpisy_a_obrazky_se_nemeni(self):
         md = "---\ntitle: X\n---\n# Nadpis [A](/zdroj/a/)\nText.[^1]\n\n[^1]: [Mapa](/zdroj/m/)\n![obr](https://x/y.jpg)\n"
         self.assertEqual(f(md), md)

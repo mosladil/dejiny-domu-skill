@@ -138,6 +138,10 @@ def prameny_do_poznamek(md):
             pred = (hotovo + line[pos:m.start()]).rstrip(" ·")
             if not re.search(r"[.!?“”\")\]:]$", pred):   # uprostřed věty nebo na začátku řádku: zůstane odkazem
                 continue
+            # Odkaz je součást věty, když za ním věta pokračuje („[Zemřel](…) v roce 1804“) nebo stojí hned za odkazem,
+            # který v textu zůstal („[narodila](…) [Marie](…), dcera“). Poznámka by jeho slova z textu smazala.
+            if re.match(r"\s+[a-záčďéěíňóřšťúůýž]|[.,;:]", line[m.end():]) or re.search(r"\]\([^)\s]+\)$", pred):
+                continue
             poznamky.append(f"[^pramen-{len(poznamky) + 1}]: [{m.group(1)}]({m.group(2)})")
             hotovo, pos = pred + f"[^pramen-{len(poznamky)}]", m.end()
         return hotovo + line[pos:]

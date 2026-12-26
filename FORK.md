@@ -18,6 +18,8 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | mosladil (vlastní) | **Dům v čase** na stránce Staré mapy: mapy zarovnané do stejného rámce kolem domu (`tools/dum_v_case.py`, pole `zarovnani` v `mapy.json`, `web.json → mapy_v_case`), posuvník přes roky s prolínáním a obrysem dnešní parcely, přepínač Vše / Jen letecké snímky / Jen mapy a plány (podle názvu mapy, jinak pole `druh`), porovnání dvou map vedle sebe s posuvnou hranou, odkazy na jiné mapové weby (`web.json → mapy_odkazy`); porovnávání skupin se pak nezobrazuje |
 | mosladil (vlastní) | mapa domů a míst přímo na stránce obce (`web.json → mapa_v_obci`), popisek a úvodní věta stránky Staré mapy (`menu.popisky`, `texty.mapy`), místo `obec` pro vlastní doplňky webu |
 | mosladil (vlastní) | **Ves ve 3D** (`skills/dejiny-domu/model3d/`): otáčecí model celé vsi podle stabilního katastru s vrstvami stará mapa a dnešek, kartami domů a vymyšlenou ukázkou Vzorov. Součástí je zabalená knihovna three.js (MIT) |
+| mosladil (vlastní) | **nasazení na Cloudflare Workers** na vlastní doménu za heslem (`skills/dejiny-domu/nasazeni_cloudflare/`) |
+| mosladil (vlastní) | Ves ve 3D i pro městskou čtvrť (taškové střechy, omítka, patra, neznámý materiál, vlastní věta na kartě domu) a obecné porovnání staré mapy s dneškem (`model3d/doplnky/tehdy_a_dnes.astro`) |
 | mosladil (vlastní) | **Dům v roce** na stránce domu (`tools/dum_v_roce.py`): pás držitelů barevně podle rodu (pole `rod`) a posuvník, který k roku ukáže držitele, obyvatele, sčítání, události a mapu |
 | mosladil (vlastní) | **stránka každého člověka** `/clovek/<id>/` z `lide.json` a karty v `domy.py` (pole `osoba`), jména na webu vedou na ni |
 | skill rodokmen (0.13.1+mos.7, mosladil) | **menu v rozbalovacích skupinách** s popisy stránek (`Base.astro`, `global.css`); navíc zvýrazní skupinu i na podstránkách a `menu.navic` umí skupinu 4 a `popis`; na mobilu menu leží přes stránku (dřív se na odrolované stránce hned zavřelo) |
@@ -40,6 +42,8 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 |---|---|---|
 | 0.22.0+mos.8 | 25. 12. 2026 | `domy.py` → `OBEC["podoby_jmena"]`: tabulka na stránce obce, jak se jméno obce v různých letech psalo, s prameny |
 | 0.22.0+mos.8 | 26. 12. 2026 | `reference/prameny.md`: sčítání, ke kterému chybějí archy domů, může mít aspoň přehled obce po číslech domů (lidé, zaměstnání, dobytek) |
+| 0.22.0+mos.8 | 26. 12. 2026 | nasazení na Cloudflare za heslem, 3D model městské čtvrti, porovnání tehdy a dnes jako doplněk. Dosavadní modely vypadají stejně |
+| 0.22.0+mos.9 | 26. 12. 2026 | oprava: odkaz na začátku věty nebo hned za jiným odkazem zůstane v textu, dřív se změnil v číslo poznámky a jeho slova zmizela |
 | 0.22.0+mos.7 | 25. 12. 2026 | `web.json` → `poznamky_udalosti`: poznámky událostí na časové ose pod „Víc“ (vypnuté, dokud je projekt nezapne) |
 | 0.22.0+mos.6 | 25. 12. 2026 | sloučený vývoj originálu po 0.22.0 (do `1df50bc`, zatím bez vydané verze): vězni a nuceně nasazení v Arolsen Archives (`arolsen.py`), Památkový katalog zase hledá; vlastní úpravy beze změny |
 | 0.22.0+mos.5 | 25. 12. 2026 | `web.json` → `nejstarsi_zminka`: rok první zmínky na úvodu, když nejstarší událost je jen odhad |
