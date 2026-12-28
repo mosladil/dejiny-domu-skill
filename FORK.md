@@ -92,6 +92,9 @@ git fetch --all
 git merge upstream/master        # nová verze originálu
 ```
 
+README popisuje jen změny forku. Při konfliktu v něm nech naši verzi (`git checkout --ours README.md`), text originálu
+do něj nevracej.
+
 Po sloučení zvyš verzi (např. `0.20.0+mos.1`) na třech místech: `skills/dejiny-domu/VERZE`,
 `.claude-plugin/plugin.json` a README. Pak spusť testy (`python3 -m unittest discover tests`, chtějí Pillow) a nástroje
 v projektu obnov přes `python3 -I skills/dejiny-domu/tools/novy_projekt.py <složka projektu>`.
