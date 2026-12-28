@@ -1645,6 +1645,35 @@ for n in ("D6-1_Trhove_Sviny_9-1_1953", "B2_a_6C_570-1_1", "BUD286018270A01A"):
             "https://ags.cuzk.gov.cz/archiv/"])
 
 
+class TestCuzkPozemkovyKatastr(Projekt):
+    """cuzk_archiv.py: mozaiky služby pozemkového katastru se nesmí stáhnout přes sebe."""
+
+    def stazene_vrstvy(self, vrstva, s_kresbou):
+        """Vrstvy, o které si spojena() postupně řekne, když kresbu uprostřed mají jen `s_kresbou`."""
+        r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", f"""
+import sys; sys.path.insert(0, 'tools'); import cuzk_archiv as c
+def archiv(cesta, params, binary=False):
+    print(cesta.split('/')[0], params.get('layers'))
+    return params.get('layers')
+c.archiv = archiv
+c.podil_jasu = lambda img, od, do=256, jen_stred=False: 0.1 if img in {s_kresbou!r} else 0
+c.spojena({vrstva!r}, (0, 0, 1, 1), 100)
+"""], cwd=self.root, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout.splitlines()
+
+    def test_pk_vezme_prvni_mozaiku_s_kresbou(self):
+        self.assertEqual(self.stazene_vrstvy("pk", ["show:12", "show:8"]), ["archiv_spojene_pk show:12"])
+        self.assertEqual(self.stazene_vrstvy("pk", ["show:8"]), ["archiv_spojene_pk show:12", "archiv_spojene_pk show:8"])
+
+    def test_pk_bez_kresby_uprostred_vezme_vsechny_mozaiky_bez_gpp(self):
+        self.assertEqual(self.stazene_vrstvy("pk", [])[-1], "archiv_spojene_pk show:12,8,4")
+
+    def test_gpp_a_ostatni_vrstvy_jednim_dotazem(self):
+        self.assertEqual(self.stazene_vrstvy("gpp", []), ["archiv_spojene_pk show:0"])
+        self.assertEqual(self.stazene_vrstvy("originalni_mapy", []), ["archiv_spojene_originalni_mapy None"])
+
+
 class TestCuzkLms(Projekt):
     """cuzk_archiv.py lms --nahled bez sítě: katalog a export snímků jsou podvržené."""
 
