@@ -34,7 +34,11 @@ do archivu kniha půjde až 2035. Dotaz na úřad zapiš do `archivni_dotazy.md`
    `sdileni.md`): ukáže knihu, odhad snímku a co už někdo přečetl. Pozor na překryvy: jedna kniha pro více obcí, zvláštní knihy pro jednotlivé obce.
    **Druhopisy** (duplikáty pro děkanát nebo úřad, např. „T“ svazky v ZA Opava) mívají N, O a Z jednoho roku u sebe –
    hodí se, když originál chybí, je nečitelný nebo velký.
+   **Než knihu otevřeš**, `tools/precteno.py <svazek nebo jméno knihy> [snímek]` řekne, co z ní už je v zápisech, deníku
+   a na disku (kód 1 = nic). Rok na otevřeném snímku, oddíl vsi a prošlý rozsah zapiš do mapy svazku:
+   `tools/mapa_svazku.py bod / oddil / proslo`; `kde <svazek> <rok> --obec <obec>` pak odhadne snímek.
 3. **Index, pak kniha.** Index řazený po písmenech a letech dá stránku/folio; snímek odhadni (snímek ≈ folio × 1 až 2) a dolaď.
+   Přesněji: ze dvou tří otevřených snímků `tools/folio.py 14=5r 31=13v 20r` (u čísel stran `--pagina`).
    Starší rejstříky (18. stol.) občas ukazují o 1–4 strany vedle – když zápis na udané straně není, listuj kolem.
    Posun „snímek – strana“ se v knize mění (vložené listy, chybějící strany) – přečti číslo strany na náhledu a dopočítej.
    U starých far se vyplatí nejdřív najít **souhrnný index** přes víc desetiletí (např. N/O/Z 1636–1746) – dovede
