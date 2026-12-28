@@ -1101,6 +1101,13 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
 - **Soupis poddaných podle víry 1651** – celé rodiny s věkem, po krajích; edice Národního archivu jako PDF
   (nacr.cz, hledej „Soupis poddaných podle víry“ + kraj). Fulltext v PDF, příjmení často bez diakritiky / s jinou ortografií
   (Šaršoun → „Šaroun“, dlouhé ſ jako f). Ves je v rámci panství; poznamenej si stránku edice.
+- **Listiny do 18. století (Monasterium.net)** – výtahy, často i snímky: zrušené kláštery a Koruna (Národní archiv),
+  SOA Plzeň, SOA Třeboň, MZA. Nejstarší zmínky, zástavy a prodeje vsi, hlavně když **patřila klášteru**; dům v nich nebývá.
+  Claude hledá jen přes WebSearch s `allowed_domains: ["monasterium.net"]` (obec + klášter nebo panství + „listina“, česky,
+  německy i dřívějším jménem). Hledání na webu samotném (`/mom/search`) robots.txt zakazuje a web ověřuje prohlížeč:
+  konkrétní příjmení tam zadá uživatel, vyhledávač osoby většinou nenajde. Shrnutí
+  vyhledávače plete roky: rok a znění ověř na stránce listiny (otevře ji uživatel). Cituj archiv, fond, číslo a adresu
+  listiny (`…/charter`), ne hledání; výtah je `lit`, `doc` až po přečtení snímku.
 - **Berní rula 1654** – jen hospodáři s půdou. `tools/bernirula.py` prohledá text edice v Krameriu Národní knihovny a vrátí
   krátké úryvky (stránky samotné jen v knihovně nebo přes DNNT):
   - `obec "<Obec>" [filtr]` – hospodáři vsi z generálního rejstříku, u každého svazek a strana edice („Pl II 417“).
