@@ -28,6 +28,8 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | mosladil (vlastní) | `narp.py`: hláška u id fondů ze staré adresy portal.nacr.cz, jak fond najít znovu (novou adresu už má i originál) |
 | mosladil (vlastní) | verze forku `+mos.N` ve `verze.py`, u forku v gitu rada k aktualizaci přes `git merge upstream/master` |
 | [ivo-studensky/dejiny-domu-skill](https://github.com/ivo-studensky/dejiny-domu-skill/tree/vylepseni-z-praxe) (větev `vylepseni-z-praxe`, MIT) | otisky 1 : 1000 na Moravě v `cuzk_archiv.py rady`, století bez roku na časové ose ve své době (navíc totéž v seznamech pramenů, `dateKey` v `data.js`), štítek „tehdy“ jen u dvojic fotek, prázdné Otevřené otázky se skryjí, návody k městským domům a moravským archivům. Zatím nepřevzato: `jen_hlavni_dum`, stránka Staré knihy, kniha v PDF, pomalé čtení archivů v prohlížeči (kříží se s naším pravidlem pro Porta fontium) |
+| [mosladil/rodokmen-skill](https://github.com/mosladil/rodokmen-skill) (MIT; `mapa_svazku.py` od miloslavPansky) | `precteno.py`, `mapa_svazku.py`, `folio.py` a `bernirula.py`. Upraveno: `precteno.py` pozná knihu v deníku i podle jména („Lhota 17“, „K 12“, kronika podle let) |
+| mosladil (vlastní) | `hroby.py` bere jen vrstvy s číslem hrobu (dřív i dopravní značky), `valecne_hroby.py padli --obec` vypíše zvlášť vojáky, u kterých evidence obec nemá |
 
 ## V čem se fork liší od originálu
 
