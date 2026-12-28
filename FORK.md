@@ -27,6 +27,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | mosladil (vlastní) | lehčí stránky: prameny domu od 13 zápisů sbalené po druzích, přepisy v seznamu Prameny jen na stránce zápisu |
 | mosladil (vlastní) | `narp.py`: hláška u id fondů ze staré adresy portal.nacr.cz, jak fond najít znovu (novou adresu už má i originál) |
 | mosladil (vlastní) | verze forku `+mos.N` ve `verze.py`, u forku v gitu rada k aktualizaci přes `git merge upstream/master` |
+| [ivo-studensky/dejiny-domu-skill](https://github.com/ivo-studensky/dejiny-domu-skill/tree/vylepseni-z-praxe) (větev `vylepseni-z-praxe`, MIT) | otisky 1 : 1000 na Moravě v `cuzk_archiv.py rady`, století bez roku na časové ose ve své době (navíc totéž v seznamech pramenů, `dateKey` v `data.js`), štítek „tehdy“ jen u dvojic fotek, prázdné Otevřené otázky se skryjí, návody k městským domům a moravským archivům. Zatím nepřevzato: `jen_hlavni_dum`, stránka Staré knihy, kniha v PDF, pomalé čtení archivů v prohlížeči (kříží se s naším pravidlem pro Porta fontium) |
 
 ## V čem se fork liší od originálu
 
@@ -40,6 +41,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.22.0+mos.13 | 28. 12. 2026 | sloučený vývoj originálu (do `78f565f`): pozemkový katastr je čitelný, bere se z jedné mapy. Od ivo-studensky: „16. století“ se řadí do své doby, otisky 1 : 1000 na Moravě, štítek „tehdy“ jen u dvojic fotek, návody k městským domům |
 | 0.22.0+mos.8 | 25. 12. 2026 | `domy.py` → `OBEC["podoby_jmena"]`: tabulka na stránce obce, jak se jméno obce v různých letech psalo, s prameny |
 | 0.22.0+mos.8 | 26. 12. 2026 | `reference/prameny.md`: sčítání, ke kterému chybějí archy domů, může mít aspoň přehled obce po číslech domů (lidé, zaměstnání, dobytek) |
 | 0.22.0+mos.8 | 26. 12. 2026 | nasazení na Cloudflare za heslem, 3D model městské čtvrti, porovnání tehdy a dnes jako doplněk. Dosavadní modely vypadají stejně |
