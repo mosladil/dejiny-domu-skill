@@ -115,15 +115,22 @@ def padli(prijmeni, jmeno=None, obec=None):
     limit = DETAILU_PADLYCH_OBEC if obec else DETAILU_PADLYCH
     print(f"Padlí „{' '.join(filter(None, [jmeno, prijmeni]))}“: {celkem}"
           + (f" (detail jen u prvních {limit} – zúži jménem)" if celkem > limit else ""))
-    jinde = 0
+    jinde, bez_obce = 0, []
     for o in lide[:limit]:
         d = pole(otevri(f"{B}/FallenPeople/Detail/{o['ICP']}"))
-        if obec and not any(zminuje_obec(d.get(k, ""), obec) for k in ("Místo narození", "Obec (Rakousko-Uhersko)")):
-            jinde += 1
+        mista = [d[k] for k in ("Místo narození", "Obec (Rakousko-Uhersko)") if d.get(k)]
+        if obec and not any(zminuje_obec(m, obec) for m in mista):
+            if mista:
+                jinde += 1
+            else:
+                bez_obce.append(f"  IČP {o['ICP']} | {o['FirstName']} {o['Surname']} | * {o['BirthYear'] or '?'}")
             continue
         print(vypis_padleho(o, d))
     if jinde:
-        print(f"\nVynecháno {jinde} s jinou nebo neznámou obcí než „{obec}“ (obec bývá německy: zkus i německý tvar).")
+        print(f"\nVynecháno {jinde} s jinou obcí než „{obec}“ (obec bývá německy: zkus i německý tvar).")
+    if bez_obce:
+        print(f"\nBez obce v evidenci, může to být on (ověř věkem a útvarem): {len(bez_obce)}")
+        print("\n".join(bez_obce))
     print(f"\nCitace: {CITACE}, Evidence padlých, IČP <číslo>; pramen podle řádku „Prameny“.")
 
 

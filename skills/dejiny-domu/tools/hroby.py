@@ -54,9 +54,13 @@ def projekt_z_aliasu(alias):
 
 
 def vrstvy_hrobu(projekt):
-    """Vrstvy hrobů s podřízenou tabulkou zemřelých: (vrstva, ID tabulky zemřelých)."""
+    """Vrstvy hrobů s podřízenou tabulkou zemřelých: (vrstva, ID tabulky zemřelých). Podřízenou tabulku mají
+    i jiné vrstvy pasportu obce (dopravní značky), hroby se poznají podle čísla hrobu."""
     for v in projekt["layers"]["items"]:
-        for sl in v.get("attributes") or []:
+        sloupce = v.get("attributes") or []
+        if not any(sl.get("name") == "cislo_hrob" for sl in sloupce):
+            continue
+        for sl in sloupce:
             if sl.get("type") == "children" and v.get("public"):
                 yield v, sl["children"]["childId"]
 

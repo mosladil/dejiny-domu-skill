@@ -117,13 +117,16 @@ class FiltrTest(unittest.TestCase):
 
     def test_padli_podle_obce(self):
         lide = [{"ICP": 1, "FirstName": "Václav", "Surname": "Žemlička", "BirthYear": "1885"},
-                {"ICP": 2, "FirstName": "Václav", "Surname": "Žemlička", "BirthYear": "1890"}]
-        self.server({"FallenPeople/Select": json.dumps({"Total": 2, "Data": lide}),
+                {"ICP": 2, "FirstName": "Václav", "Surname": "Žemlička", "BirthYear": "1890"},
+                {"ICP": 3, "FirstName": "Jan", "Surname": "Žemlička", "BirthYear": None}]
+        self.server({"FallenPeople/Select": json.dumps({"Total": 3, "Data": lide}), "Detail/3": "<div></div>",
                      "Detail/1": PADLY, "Detail/2": '<div><label>Obec (Rakousko-Uhersko)</label><input value="Wien" /></div>'})
         out = self.vystup(valecne_hroby.padli, "Žemlička", None, "Obora")
         self.assertIn("IČP 1 |", out)
         self.assertNotIn("IČP 2 |", out)
-        self.assertIn("Vynecháno 1", out)
+        self.assertIn("Vynecháno 1 s jinou obcí", out)
+        self.assertIn("Bez obce v evidenci", out)   # neznámá obec není jiná obec
+        self.assertIn("IČP 3 | Jan Žemlička | * ?", out)
 
 
 if __name__ == "__main__":
