@@ -106,12 +106,13 @@ class PodminkyTest(unittest.TestCase):
         self.data("svazky.json", {})
         self.data("zaznamy.json", [{"klic": "a", "svazek": "s", "odkaz": "https://www.mza.cz/actapublica/matrika/detail/1"}])
         self.assertEqual(podminky.posoud_obrazek(self.tmp, "a")[0], "souhlas")
-        self.data("zaznamy.json", [{"klic": "a", "svazek": "s", "odkaz": "https://www.mza.cz/actapublica/matrika/detail/1",
-                                    "souhlas": "MZA, 1. 1. 2027"}])
         p = os.path.join(self.tmp, "data", "zaznamy.json")
+        pred = os.path.getsize(p)
+        self.data("zaznamy.json", [{"klic": "b", "svazek": "s", "odkaz": "https://www.mza.cz/actapublica/matrika/detail/1"}])
+        self.assertEqual(os.path.getsize(p), pred)   # stejná délka: změnu pozná jen podle času a inode
         st = os.stat(p)
         os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns + 10**9))
-        self.assertEqual(podminky.posoud_obrazek(self.tmp, "a")[0], "ok")
+        self.assertEqual(podminky.posoud_obrazek(self.tmp, "a")[0], "pozor")   # zápis „a“ už v datech není
 
     def test_odkaz_bez_hostitele(self):   # #25: odkaz na stránku vlastního webu shodil export i kontrolu
         for adresa in ("/obec/", "//", "//obec/", "https://", " /zdroj/x/ "):
