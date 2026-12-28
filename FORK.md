@@ -43,6 +43,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.22.0+mos.14 | 28. 12. 2026 | nástroje z rodokmenu: Berní rula (`bernirula.py`), co je z knihy přečtené (`precteno.py`), mapa svazku a přepočet folia na snímek. Hřbitovní pasporty už neukazují dopravní značky, padlí bez obce se vypíšou zvlášť |
 | 0.22.0+mos.13 | 28. 12. 2026 | sloučený vývoj originálu (do `78f565f`): pozemkový katastr je čitelný, bere se z jedné mapy. Od ivo-studensky: „16. století“ se řadí do své doby, otisky 1 : 1000 na Moravě, štítek „tehdy“ jen u dvojic fotek, návody k městským domům |
 | 0.22.0+mos.8 | 25. 12. 2026 | `domy.py` → `OBEC["podoby_jmena"]`: tabulka na stránce obce, jak se jméno obce v různých letech psalo, s prameny |
 | 0.22.0+mos.8 | 26. 12. 2026 | `reference/prameny.md`: sčítání, ke kterému chybějí archy domů, může mít aspoň přehled obce po číslech domů (lidé, zaměstnání, dobytek) |
