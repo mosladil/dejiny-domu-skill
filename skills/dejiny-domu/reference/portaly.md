@@ -1101,7 +1101,12 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
 - **Soupis poddaných podle víry 1651** – celé rodiny s věkem, po krajích; edice Národního archivu jako PDF
   (nacr.cz, hledej „Soupis poddaných podle víry“ + kraj). Fulltext v PDF, příjmení často bez diakritiky / s jinou ortografií
   (Šaršoun → „Šaroun“, dlouhé ſ jako f). Ves je v rámci panství; poznamenej si stránku edice.
-- **Berní rula 1654** – jen hospodáři s půdou; edice a rejstříky v knihovnách (Kramerius/DNNT).
+- **Berní rula 1654** – jen hospodáři s půdou. `tools/bernirula.py` prohledá text edice v Krameriu Národní knihovny a vrátí
+  krátké úryvky (stránky samotné jen v knihovně nebo přes DNNT):
+  - `obec "<Obec>" [filtr]` – hospodáři vsi z generálního rejstříku, u každého svazek a strana edice („Pl II 417“).
+    Stejnojmenné vsi rozliší filtr: číslo strany nebo panství. Úryvek uprostřed řádku uřízne jméno, doplní ho `kontext`.
+  - `hledej '<výraz>' [svazek]` – slovo, `"fráze"`, `Novák*`, `Nowak~1`; `svazky` vypíše zkratky.
+  - Text je z OCR (l čte jako i): zkus víc podob jména, nula není důkaz. Zapisuj jako `lit`, strany ověř v edici.
 - **Gruntovní (pozemkové) knihy** – převody domů z otce na syna; online jen část (SOA Plzeň téměř vše, SOA Praha část,
   ostatní spíš badatelna). Fond „Velkostatek <panství>“.
 - **Mapy stabilního katastru (1824–43)** – kde stál dům s číslem popisným: Archiv ČÚZK (ags.cuzk.gov.cz/archiv,
