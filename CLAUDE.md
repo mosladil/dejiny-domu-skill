@@ -3,6 +3,10 @@
 Tohle je fork: každou změnu proti originálu zapiš do `FORK.md` (postup tam) a zvyš verzi `+mos.N`.
 **Proč:** při sloučení nové verze originálu je pak jasné, co je naše a co se má zachovat.
 
+README je rozcestník. Nová funkce = jeden řádek v jeho přehledu a jeden oddíl v souboru skupiny v `docs/funkce/` (k čemu je,
+obrázek `docs/fork_*.jpg` z ukázky, Na webu, Řekněte asistentovi, Potřebuje). Hlídá to `tests/test_readme.py`.
+**Proč:** README jinak s každou funkcí roste a přehled se v něm ztratí.
+
 ## Commity
 
 Conventional Commits, popis česky:

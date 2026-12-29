@@ -93,7 +93,7 @@ git fetch --all
 git merge upstream/master        # nová verze originálu
 ```
 
-README popisuje jen změny forku. Při konfliktu v něm nech naši verzi (`git checkout --ours README.md`), text originálu
+README je rozcestník a popisuje jen změny forku, podrobnosti jsou v `docs/funkce/`. Při konfliktu v něm nech naši verzi (`git checkout --ours README.md`), text originálu
 do něj nevracej.
 
 Po sloučení zvyš verzi (např. `0.20.0+mos.1`) na třech místech: `skills/dejiny-domu/VERZE`,
