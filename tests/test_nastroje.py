@@ -1663,14 +1663,14 @@ c.spojena({vrstva!r}, (0, 0, 1, 1), 100)
         return r.stdout.splitlines()
 
     def test_pk_vezme_prvni_mozaiku_s_kresbou(self):
-        self.assertEqual(self.stazene_vrstvy("pk", ["show:12", "show:8"]), ["archiv_spojene_pk show:12"])
-        self.assertEqual(self.stazene_vrstvy("pk", ["show:8"]), ["archiv_spojene_pk show:12", "archiv_spojene_pk show:8"])
+        self.assertEqual(self.stazene_vrstvy("pk", ["show:15", "show:11"]), ["archiv_spojene_pk show:15"])
+        self.assertEqual(self.stazene_vrstvy("pk", ["show:11"]), ["archiv_spojene_pk show:15", "archiv_spojene_pk show:11"])
 
     def test_pk_bez_kresby_uprostred_vezme_vsechny_mozaiky_bez_gpp(self):
-        self.assertEqual(self.stazene_vrstvy("pk", [])[-1], "archiv_spojene_pk show:12,8,4")
+        self.assertEqual(self.stazene_vrstvy("pk", [])[-1], "archiv_spojene_pk show:15,11,7")
 
     def test_gpp_a_ostatni_vrstvy_jednim_dotazem(self):
-        self.assertEqual(self.stazene_vrstvy("gpp", []), ["archiv_spojene_pk show:0"])
+        self.assertEqual(self.stazene_vrstvy("gpp", []), ["archiv_spojene_pk show:3"])
         self.assertEqual(self.stazene_vrstvy("originalni_mapy", []), ["archiv_spojene_originalni_mapy None"])
 
 

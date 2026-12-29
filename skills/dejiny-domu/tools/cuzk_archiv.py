@@ -269,8 +269,9 @@ def obalka(bbox):
 
 
 # Služba spojene_pk kreslí všechny mozaiky přes sebe a výsledek je nečitelný, proto se každá stahuje zvlášť.
-MOZAIKY_PK = ("12", "8", "4")   # pk_c, pk_a, pk; pk_c první: pk_a v sobě někde má i pozdější zákresy přes starší stav
-MOZAIKA_GPP = "0"               # jiná mapa téhož místa
+# Berou se jen podvrstvy Image: celá mozaika kreslí i hranice listů a ty by u prázdné mozaiky vypadaly jako kresba mapy.
+MOZAIKY_PK = ("15", "11", "7")   # pk_c, pk_a, pk; pk_c první: pk_a v sobě někde má i pozdější zákresy přes starší stav
+MOZAIKA_GPP = "3"                # jiná mapa téhož místa
 MIN_KRESBY = .005   # podíl tmavších pixelů uprostřed výřezu, od kterého mozaika místo pokrývá
 
 
