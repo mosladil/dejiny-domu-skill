@@ -47,7 +47,11 @@ do archivu kniha půjde až 2035. Dotaz na úřad zapiš do `archivni_dotazy.md`
    Velké fary mají rejstříky i jako **samostatné svazky** (např. rejstřík oddaných přes 300 let) – hledej je nejdřív.
    **Když matrika chybí** (není online nebo se nedochovala), zkus rejstřík – bývá vedený zvlášť a přežil i tam, kde kniha
    ne. Zápis v rejstříku dokládá datum, místo a otce; zapiš ho jako `prob` (opis, ne originál) a matriku zkus později.
-4. **Bez indexu: listuj chronologicky.** Odhadni pozici podle let na prvních a posledních snímcích svazku (půlení intervalu).
+4. **Bez indexu: nečti snímek po snímku, půl interval.** Je-li kniha řazená po obcích, hledej uvnitř oddílu své obce.
+   Snímek odhadni ze dvou známých bodů rok ↔ snímek (první a poslední snímek knihy nebo oddílu): je-li 1750 na snímku 10 a 1780 na snímku 100, čekej 1760 kolem snímku 40.
+   Přečti rok, přidej ho k bodům a odhad zpřesni; nepřibližuje-li se, otevři prostřední snímek zbylého úseku (200 snímků
+   = nejvýš 8 stažení). Zápisy nejdou přesně po sobě: kolem nalezeného místa přečti ještě 3 snímky na obě strany. Neznáš-li
+   rok, najdi půlením začátek a konec možného období a to projdi celé. **Samotné půlení nedokazuje, že zápis v knize není.**
    Staré knihy svázané z **ročních výtahů** (Extractus, Consignatio, 18. stol.) nemusí jít po sobě a ročníky chybí;
    rok bývá jen v nadpisu výtahu. Než napíšeš „zápis tam není“, ověř hlavičky ročníků.
    **Nejisté datum** (číslice z pozdější poznámky): nejdřív projdi všechny možné roky v domovské farnosti, teprve pak

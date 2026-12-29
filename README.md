@@ -116,6 +116,8 @@ Návod je v [`model3d/README.md`](skills/dejiny-domu/model3d/README.md).
 
 - **Nástroje k pramenům:** `bernirula.py` vypíše hospodáře vsi z roku 1654, `precteno.py` řekne, co už je z knihy přečtené,
   `mapa_svazku.py` a `folio.py` odhadnou snímek podle roku nebo čísla listu.
+- **Knihy bez rejstříku:** asistent hledá správný rok půlením, ne snímek po snímku.
+- **Staré listiny:** návod, jak na Monasterium.net najít nejstarší listiny o vsi, hlavně když patřila klášteru.
 - **Nasazení na Cloudflare** na vlastní doménu za heslem (`skills/dejiny-domu/nasazeni_cloudflare/`).
 - **Porta fontium:** nástroj smí stahovat pro soukromé nevýdělečné bádání, jen čtené snímky a jeden požadavek za 10 s.
   Zveřejnit obrázky jde dál jen se souhlasem archivu.
