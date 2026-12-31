@@ -1,0 +1,9 @@
+---
+// Tlačítko „Ukázat dům ve 3D“ na stránce každého domu, který je v modelu. Zkopírujte do web/src/doplnky/.
+// Čísla domů bere z public/model/stranka.json (model3d/sestav.py --web).
+import fs from 'node:fs';
+const { misto, dum } = Astro.props;
+const f = 'public/model/stranka.json';
+const cp = misto === 'dum' && dum && fs.existsSync(f) && JSON.parse(fs.readFileSync(f, 'utf-8')).cisla?.includes(String(dum.cp)) ? dum.cp : null;
+---
+{cp && <p id="model-3d"><a class="btn" href={`/model/#cp=${cp}`}>Ukázat dům ve 3D →</a></p>}

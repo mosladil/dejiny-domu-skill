@@ -113,6 +113,17 @@ function dopln(d, vyska) {
 export const rohy = (d) => [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([p, q]) => [0, 1].map((i) => d.c[i] + d.u[i] * p * d.L / 2 + d.v[i] * q * d.W / 2));
 export async function obrazek(url) { const t = await new TextureLoader().loadAsync(url); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; }
 
+// Zvýraznění kopců (V.prevyseni, třeba 2.5): zvedne terén a všechno, co na něm stojí. Výšky domů a stromů nemění. Volat jednou před stavbou.
+export function prevys(V) {
+  const f = V.prevyseni ?? 1; if (f === 1) return;
+  V.teren.cm = V.teren.cm.map((v) => v * f);
+  for (const b of V.stavby) for (const d of b.dily) for (const k of ['zmin', 'zmax', 'zc']) if (d[k] !== undefined) d[k] *= f;
+  for (const s of V.stromy ?? []) s[2] *= f;
+  for (const p of [...(V.ploty ?? []).flat(), ...(V.krizky ?? []), ...(V.misto ? [V.misto.p] : []), ...[V.pohledy, V.fotky].flatMap((q) => Object.values(q ?? {}).map((p) => p.c))]) p[2] *= f;
+  for (const r of V.rybniky ?? []) r.h *= f;
+  if (V.socha) V.socha.z *= f;
+}
+
 export async function postavVes(V) {
   const G = new Group(), { n, krok: K, sirka: D } = V.teren, H = V.teren.cm.map((v) => v / 100);
   // výška terénu na stejných trojúhelnících, jaké se kreslí; mimo model -20

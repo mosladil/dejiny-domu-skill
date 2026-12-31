@@ -1,10 +1,11 @@
 // Prohlížeč modelu vsi. Data jsou v window.VES (ves_data.js, vyrobí sestav.py), velké obrázky vrstev se načtou až na kliknutí.
 import { AmbientLight, DirectionalLight, HemisphereLight, MathUtils, PCFShadowMap, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { ovladani } from './ovladani.js';
-import { obrazek, postavVes, rohy } from './model.js';
+import { obrazek, postavVes, prevys, rohy } from './model.js';
 import { namaluj } from './namaluj.js';
 
 const P = window.VES, RAD = Math.PI / 180;
+prevys(P);
 const el = (id) => document.getElementById(id), uzel = (t, trida, text) => { const d = document.createElement(t); if (trida) d.className = trida; if (text !== undefined) d.textContent = text; return d; };
 const plocha = el('plocha'), popisky = el('popisky'), stav = el('stav'), karta = el('karta');
 const v3 = (p, z = 0) => new Vector3(p[0], p[2] + z, -p[1]);            // data: x východ, y sever, z výška -> three.js
@@ -94,7 +95,7 @@ function ukazDomy(cisla, hned) {
   const q = !karta.hidden && karta.offsetWidth > plocha.clientWidth * .7 ? karta.offsetHeight / 2 / plocha.clientHeight * sir * d / Math.sin(e * RAD) : 0;
   let_({ c: [c[0] + Math.sin(a) * q, c[1] + Math.cos(a) * q, model.vyska(c[0], -c[1])], a: 165, e, d, s: S }, hned); odznac(); return true;
 }
-const zAdresy = (hned) => { const q = /^#cp=([\w,]+)$/.exec(decodeURIComponent(location.hash)); return !!q && ukazDomy(q[1].split(','), hned); };
+const zAdresy = (hned) => { const q = /^#cp=([\w,]+)$/.exec(decodeURIComponent(location.hash)); return !!q && ukazDomy(P.skupiny?.[q[1]]?.cp.map(String) ?? q[1].split(','), hned); };
 addEventListener('hashchange', () => model && zAdresy());
 
 // ---------- vrstvy: ves v daném roce / stará mapa / dnešek
@@ -159,7 +160,7 @@ function kartaDomu(s) {
   if (!s.jiste) radky.push(['Číslo domu je nejisté.']);
   if (P.dnes) { const n = dnesNa(s); radky.push([n.length ? `Dnes na tomto místě stojí ${n.slice(0, 2).map((q) => dnesJmeno(q.b)).join(' a ')}. Jestli jde o tutéž stavbu, z mapy nepoznáme.` : 'Dnes na tomto místě žádná budova nestojí.']); }
   const info = P.domy?.[s.cp]; if (info?.text) radky.unshift([info.text]);
-  radky.push([P.karta ?? 'Z mapy je půdorys a materiál. Účel stavby, výška a střecha jsou odhad.', 'tise']); ukazKartu(`Číslo ${s.cp}`, radky, info?.odkaz); kresli();
+  radky.push([P.karta ?? 'Z mapy je půdorys a materiál. Účel stavby, výška a střecha jsou odhad.', 'tise']); ukazKartu(`Číslo ${s.cp}${info?.jmeno ? ` – ${info.jmeno}` : ''}`, radky, info?.odkaz); kresli();
 }
 addEventListener('keydown', (e) => { if (e.key === 'Escape') zavri(); });
 

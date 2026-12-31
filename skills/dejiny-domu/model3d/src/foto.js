@@ -1,9 +1,9 @@
 // Obrázky z prohlížeče: průměr mnoha vykreslení, slunce se lehce chvěje a obloha svítí pokaždé odjinud -> měkké stíny.
 import { DirectionalLight, FloatType, HemisphereLight, Mesh, NearestFilter, OrthographicCamera, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector3, WebGLRenderer, WebGLRenderTarget } from 'three';
-import { postavVes } from './model.js';
+import { postavVes, prevys } from './model.js';
 const r = new WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true }); document.body.append(r.domElement);
 r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap;
-const V = window.VES, sc = new Scene(), rad = Math.PI / 180;
+const V = window.VES, sc = new Scene(), rad = Math.PI / 180; prevys(V);
 const svetlo = (barva, i) => { const l = new DirectionalLight(barva, i); l.castShadow = true; Object.assign(l.shadow.camera, { left: -500, right: 500, top: 500, bottom: -500, near: 50, far: 1700 }); l.shadow.mapSize.set(8192, 8192); l.shadow.bias = -.0004; l.shadow.normalBias = .2; sc.add(l); return l; };
 const slunce = svetlo(0xfff0da, 2.75), nebe = svetlo(0xe9f0fa, 3.5); sc.add(new HemisphereLight(0x000000, 0xd8c9a6, .9));
 const smer = (az, e, d = 800) => new Vector3(Math.sin(az) * Math.cos(e), Math.sin(e), -Math.cos(az) * Math.cos(e)).multiplyScalar(d);

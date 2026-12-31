@@ -35,7 +35,9 @@ mapou a dneškem, posuvníkem se vrstvy prolnou. Kliknutí na dům nebo na jeho 
 
 *Obrázky jsou z ukázky Vzorov. Ves, domy i mapa jsou vymyšlené.*
 
-- **Na webu:** samostatná stránka, odkaz na ni se přidá k obci nebo k domu.
+U rovinaté vsi jde zvýraznit kopce, stránka pak sama řekne, kolikrát a jaký je skutečný rozdíl výšek.
+
+- **Na webu:** stránka Ves ve 3D s menu jako všude jinde, z domů na ni vede tlačítko.
 - **Řekněte asistentovi:** „Udělej 3D model naší vsi.“
 - **Potřebuje:** půdorysy a čísla domů. Asistent je připraví z map a vy je potvrdíte, to je hlavní práce. Blender není potřeba.
   Návod: [`model3d/README.md`](../../skills/dejiny-domu/model3d/README.md).

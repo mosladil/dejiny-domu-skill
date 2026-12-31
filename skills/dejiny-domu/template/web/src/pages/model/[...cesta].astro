@@ -1,0 +1,83 @@
+---
+// Ves ve 3D (/model/). Stránka vznikne, jen když projekt model má: data a prohlížeč dá do public/model/ model3d/sestav.py --web.
+import fs from 'node:fs';
+import Base from '../../layouts/Base.astro';
+export function getStaticPaths() {
+  const f = 'public/model/stranka.json';
+  return fs.existsSync(f) ? [{ params: { cesta: undefined }, props: { s: JSON.parse(fs.readFileSync(f, 'utf-8')) } }] : [];
+}
+const { s } = Astro.props;
+---
+<Base title="Ves ve 3D">
+<div class="m3d">
+<div class="m3d-hlava">
+<h1>{s.nazev}</h1>
+<p>{s.uvod}</p>
+</div>
+<div class="scena">
+<canvas id="plocha" tabindex="0" aria-label={`Trojrozměrný model: ${s.nazev}`}></canvas>
+<div id="popisky" aria-hidden="true"></div>
+<div id="krajina" hidden>
+<div id="vrstvy" role="group" aria-label="Co ukázat"></div>
+<div id="prolnuti" hidden><label><span id="podilod"></span><input id="podil" type="range" min="0" max="100" value="0" aria-label="Prolnutí"><span>vše</span></label><p id="vrstvatext"></p></div>
+</div>
+<div id="karta" role="status" hidden></div>
+<div id="stav" role="status">Načítám model…</div>
+</div>
+<div class="ovl" role="group" aria-label="Ovládání modelu"><div id="pohledy"></div><div id="volby"></div></div>
+<details>
+<summary>Co je z mapy a co je domyšlené</summary>
+{s.vysvetleni.map((t) => <p>{t}</p>)}
+</details>
+</div>
+<script is:inline src="/model/ves_data.js" defer></script>
+<script is:inline src="/model/prohlizec.js" defer></script>
+</Base>
+<style is:global>
+main:has(.m3d) { max-width: none; padding: 0; }
+.m3d { --papir: #f3ecdf; --inkoust: #3d3226; --tise: #6d5d4a; --cara: #cdbfa6; --karta: #fbf7eee8; --nase: #a4511f; color: var(--inkoust); }
+.m3d-hlava { padding: 12px 20px 10px; }
+.m3d-hlava h1 { font-size: 1.7rem; margin: 0; }
+.m3d-hlava p { margin: 3px 0 0; color: var(--tise); font-size: .95rem; }
+.m3d .scena { position: relative; height: calc(100dvh - 235px); min-height: 380px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #f8f2e6, #eadfcb); }
+.m3d canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.m3d canvas:active {cursor:grabbing}
+.m3d canvas:focus-visible, .m3d button:focus-visible, .m3d summary:focus-visible {outline:3px solid var(--nase);outline-offset:-3px}
+.m3d #popisky {position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.m3d .cislo {position:absolute;left:0;top:0;visibility:hidden;min-width:24px;padding:1px 6px;text-align:center;font-size:.8rem;font-weight:600;line-height:1.35;background:var(--karta);border:1px solid var(--cara);border-radius:4px;white-space:nowrap}
+.m3d .cislo.nase {background:var(--nase);border-color:var(--nase);color:#fff}
+.m3d .cislo.vybrane {background:#fff6e8;border-color:var(--nase);color:#7c3a12}
+.m3d .cislo.nase.vybrane {background:var(--nase);color:#fff}
+.m3d .cislo.misto {white-space:normal;width:178px;padding:3px 8px;border-color:var(--nase);color:#7c3a12}
+.m3d #stav {position:absolute;inset:auto 0 45% 0;margin:auto;width:max-content;max-width:86%;padding:8px 14px;background:var(--karta);border:1px solid var(--cara);border-radius:6px;text-align:center}
+.m3d #stav[hidden] {display:none}
+.bez-modelu .m3d .scena {background:url(/model/ves_celek.jpg) center/cover}
+.bez-modelu .m3d canvas, .bez-modelu .m3d #popisky {display:none}
+.bez-modelu .m3d #stav {inset:auto 0 12px 0}
+.m3d .ovl {display:flex;flex-wrap:wrap;gap:8px 28px;padding:10px 20px;border-top:1px solid var(--cara)}
+.m3d .ovl div {display:flex;flex-wrap:wrap;gap:8px}
+.m3d button {font:inherit;font-size:.95rem;min-height:44px;padding:8px 14px;color:var(--inkoust);background:#fbf7ee;border:1px solid var(--cara);border-radius:6px;cursor:pointer;touch-action:manipulation}
+.m3d button:hover {border-color:var(--tise)}
+.m3d button[aria-pressed=true] {background:var(--inkoust);border-color:var(--inkoust);color:#fbf7ee}
+.m3d details {padding:0 20px 10px;color:var(--tise);font-size:.88rem}
+.m3d summary {cursor:pointer;padding:6px 0;width:max-content;max-width:100%}
+.m3d details p {margin:0 0 6px;max-width:80ch}
+@media(max-width:600px){.m3d .ovl {padding:8px 14px;gap:8px} .m3d .ovl div {display:grid;grid-template-columns:1fr 1fr;width:100%} .m3d button {padding:6px 8px;font-size:.9rem} .m3d details {padding:0 14px 6px;max-height:40dvh;overflow:auto} }
+.m3d [hidden] {display:none!important}
+.m3d #krajina {position:absolute;left:14px;top:12px;max-width:min(330px,calc(100% - 28px))}
+.m3d #vrstvy {display:flex;width:max-content;max-width:100%;border:1px solid var(--cara);border-radius:6px;overflow:hidden;background:#fbf7ee}
+.m3d #vrstvy button {border:0;border-radius:0;border-left:1px solid var(--cara)}
+.m3d #vrstvy button:first-child {border-left:0}
+.m3d #prolnuti {margin-top:8px;padding:6px 12px 8px;background:var(--karta);border:1px solid var(--cara);border-radius:6px;font-size:.85rem}
+.m3d #prolnuti label {display:flex;align-items:center;gap:10px}
+.m3d #prolnuti input {flex:1;min-width:0;height:32px;accent-color:var(--nase)}
+.m3d #prolnuti p {margin:0;color:var(--tise)}
+.m3d #karta {position:absolute;right:14px;top:12px;width:min(320px,calc(100% - 28px));padding:12px 16px;background:#fbf7eef5;border:1px solid var(--cara);border-radius:6px;font-size:.95rem}
+.m3d #karta h2 {font:600 1.15rem/1.25 Georgia,"Times New Roman",serif;margin:0 40px 6px 0}
+.m3d #karta p {margin:0 0 6px}
+.m3d #karta .tise {color:var(--tise);font-size:.85rem}
+.m3d #karta a {color:var(--nase)}
+.m3d #karta .zavrit {position:absolute;right:4px;top:4px;width:44px;padding:0;border:0;background:none;font-size:1.4rem;line-height:1}
+@media(max-width:600px){.m3d #karta {top:auto;bottom:10px;right:10px;width:calc(100% - 20px);font-size:.9rem} .m3d #krajina {left:10px;top:10px;max-width:calc(100% - 20px)} }
+@media (max-width: 600px) { .m3d-hlava { padding: 10px 14px 6px; } .m3d-hlava h1 { font-size: 1.3rem; } .m3d .scena { height: calc(100dvh - 300px); } }
+</style>
