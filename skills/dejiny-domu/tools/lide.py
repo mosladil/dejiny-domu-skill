@@ -452,7 +452,8 @@ def pridej(site, data_dir, domy_py=None):
     nast = cfg.get("lide") if isinstance(cfg.get("lide"), dict) else {}
     pocty, zijici = nacti(data_dir, "pocty"), nast.get("zijici") is True
     hlavni = str(cfg.get("hlavni_dum") or "")
-    domy = {d for p in lide.values() for d in domy_cloveka(p)} if nast.get("podle_domu") is True else set()
+    pd = nast.get("podle_domu")   # True = každý dům s dost lidmi; seznam čísel = jen tyhle domy
+    domy = {str(d) for d in pd} if isinstance(pd, list) else {d for p in lide.values() for d in domy_cloveka(p)} if pd is True else set()
     # po domech: první je hlavní dům (adresa /statistiky/), další /statistiky/<slug>/; dům s málo lidmi stránku nemá
     po_domech = [(d, v) for d in sorted(domy, key=lambda d: (d != hlavni, d)) if (v := spocti(lide, pocty, zijici=zijici, dum=d))]
     vysledky = po_domech or [(None, v) for v in [spocti(lide, pocty, zijici=zijici)] if v]

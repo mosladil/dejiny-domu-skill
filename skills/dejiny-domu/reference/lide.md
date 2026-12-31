@@ -49,6 +49,7 @@ ke kartě v `domy.py` `osoba="<id>"`. Kdo může žít a `zijici` není zapnuté
   ne co je v grafu vidět. Bez něj stránka ukáže jen čísla a krátké věty, které si složí sama.
 - `podle_domu`: `true` = každý dům má vlastní Jména a Statistiky (`/statistiky/` je `hlavni_dum`, další
   `/statistiky/<slug>/`, nahoře přepínač). Výklad k dalším domům: `poznamky_domu: {"<klíč domu>": {"matky": "…"}}`.
+  Seznam čísel (`["12", "7"]`) = vlastní stránky jen pro tyhle domy, ostatní se nepočítají (web s víc domy, kde je hlavní jeden).
   Bez něj se domy počítají dohromady.
 - `zijici`: `true` = počítat i lidi, kteří mohou žít (bez úmrtí a narození nebo doložení v posledních 110 letech). Jen na
   neveřejný web a na přání uživatele (`soukromi.md`). Bez něj se vynechají a stránka řekne kolik.

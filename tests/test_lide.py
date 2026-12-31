@@ -139,6 +139,10 @@ class NaWebu(Projekt):
         self.assertEqual((s["lide"]["dum"], s["lide"]["cisla"]["narozeni"], s["lide"]["poznamky"]), ("12", 6, {"matky": "A"}))
         self.assertEqual([(v["dum"], v["cisla"]["narozeni"], v["poznamky"]) for v in s["lide_domy"]], [("7", 6, {"matky": "B"})])
 
+        self.pis("web.json", {"nazev": "x", "hlavni_dum": "12", "lide": {"podle_domu": ["12"]}})
+        s = self.site()   # jen vybrané domy
+        self.assertEqual((s["lide"]["dum"], s["lide"]["cisla"]["narozeni"], s.get("lide_domy") or []), ("12", 6, []))
+
     def test_zapis_a_kontrola(self):
         self.pis("domy.py", DOMY.replace(', r=["lhota_scitani_cp12_1890"]', ""))
         p = self.nastroj("zapis.py", "lide", "jan", "-", vstup=json.dumps({"jmeno": "Jan", "pohlavi": "X"}))
