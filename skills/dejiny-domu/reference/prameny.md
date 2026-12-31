@@ -410,7 +410,8 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   univerzit): citované fondy s inventárním číslem a kartonem zapiš do plánu pramenů jako další prameny.
 - Do `OBEC_UDALOSTI` se stavem `lit` a `zdroj` (kniha, strana). Údaj z literatury, který jde ověřit v prameni,
   ověř a změň na `doc`.
-- Kroniky obce a školy: bývají digitalizované u SOkA (na stejných portálech jako matriky). Čti zápisy o požárech,
+- Kroniky obce a školy: bývají digitalizované u SOkA (na stejných portálech jako matriky). Novější díly (zhruba od 90. let) hledej
+  v PDF na webu obce; bývají v nich úmrtí, prodeje domů a přistěhovaní, které matriky ještě neukazují. Čti zápisy o požárech,
   válkách, elektrifikaci a stavbách, často jsou tam i jména a čísla domů.
 - Noviny: požáry, dražby („exekuční dražba usedlosti čp. …“), soudní zprávy, převody domů 1900–1938 (`portaly.md` →
   Převody domů v německých novinách).

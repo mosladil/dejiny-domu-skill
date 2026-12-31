@@ -33,6 +33,7 @@ const current = (url) => (path === url ? 'page' : tady(url) ? 'true' : undefined
     <meta name="description" content={description} />
     <title>{title ? `${title} · ${siteName}` : siteName}</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%235B4A3A'/><path d='M16 8v16M9 14l7-6 7 6' stroke='%23FBF8F2' stroke-width='2.5' fill='none'/></svg>" />
+    <script is:inline>try { if (localStorage.getItem('pismo') === 'vetsi') document.documentElement.classList.add('vetsi'); } catch (e) {}</script>
   </head>
   <body>
     <header class="site-header">
@@ -81,10 +82,33 @@ const current = (url) => (path === url ? 'page' : tady(url) ? 'true' : undefined
     </main>
     <footer class="site-footer">
       {config.zapati || 'Dohledáno v digitalizovaných pramenech'}{config.verejny ? '' : ' · neveřejný web'}
+      <p><button type="button" class="pismo-vetsi" aria-pressed="false">Větší písmo</button> <button type="button" class="tisk">Vytisknout stránku</button></p>
       <Doplnky misto="paticka" />
     </footer>
     <Doplnky misto="konec" />
     <script>
+      // Větší písmo (pamatuje si ho prohlížeč) a tisk: otevře sbalené části, po tisku je zase zavře
+      const vetsi = document.querySelector('.pismo-vetsi');
+      const pismo = (ano: boolean) => { document.documentElement.classList.toggle('vetsi', ano); vetsi?.setAttribute('aria-pressed', String(ano)); };
+      pismo(document.documentElement.classList.contains('vetsi'));
+      vetsi?.addEventListener('click', () => {
+        const ano = vetsi.getAttribute('aria-pressed') !== 'true';
+        pismo(ano);
+        try { localStorage.setItem('pismo', ano ? 'vetsi' : ''); } catch {}
+      });
+      let otevrene: HTMLDetailsElement[] = [];
+      addEventListener('beforeprint', () => {
+        otevrene = [...document.querySelectorAll<HTMLDetailsElement>('main details:not([open])')];
+        for (const d of otevrene) d.open = true;
+      });
+      addEventListener('afterprint', () => { for (const d of otevrene) d.open = false; otevrene = []; });
+      document.querySelector('.tisk')?.addEventListener('click', async () => {
+        // obrázky níž na stránce se jinak načtou až při posunu a na papíře by chyběly
+        const obrazky = [...document.querySelectorAll<HTMLImageElement>('main img')].filter((o) => !o.complete || o.loading === 'lazy');
+        for (const o of obrazky) o.loading = 'eager';
+        await Promise.race([Promise.allSettled(obrazky.map((o) => o.decode())), new Promise((r) => setTimeout(r, 5000))]);
+        print();
+      });
       // Prameny (poznámky pod čarou) sbalené na konci stránky: v textu jen číslo, klik na něj blok rozbalí
       // a skočí na pramen. Bez JavaScriptu zůstane seznam rozbalený jako dřív.
       for (const sec of document.querySelectorAll<HTMLElement>('section[data-footnotes]')) {

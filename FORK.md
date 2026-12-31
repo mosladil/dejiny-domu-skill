@@ -18,6 +18,8 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | mosladil (vlastní) | **Dům v čase** na stránce Staré mapy: mapy zarovnané do stejného rámce kolem domu (`tools/dum_v_case.py`, pole `zarovnani` v `mapy.json`, `web.json → mapy_v_case`), posuvník přes roky s prolínáním a obrysem dnešní parcely, přepínač Vše / Jen letecké snímky / Jen mapy a plány (podle názvu mapy, jinak pole `druh`), porovnání dvou map vedle sebe s posuvnou hranou, odkazy na jiné mapové weby (`web.json → mapy_odkazy`); porovnávání skupin se pak nezobrazuje |
 | mosladil (vlastní) | mapa domů a míst přímo na stránce obce (`web.json → mapa_v_obci`), popisek a úvodní věta stránky Staré mapy (`menu.popisky`, `texty.mapy`), místo `obec` pro vlastní doplňky webu |
 | mosladil (vlastní) | **Ves ve 3D** (`skills/dejiny-domu/model3d/`): otáčecí model celé vsi podle stabilního katastru s vrstvami stará mapa a dnešek, kartami domů a vymyšlenou ukázkou Vzorov. Součástí je zabalená knihovna three.js (MIT) |
+| skill rodokmen (mosladil) | větší písmo a tisk v patičce (`Base.astro`, `modern.css`); navíc obrázky načtené před tiskem a po tisku zase sbalené části |
+| mosladil (vlastní) | otázky na sousedy na stránce Co hledáme (`hledame.astro`, oddíl v `archivni_dotazy.md`) |
 | mosladil (vlastní) | **nasazení na Cloudflare Workers** na vlastní doménu za heslem (`skills/dejiny-domu/nasazeni_cloudflare/`) |
 | mosladil (vlastní) | Ves ve 3D i pro městskou čtvrť (taškové střechy, omítka, patra, neznámý materiál, vlastní věta na kartě domu) a obecné porovnání staré mapy s dneškem (`model3d/doplnky/tehdy_a_dnes.astro`) |
 | mosladil (vlastní) | **Dům v roce** na stránce domu (`tools/dum_v_roce.py`): pás držitelů barevně podle rodu (pole `rod`) a posuvník, který k roku ukáže držitele, obyvatele, sčítání, události a mapu |
@@ -44,6 +46,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.22.0+mos.15 | 31. 12. 2026 | větší písmo a tisk v patičce; Otázky na sousedy; Jména a Statistiky jen pro vybrané domy (`podle_domu` jako seznam); 3D model jako stránka webu (`sestav.py --web`), zvýraznění kopců (`prevyseni`), jméno domu v nadpisu karty, odkaz na skupinu domů, tlačítko 3D na stránkách domů. Kdo má model jako samostatnou stránku, nic měnit nemusí |
 | 0.22.0+mos.14 | 28. 12. 2026 | nástroje z rodokmenu: Berní rula (`bernirula.py`), co je z knihy přečtené (`precteno.py`), mapa svazku a přepočet folia na snímek. Hřbitovní pasporty už neukazují dopravní značky, padlí bez obce se vypíšou zvlášť |
 | 0.22.0+mos.13 | 28. 12. 2026 | sloučený vývoj originálu (do `78f565f`): pozemkový katastr je čitelný, bere se z jedné mapy. Od ivo-studensky: „16. století“ se řadí do své doby, otisky 1 : 1000 na Moravě, štítek „tehdy“ jen u dvojic fotek, návody k městským domům |
 | 0.22.0+mos.8 | 25. 12. 2026 | `domy.py` → `OBEC["podoby_jmena"]`: tabulka na stránce obce, jak se jméno obce v různých letech psalo, s prameny |

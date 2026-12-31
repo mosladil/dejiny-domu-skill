@@ -5,7 +5,7 @@ AI asistent hledá v archivech dějiny domu a staví z nich web. Tady je popsan�
 Co skill umí, co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/vzoha/dejiny-domu-skill#readme).
 
-**Aktuální verze: 0.22.0+mos.14 (prosinec 2026; fork nad 0.22.0, viz [FORK.md](FORK.md)).** Změny po verzích jsou ve
+**Aktuální verze: 0.22.0+mos.15 (prosinec 2026; fork nad 0.22.0, viz [FORK.md](FORK.md)).** Změny po verzích jsou ve
 [vydáních](https://github.com/mosladil/dejiny-domu-skill/releases), původ každé změny ve [FORK.md](FORK.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
@@ -55,6 +55,8 @@ a odkazy se objeví, až je projekt má z čeho ukázat.
 | Funkce | K čemu je |
 |---|---|
 | [Přehledné menu](docs/funkce/web.md#přehledné-menu) | stránky ve čtyřech skupinách, i na mobilu |
+| [Větší písmo a tisk](docs/funkce/web.md#větší-písmo-a-tisk) | tlačítka v patičce, příběh na papír A4 |
+| [Otázky na sousedy](docs/funkce/web.md#otázky-na-sousedy) | na co se zeptat, než to nikdo nebude vědět |
 | [Web na vlastní doméně](docs/funkce/web.md#web-na-vlastní-doméně) | nasazení na Cloudflare za heslem |
 | [Neveřejný web se žijícími](docs/funkce/web.md#neveřejný-web-se-žijícími) | do počtů a stránek lidí se zahrnou i žijící |
 | [Vlastní texty a nastavení](docs/funkce/web.md#vlastní-texty-a-nastavení) | přežijí aktualizaci projektu |

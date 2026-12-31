@@ -102,12 +102,17 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
 - **3D model vsi:** stránka, na které jde otáčet vsí podle stabilního katastru a prolnout ji se starou mapou a dneškem.
   Nabídni ho, až je web hotový a uživatel chce ukázat celou ves: půdorysy a čísla domů se musí přečíst z mapy a ověřit,
   to je hlavní práce. Městská čtvrť z 20. století jde podle katastrální mapy 1 : 1 000 (`krytina: tašky`). Návod `model3d/README.md` ve složce skillu; `python3 -I SKILL_DIR/model3d/sestav.py <složka
-  s ves.json> web/public/model`, na web odkaz z doplňku (`obec`, `dum`).
+  s ves.json> web/public/model --web`, stránka `/model/` se vykreslí ve vzhledu webu; položku do `menu.navic` přidej sám.
 - **Vlastní stránka v menu:** `menu.navic` ve `web.json`, např. `[{"url": "/sousede/", "nazev": "Sousedé",
   "popis": "kdo bydlel vedle", "skupina": 2}]`. Skupina: 1 Příběhy, 2 Dům a lidé, 3 Obec a mapy, 4 Prameny; položka jde na
   její konec, `popis` (nepovinný) je drobně pod názvem. Celé menu je v `web/src/layouts/Base.astro` (`groups`). Adresa jen `/…` (stránka tohoto webu);
   jinou export odmítne. Data si stránka načte sama, např.
   z `web/src/doplnky/<název>.json`.
+- **Otázky na sousedy:** co může vědět jen rodina, piš do `archivni_dotazy.md` pod nadpis `## Otázky na sousedy` (nebo `Otázky na
+  pamětníky`), po lidech (`###`), každou s políčkem `- [ ]` a větou, k čemu odpověď je. „Co hledáme“ na oddíl dá nahoře tlačítko.
+  Zodpovězenou označ `- [x]` a připiš odpověď. **Proč:** uživatel se ptá v hospodě z mobilu a v dlouhém seznamu archivů je nenajde.
+- **Větší písmo a tisk** jsou v patičce každé stránky. Příběh jde vytisknout na A4; vlastní strom nebo schéma v příběhu dej do
+  `<div data-strom="…">`, tisk ho nerozdělí přes dvě strany.
 - Šablona `web.json` je prázdná – název nastav hned na začátku.
 ## Zveřejnění na Netlify (výchozí, zdarma)
 1. Uživatel si založí účet na netlify.com (stačí přihlášení přes Google/GitHub) – udělá sám.
