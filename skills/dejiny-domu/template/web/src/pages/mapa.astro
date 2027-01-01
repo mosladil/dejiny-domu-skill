@@ -5,7 +5,7 @@ import { config, pojmy, velke } from '../lib/data.js';
 // S volbou „mapa_v_obci“ (web.json) je mapa na stránce obce a tahle adresa tam jen přesměruje.
 if (config.mapa_v_obci) return Astro.redirect('/obec/#mapa');
 ---
-<Base title="Mapa" wide>
+<Base title="Mapa">
   <h1>Mapa</h1>
   <p class="lead">Domy a místa z dějin {pojmy.misto_2}. Klikněte na bod a dozvíte se, co se tam stalo. Vlevo nahoře přepnete {pojmy.vlastni ? `výřez tlačítky ${velke(pojmy.misto)} a okolí` : 'mezi vsí a okolím'}, vlevo dole jsou vysvětlivky barev a vpravo nahoře letecký snímek a dnešní katastr.</p>
   <MistaNaMape />

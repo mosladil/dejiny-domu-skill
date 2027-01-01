@@ -9,7 +9,7 @@ export function getStaticPaths() {
 }
 const r = records[Astro.params.key];
 ---
-<Base title={r.title} wide>
+<Base title={r.title}>
   <p class="crumbs"><a href="/zapisy/">Prameny</a> · <span class="kind">{r.kindName}</span></p>
   <h1>{r.title}</h1>
   <p class="lead"><TextSOdkazy text={r.summary} /></p>

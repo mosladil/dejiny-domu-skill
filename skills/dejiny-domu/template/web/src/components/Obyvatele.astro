@@ -1,0 +1,23 @@
+---
+// Obyvatelé domu. Do SBALENE lidí karty s celým textem; víc lidí jako seznam jmen, karta se otevře klepnutím.
+import RecLinks from './RecLinks.astro';
+import Vyhrady from './Vyhrady.astro';
+import TextSOdkazy from './TextSOdkazy.astro';
+import { statusClass, href } from '../lib/data.js';
+const { lide } = Astro.props;
+const SBALENE = 6;
+---
+<div class="obyvatele">
+  {lide.map((p, i) => (
+    <details class="obyvatel card" id={`obyvatel-${i}`} open={lide.length <= SBALENE}>
+      <summary><span><strong>{p.name}</strong> {p.years && <span class="muted small">{p.years}</span>}{p.role && <small>{p.role}</small>}</span></summary>
+      {p.note && <p class="small"><TextSOdkazy text={p.note} /></p>}
+      {p.osoba
+        ? <p class="small"><a class="head-link" href={href.person(p.osoba)}>Celý život a prameny <span class="arr" aria-hidden="true"></span></a></p>
+        : <>
+          {p.facts.length > 0 && <ul class="facts small">{p.facts.map((f) => <li><TextSOdkazy text={f} /></li>)}</ul>}
+          <p class="small src-line"><span class={`chip ${statusClass(p.st)}`}>{p.status}</span><Vyhrady caveats={p.caveats} /><RecLinks ids={p.records} /></p>
+        </>}
+    </details>
+  ))}
+</div>

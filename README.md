@@ -24,6 +24,7 @@ a odkazy se objeví, až je projekt má z čeho ukázat.
 
 | Funkce | K čemu je |
 |---|---|
+| [Přehledná stránka domu a obce](docs/funkce/dum.md#přehledná-stránka-domu-a-obce) | karta s údaji, lišta částí a dlouhé seznamy sbalené |
 | [Dům v roce](docs/funkce/dum.md#dům-v-roce) | posuvník ukáže, kdo dům v kterém roce držel a kdo v něm žil |
 | [Stránka každého člověka](docs/funkce/dum.md#stránka-každého-člověka) | vyprávění, údaje, rodina a prameny jednoho obyvatele |
 | [Karta obyvatele](docs/funkce/dum.md#karta-obyvatele) | krátké vyprávění na stránce domu místo výčtu dat |
@@ -55,6 +56,8 @@ a odkazy se objeví, až je projekt má z čeho ukázat.
 | Funkce | K čemu je |
 |---|---|
 | [Přehledné menu](docs/funkce/web.md#přehledné-menu) | stránky ve čtyřech skupinách, i na mobilu |
+| [Hledání odkudkoli](docs/funkce/web.md#hledání-odkudkoli) | našeptá lidi, domy i příběhy a skočí na místo v textu |
+| [Přepínač webů](docs/funkce/web.md#přepínač-webů) | proklik mezi weby jedné rodiny, třeba o dvou domech |
 | [Větší písmo a tisk](docs/funkce/web.md#větší-písmo-a-tisk) | tlačítka v patičce, příběh na papír A4 |
 | [Otázky na sousedy](docs/funkce/web.md#otázky-na-sousedy) | na co se zeptat, než to nikdo nebude vědět |
 | [Web na vlastní doméně](docs/funkce/web.md#web-na-vlastní-doméně) | nasazení na Cloudflare za heslem |

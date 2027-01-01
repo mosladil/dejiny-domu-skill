@@ -6,30 +6,47 @@ import TextSOdkazy from '../components/TextSOdkazy.astro';
 import Doplnky from '../components/Doplnky.astro';
 import PodobyJmena from '../components/PodobyJmena.astro';
 import MistaNaMape from '../components/MistaNaMape.astro';
-import { docs, places, village, config, pojmy, velke } from '../lib/data.js';
+import ListaSekci from '../components/ListaSekci.astro';
+import KartaMista from '../components/KartaMista.astro';
+import { stats, docs, houseList, places, village, config, pojmy, velke } from '../lib/data.js';
 
 const fotky = docs.filter((d) => d.houses.length === 0);   // fotky vsi, které nepatří k žádnému domu
+const podoby = village.nameForms ?? [];
+const pribeh = (config.dalsiPribehy ?? []).some((p) => p.slug === 'obec');
+const sekce = [
+  config.mapa_v_obci && { id: 'mapa', text: 'Mapa', ikona: 'mapa' },
+  podoby.length > 0 && { id: 'jmeno', text: 'Jméno', ikona: 'pero' },
+  { id: 'osa', text: 'Časová osa', ikona: 'hodiny' },
+  fotky.length > 0 && { id: 'fotky', text: 'Fotografie', ikona: 'fotka' },
+].filter(Boolean);
 ---
 <Base title={`${velke(pojmy.misto)} ${village.name}`}>
-  <h1>{village.name || velke(pojmy.misto)}</h1>
-  {village.otherNames && <p class="muted">Dříve též: {village.otherNames}{village.nameForms?.length > 0 && <> · <a href="#jmeno">jak se jméno psalo</a></>}</p>}
-  {village.desc && <p class="lead"><TextSOdkazy text={village.desc} /></p>}
-  {(config.dalsiPribehy ?? []).some((p) => p.slug === 'obec') && <p><a class="btn" href="/pribehy/obec/">Přečíst příběh {pojmy.misto_2} →</a></p>}
-  <div class="table-box"><table><tbody>
-    {village.municipality && <tr><th>Dnes</th><td>{village.municipality}</td></tr>}
-    {village.parish && <tr><th>Farnost</th><td>{village.parish}</td></tr>}
-    {village.estate && <tr><th>Panství (do 1848)</th><td>{village.estate}</td></tr>}
-  </tbody></table></div>
+  <div class="misto-hlava">
+    <div>
+      <h1>{village.name || velke(pojmy.misto)}</h1>
+      {village.desc && <p class="lead"><TextSOdkazy text={village.desc} /></p>}
+      <p class="tlacitka">{pribeh && <a class="btn" href="/pribehy/obec/">Přečíst příběh {pojmy.misto_2} →</a>}<a class="btn btn-ghost" href="/domy/">Domy</a></p>
+    </div>
+    <KartaMista img={fotky[0]?.img} radky={[
+      ['Nejstarší zmínka', config.nejstarsi_zminka || stats.oldest],
+      ['Dříve též', village.otherNames],
+      ['Dnes', village.municipality],
+      ['Farnost', village.parish],
+      ['Panství do 1848', village.estate],
+      ['Domů tu máme', houseList.length],
+    ]} />
+  </div>
+  {sekce.length > 1 && <ListaSekci sekce={sekce} nazev="Části stránky" />}
   <Doplnky misto="obec" />
   {config.mapa_v_obci && (
-    <section id="mapa" style="scroll-margin-top: 80px">
+    <section id="mapa">
       <h2>Dnešní mapa</h2>
       <p>Klikněte na bod a dozvíte se víc. Vpravo nahoře přepnete na letecký snímek nebo přidáte dnešní katastr.</p>
       <MistaNaMape height="min(60vh, 460px)" seznam={places.length > 0} />
     </section>)}
   <PodobyJmena forms={village.nameForms} intro={village.nameFormsIntro} />
-  <h2>Časová osa</h2>
+  <h2 id="osa">Časová osa</h2>
   {village.events.length ? <Timeline events={village.events} /> : <p class="muted">Zatím nic.</p>}
   <p class="small muted">U každé události je, odkud ji víme: „doloženo pramenem“ = čteno přímo v archivním dokumentu, „z literatury“ = převzato z knihy nebo článku.</p>
-  {fotky.length > 0 && <Gallery items={fotky} />}
+  {fotky.length > 0 && <div id="fotky"><Gallery items={fotky} /></div>}
 </Base>

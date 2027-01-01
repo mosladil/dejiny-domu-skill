@@ -8,7 +8,8 @@ Obrázky jsou z [ukázkového projektu](../ukazka/README.md). Dům, lidé a udá
 ## Přehledné menu
 
 Stránky jsou ve čtyřech rozbalovacích skupinách (Příběhy, Dům a lidé, Obec a mapy, Prameny) a u každé je napsané, k čemu slouží.
-Skupina, ve které zrovna jste, je podtržená. Na mobilu se tytéž skupiny rozbalují pod sebou. Podoba je převzatá ze skillu rodokmen.
+Skupina, ve které zrovna jste, je podtržená. Na mobilu se tytéž skupiny rozbalují pod sebou. Hlavička, písmo, barvy i tlačítka
+jsou stejné jako na webu ze skillu rodokmen, takže weby jedné rodiny vypadají jako celek.
 
 <table><tr>
 <td width="68%"><img src="../fork_menu.jpg" alt="Menu na počítači s rozbalenou skupinou Dům a lidé"></td>
@@ -20,6 +21,26 @@ Skupina, ve které zrovna jste, je podtržená. Na mobilu se tytéž skupiny roz
 
 - **Na webu:** nahoře na každé stránce.
 - **Potřebuje:** nic. Vlastní stránku přidáte přes `menu.navic` ve `web.json`.
+
+## Hledání odkudkoli
+
+Hledání se otevře přes stránku, na které zrovna jste: tlačítkem nahoře nebo zkratkou ⌘K (Ctrl K). Našeptává lidi, domy, místa,
+příběhy a zajímavosti, pod nimi ukáže místa v textu. Klepnutí na výsledek skočí rovnou na to místo a zvýrazní ho.
+
+<img src="../fork_hledani.jpg" alt="Hledání slova kovář: nalezení lidé, domy a úryvky z příběhů se zvýrazněným slovem" width="620">
+
+- **Na webu:** nahoře na každé stránce.
+- **Potřebuje:** nic.
+
+## Přepínač webů
+
+Má-li rodina víc webů, třeba o dvou domech, přechází se mezi nimi klepnutím na název webu nahoře.
+
+<img src="../fork_weby.jpg" alt="Rozbalený název webu se dvěma weby jedné rodiny" width="620">
+
+- **Na webu:** název webu v hlavičce.
+- **Řekněte asistentovi:** „Propoj tenhle web s webem našeho druhého domu.“
+- **Potřebuje:** stejný seznam `weby` ve `web.json` všech projektů. Web, který ještě neběží, zůstane bez adresy a zatím se neukáže.
 
 ## Větší písmo a tisk
 

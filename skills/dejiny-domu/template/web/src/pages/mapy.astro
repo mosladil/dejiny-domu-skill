@@ -17,7 +17,7 @@ const popisCas = (m: { desc: string }) => m.desc.replace(/\s*Dům je v modré el
 const druh = (m: { title: string; druh?: string }) => m.druh ?? (/letec|ortofot|snímek|družic/i.test(m.title) ? 'snimek' : 'mapa');
 const obaDruhy = new Set(cas.map(druh)).size > 1;
 ---
-<Base title={popiskyMenu['/mapy/'] || 'Staré mapy'} wide>
+<Base title={popiskyMenu['/mapy/'] || 'Staré mapy'}>
   <h1>{popiskyMenu['/mapy/'] || 'Staré mapy a letecké snímky'}</h1>
   <p class="lead">{config.texty?.mapy || (pojmy.vlastni ? `Proměny ${pojmy.misto_2} a okolí` : 'Jak se ves a okolí měnily')} – od vojenských mapování 18. století přes stabilní katastr po letecké snímky. Mapu v plném rozlišení otevře odkaz pod ní.</p>
 

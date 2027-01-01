@@ -41,6 +41,7 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
  "texty": {"domy": "Úvodní věta stránky Domy", "pribehy": "Úvodní věta stránky Příběhy"},
  "nahled": {"port": 4329, "jmena": ["dum.domaci-sit"]},
  "lide": {"poznamky": {"matky": "Výklad k číslům"}, "zijici": false},
+ "weby": [{"nazev": "Horní Lhota čp. 12", "popis": "chalupa na návsi", "adresa": "https://lhota.example.cz"}],
  "novinky": false,
  "verejny": false
 }
@@ -85,6 +86,9 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
 - `lide`: stránky Jména a Statistiky, viz `lide.md`.
 - `novinky`: `false` = majitel novinky nechce – export stránku „Co je nového“ ani blok na úvodu nevytvoří a Claude
   se na ně už neptá (Novinky níž).
+- `weby`: víc webů jedné rodiny (třeba dva domy) propojí rozbalovací seznam pod názvem webu. Stejný seznam dej do
+  `web.json` všech projektů: `nazev` přesně jako `nazev` toho webu (podle něj se vlastní web pozná), `popis`, `adresa`.
+  Nespuštěný web nech bez `adresa`, zatím se neukáže. Heslo má každý web svoje.
 - `indexovat`: `true` = vyhledávače smí web najít. Bez něj má každá stránka `noindex` (výchozí, chrání soukromí
   lidí z domu). Zapni jen u otevřeného webu, který uživatel výslovně chce mít ve vyhledávání.
 - **Otevřený web a podmínky archivů:** obrázek, který archiv bez souhlasu nedovoluje zveřejnit (`podminky.md`),
@@ -179,11 +183,9 @@ zkus v `launch.json` `"runtimeExecutable": "node"` a `"runtimeArgs": ["web/node_
 - CapRover: `npm run deploy-caprover` (vyžaduje nainstalovaný a přihlášený `caprover` CLI).
 
 ## Úpravy vzhledu
-Styly: `web/src/styles/global.css` (základ) a nad ním `modern.css` (barvy v `:root`, karty, časová osa, formuláře) –
-vzhled měň v `modern.css`. Písma (Fraunces na nadpisy, Source Sans 3 na text) jsou v projektu z balíčků `@fontsource-variable`
-a načítá je Astro (`astro.config.mjs` → `fonts`, `<Font>` v `Base.astro`) s přednačtením a dorovnaným záložním písmem,
-takže text při načtení neposkočí; nic se nestahuje z Google Fonts. Rozložení `web/src/layouts/Base.astro`, stránky
-`web/src/pages/`. Šířka stránky: `<Base>` bez parametru = 1120 px, `wide` = 1600 px, `narrow` = čtecí sloupec (příběh).
+Vzhled je stejný jako u webu rodokmenu. Styly: `web/src/styles/global.css` (základ a barvy v `:root`), nad ním `modern.css`
+(karty, časová osa, formuláře) a `hlavicka.css` (hlavička, menu, hledání) – vzhled měň v `modern.css`. Písma jsou systémová,
+nic se nestahuje. Rozložení `web/src/layouts/Base.astro`, stránky `web/src/pages/`, ikony `web/src/lib/ikony.js`.
 Upravuj jen na přání uživatele a po úpravě zkontroluj web na mobilu i počítači.
 
 ## Dnes před lety (úvod)

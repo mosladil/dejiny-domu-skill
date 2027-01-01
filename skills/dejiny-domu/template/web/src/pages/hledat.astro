@@ -1,19 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import Hledani from '../components/Hledani.astro';
 ---
 <Base title="Hledat">
   <h1>Hledat</h1>
-  <p class="lead">Jména, čísla domů, roky, řemesla – hledá se ve všech stránkách webu.</p>
-  <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
-  <div id="search"></div>
-  <script is:inline src="/pagefind/pagefind-ui.js"></script>
-  <script is:inline>
-    window.addEventListener('DOMContentLoaded', () => {
-      if (window.PagefindUI) {
-        new PagefindUI({ element: '#search', showSubResults: true, translations: { placeholder: 'Hledat jméno, číslo domu…', zero_results: 'Nic nenalezeno pro [SEARCH_TERM]' } });
-      } else {
-        document.getElementById('search').textContent = 'Vyhledávání je dostupné až po sestavení webu (npm run build).';
-      }
-    });
-  </script>
+  <Hledani />
 </Base>

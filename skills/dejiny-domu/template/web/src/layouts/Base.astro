@@ -1,11 +1,14 @@
 ---
-import { Font } from 'astro:assets';
 import '../styles/global.css';
 import '../styles/modern.css';
+import '../styles/hlavicka.css';
+import Ikona from '../components/Ikona.astro';
+import Hledani from '../components/Hledani.astro';
+import { znak } from '../lib/znak.js';
 import { config, popiskyMenu, mainHouse, href, pojmy, velke } from '../lib/data.js';
 import Doplnky from '../components/Doplnky.astro';
 const siteName = config.nazev || 'Dějiny domu';
-const { title, description = config.popis || siteName, wide = false, narrow = false } = Astro.props;
+const { title, description = config.popis || siteName } = Astro.props;
 const path = Astro.url.pathname;
 const navic = Array.isArray(config.menu?.navic) ? config.menu.navic : [];
 const lide = navic.filter((p) => ['/jmena/', '/statistiky/'].includes(p?.url));
@@ -20,55 +23,86 @@ const groups = [
 const NADRAZENA = { '/domy/': '/dum/', '/jmena/': '/clovek/', '/zapisy/': '/zdroj/' };
 const hlavni = mainHouse ? href.house(mainHouse.slug) : '';
 const tady = (url) => path.startsWith(url) || (!!NADRAZENA[url] && path.startsWith(NADRAZENA[url]) && path !== hlavni);
+// ikona k položce menu (v rozbalené nabídce a na mobilu); vlastní stránka bez ikony dostane kostku
+const IKONA = { '/pribehy/': 'kniha', '/zajimavosti/': 'hvezda', '/novinky/': 'zvonek', '/domy/': 'obec', '/jmena/': 'pero', '/statistiky/': 'graf', '/obec/': 'kostel', '/mapy/': 'hodiny', '/mapa/': 'mapa', '/zapisy/': 'listina', '/hledame/': 'otaznik', '/denik/': 'seznam', '/model/': 'kostka' };
+const SKUPINA_IKONA = ['kniha', 'dum', 'mapa', 'archiv'];
+const ikona = (url) => (url === hlavni ? 'dum' : IKONA[url] ?? 'kostka');
+const weby = config.weby ?? [];   // přepínač webů (web.json → weby)
+// Druh stránky pro hledání v textu (filtr Pagefindu). Úvod, rozcestníky a seznamy se neprohledávají, jen by opakovaly totéž.
+const DRUHY = [['/pribehy/', 'pribehy'], ['/zajimavosti/', 'pribehy'], ['/zdroj/', 'zapisy'], ['/clovek/', 'lide'], ['/dum/', 'mista'], ['/obec/', 'mista'], ['/mapy/', 'mista']];
+const BEZ = ['/', '/domy/', '/zapisy/', '/hledat/', '/404/', '/jmena/', '/statistiky/', ...((config.dalsiPribehy ?? []).length ? ['/pribehy/'] : [])];
+const druh = BEZ.includes(path) ? null : DRUHY.find(([u]) => path.startsWith(u))?.[1] ?? 'ostatni';
 const current = (url) => (path === url ? 'page' : tady(url) ? 'true' : undefined);
 ---
 <!doctype html>
 <html lang="cs">
   <head>
     <meta charset="utf-8" />
-    <Font cssVariable="--font-serif" preload />
-    <Font cssVariable="--font-sans" preload />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {!config.indexovat && <meta name="robots" content="noindex, nofollow" />}
     <meta name="description" content={description} />
     <title>{title ? `${title} · ${siteName}` : siteName}</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%235B4A3A'/><path d='M16 8v16M9 14l7-6 7 6' stroke='%23FBF8F2' stroke-width='2.5' fill='none'/></svg>" />
+    <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(znak('#3b2e22'))}`} />
     <script is:inline>try { if (localStorage.getItem('pismo') === 'vetsi') document.documentElement.classList.add('vetsi'); } catch (e) {}</script>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>{siteName}</a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-      <nav id="site-nav">
-        {groups.map(([nazev, odkazy]) => (
+      <a class="brand" href="/" aria-label={`${siteName}, úvod`} title={weby.length ? 'Úvod' : undefined}><Fragment set:html={znak('#fbf3e6')} />{!weby.length && <span>{siteName}</span>}</a>
+      {weby.length > 0 && (
+        <details class="nav-group nav-weby" name="menu">
+          <summary><span><small>Dějiny</small>{siteName}</span></summary>
+          <ul>
+            {weby.map((w) => {
+              const Prvek = w.tady ? 'span' : 'a';   // tenhle web je jen označený, není kam přejít
+              return <li><Prvek class="web" href={w.tady ? undefined : w.adresa} aria-current={w.tady ? 'true' : undefined}><span>{w.nazev}{w.popis && <small>{w.popis}</small>}</span></Prvek></li>;
+            })}
+          </ul>
+        </details>
+      )}
+      <nav id="site-nav" aria-label="Hlavní menu">
+        {groups.map(([nazev, odkazy], i) => (
           <details class:list={['nav-group', { 'nav-tady': odkazy.some(([url]) => tady(url)) }]} name="menu">
-            <summary>{nazev}</summary>
+            <summary><Ikona jmeno={SKUPINA_IKONA[i]} />{nazev}</summary>
             <ul>
-              {odkazy.map(([url, label, popis]) => <li><a href={url} aria-current={current(url)}>{popiskyMenu[url] || label}{popis && <small>{popis}</small>}</a></li>)}
+              {odkazy.map(([url, label, popis]) => <li><a href={url} aria-current={current(url)}><Ikona jmeno={ikona(url)} /><span>{popiskyMenu[url] || label}{popis && <small>{popis}</small>}</span></a></li>)}
             </ul>
           </details>
         ))}
-        <a class="nav-search" href="/hledat/" aria-current={current('/hledat/')}>Hledat</a>
       </nav>
+      <a class="nav-search" href="/hledat/" aria-current={path === '/hledat/' ? 'page' : undefined} title="Hledat"><Ikona jmeno="lupa" /><span>Hledat</span><kbd aria-hidden="true">Ctrl K</kbd></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     </header>
     <script>
       const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
       const nastav = (open: boolean) => {
         document.body.classList.toggle('nav-open', open);
         btn?.setAttribute('aria-expanded', String(open));
+        if (btn) btn.textContent = open ? 'Zavřít' : 'Menu';
       };
       btn?.addEventListener('click', () => nastav(!document.body.classList.contains('nav-open')));
+      // přepínač webů a menu se na mobilu střídají
+      const weby = document.querySelector<HTMLDetailsElement>('.nav-weby');
+      weby?.addEventListener('toggle', () => { if (weby.open) nastav(false); });
       // otevřené menu na mobilu zavře klepnutí mimo hlavičku, posun stránky a klávesa Esc
       document.addEventListener('click', (e) => {
         if (document.body.classList.contains('nav-open') && !(e.target as Element).closest('.site-header')) nastav(false);
       });
-      let odkud = 0;
-      btn?.addEventListener('click', () => { odkud = window.scrollY; });
-      window.addEventListener('scroll', () => {
-        if (document.body.classList.contains('nav-open') && Math.abs(window.scrollY - odkud) > 40) nastav(false);
+      // posun poznáváme podle prstu a kolečka, ne podle události scroll: tu spustí i prohlížeč sám, když se změní výška stránky
+      for (const druh of ['touchmove', 'wheel']) document.addEventListener(druh, (e) => {
+        if (document.body.classList.contains('nav-open') && !(e.target as Element).closest('.site-header')) nastav(false);
       }, { passive: true });
       // rozbalená skupina: zavře ji klepnutí mimo menu a Esc (vrátí kurzor na její název); otevřená smí být jen jedna
       const skupiny = [...document.querySelectorAll<HTMLDetailsElement>('.nav-group')];
+      // v liště na počítači se skupina myší otevře už najetím (krátká prodleva: kurzor jen přejíždí); klepnutí ji pak nezavře, jen potvrdí
+      const lista = matchMedia('(min-width: 1021px)');
+      for (const s of skupiny) {
+        let cas = 0;
+        const mysi = (e: Event) => lista.matches && (e as PointerEvent).pointerType === 'mouse';
+        const za = (ms: number, open: boolean) => { clearTimeout(cas); cas = window.setTimeout(() => { s.open = open; }, ms); };
+        s.addEventListener('pointerenter', (e) => { if (mysi(e)) za(90, true); });
+        s.addEventListener('pointerleave', (e) => { if (mysi(e)) za(250, false); });
+        s.querySelector('summary')?.addEventListener('click', (e) => { if (mysi(e)) { e.preventDefault(); clearTimeout(cas); s.open = true; } });
+      }
       for (const s of skupiny) s.addEventListener('toggle', () => { if (s.open) for (const x of skupiny) if (x !== s) x.open = false; });
       document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.nav-group')) for (const s of skupiny) s.open = false; });
       document.addEventListener('keydown', (e) => {
@@ -76,8 +110,29 @@ const current = (url) => (path === url ? 'page' : tady(url) ? 'true' : undefined
         const s = skupiny.find((x) => x.open);
         if (s) { s.open = false; if (s.contains(document.activeElement)) s.querySelector('summary')?.focus(); } else nastav(false);
       });
+
+      // pole Hledat otevře hledání přes stránku (⌘K, Ctrl K a / také); bez JavaScriptu vede na stránku /hledat/
+      const okno = document.querySelector<HTMLDialogElement>('.hledat-okno');
+      const hledat = (e: Event) => { if (!okno?.showModal) return; e.preventDefault(); nastav(false); okno.showModal(); okno.querySelector('input')?.focus(); };
+      document.querySelector('.nav-search')?.addEventListener('click', (e) => { if (!(e as MouseEvent).metaKey && !(e as MouseEvent).ctrlKey) hledat(e); });
+      const zkratka = document.querySelector('.nav-search kbd');
+      if (zkratka && /Mac|iP(hone|ad)/.test(navigator.platform)) zkratka.textContent = '⌘K';
+      document.addEventListener('keydown', (e) => {
+        const k = (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k';
+        if (k && okno?.open) { e.preventDefault(); okno.querySelector('input')?.select(); }
+        else if (k || (e.key === '/' && !(e.target as Element).closest('input, textarea, select'))) hledat(e);
+      });
+      okno?.addEventListener('click', (e) => { if (e.target === okno || (e.target as Element).closest('.hledat-zavrit')) okno.close(); });
+      import '../scripts/nalez.ts';   // z hledání rovnou na místo výskytu
+      // odkaz na místo ve sbaleném oddílu ho otevře
+      const ukaz = () => { const x = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        const d = x && (x instanceof HTMLDetailsElement && !x.open ? x : x.closest<HTMLDetailsElement>('details:not([open])'));
+        if (x && d) { for (let o: HTMLDetailsElement | null = d; o; o = o.parentElement!.closest<HTMLDetailsElement>('details:not([open])')) o.open = true; x.scrollIntoView(); } };
+      addEventListener('hashchange', ukaz); ukaz();
+      document.addEventListener('click', (e) => { if ((e.target as Element).closest('a[href^="#"]')) setTimeout(ukaz); });
     </script>
-    <main class={wide ? 'wide' : narrow ? 'narrow' : ''} data-pagefind-body>
+    {path !== '/hledat/' && <dialog class="hledat-okno" aria-label="Hledat"><Hledani /><button type="button" class="hledat-zavrit">Zavřít</button></dialog>}
+    <main data-pagefind-body={druh ? '' : undefined} data-pagefind-filter={druh ? `druh:${druh}` : undefined}>
       <slot />
     </main>
     <footer class="site-footer">

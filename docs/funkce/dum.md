@@ -5,6 +5,17 @@
 Obrázky jsou z [ukázkového projektu](../ukazka/README.md). Dům, lidé a události jsou vymyšlení, mapy a letecké snímky skutečné
 ([zdroje](ves.md#zdroje-obrázků)).
 
+## Přehledná stránka domu a obce
+
+Vedle úvodního textu je karta s fotkou a hlavními údaji. Lišta částí (Kdo tu žil, Časová osa, Držitelé, Obyvatelé, Mapa, Prameny)
+drží nahoře a ukazuje, kde na stránce jste. Časová osa delší než 12 událostí je rozdělená po stoletích, obyvatele ukazuje
+seznam jmen a celá karta se otevře klepnutím.
+
+<img src="../fork_dum.jpg" alt="Stránka domu: úvodní text, karta s údaji, lišta částí a pod ní pás držitelů">
+
+- **Na webu:** stránka domu a stránka obce.
+- **Potřebuje:** nic. Fotka v kartě je první fotka domu z `dokumenty.json`.
+
 ## Dům v roce
 
 Barevný pás ukazuje, komu dům patřil a jak dlouho, stejná barva je jedna rodina. Posuvníkem se vybere rok a pod ním je, kdo tehdy
@@ -31,7 +42,7 @@ Jména na celém webu na ni vedou. Stránka domu je díky tomu kratší a dlouh�
 Na stránce domu má obyvatel krátké vyprávění bez řady přesných dat, údaje jsou na jeho vlastní stránce. V textech jde zvýraznit
 **důležité** místo. Kontrola upozorní na odstavec, kde je přesných dat moc.
 
-<img src="../fork_dum.jpg" alt="Stránka domu: časová osa se zvýrazněnými jmény, tabulka držitelů a krátké karty obyvatel">
+<img src="../fork_obyvatele.jpg" alt="Obyvatelé domu: seznam jmen s roky, jedna karta otevřená s krátkým vyprávěním">
 
 - **Na webu:** stránka domu, oddíl s obyvateli.
 - **Potřebuje:** obyvatele v `domy.py`. Pravidla pro texty jsou v `reference/texty.md`.

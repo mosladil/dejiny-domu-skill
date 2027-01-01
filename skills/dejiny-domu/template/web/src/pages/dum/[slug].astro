@@ -9,6 +9,9 @@ import HouseMap from '../../components/HouseMap.astro';
 import Doplnky from '../../components/Doplnky.astro';
 import Gallery from '../../components/Gallery.astro';
 import { strankyDomu } from '../../lib/lide.js';
+import ListaSekci from '../../components/ListaSekci.astro';
+import KartaMista from '../../components/KartaMista.astro';
+import Obyvatele from '../../components/Obyvatele.astro';
 import TextSOdkazy from '../../components/TextSOdkazy.astro';
 import { docs, houses, records, podleData, village, houseAddress, houseFullTitle, statusClass, config, mainHouse, textBezOdkazu, href } from '../../lib/data.js';
 
@@ -19,22 +22,42 @@ const h = houses[Astro.params.slug];
 const fotky = docs.filter((d) => d.houses.includes(h.slug));
 const [jmena, statistiky] = strankyDomu(h.key);
 const recs = h.records.filter((r) => records[r]).sort((a, b) => podleData(records[a], records[b]));
+const pribeh = mainHouse?.slug === h.slug && config.maPribeh ? (config.pribeh?.hlavni ? `/pribehy/${config.pribeh.hlavni}/` : '/pribehy/')
+  : (config.dalsiPribehy ?? []).some((p) => p.slug === `cp${h.slug}`) ? `/pribehy/cp${h.slug}/` : null;
+const drzitele = h.owners.filter((o) => o.st !== 'unk');
+const sekce = [
+  h.rok && { id: 'v-roce', text: 'Kdo tu žil', ikona: 'dum' },
+  h.events.length > 0 && { id: 'osa', text: 'Časová osa', ikona: 'hodiny' },
+  h.owners.length > 0 && { id: 'drzitele', text: 'Držitelé', ikona: 'klic' },
+  h.people.length > 0 && { id: 'obyvatele', text: 'Obyvatelé', ikona: 'lide' },
+  h.lat != null && { id: 'mapa', text: 'Mapa', ikona: 'mapa' },
+  fotky.length > 0 && { id: 'fotky', text: 'Fotografie', ikona: 'fotka' },
+  { id: 'prameny', text: 'Prameny', ikona: 'archiv' },
+].filter(Boolean);
 ---
 <Base title={houseFullTitle(h)} description={textBezOdkazu(h.desc)}>
-  <p class="crumbs"><a href="/domy/">Domy</a> · <span>{h.part || village.name}</span></p>
-  <h1>{houseAddress(h)}{h.name && <span class="muted"> – {h.name}</span>}</h1>
-  <div class="chips">
-    {h.kind && <span class="chip">{h.kind}</span>}
-    <span class={`chip ${statusClass(h.st)}`}>{h.status}</span>
+  <div class="misto-hlava">
+    <div>
+      <p class="crumbs"><a href="/domy/">Domy</a> · <span>{h.part || village.name}</span></p>
+      <h1>{houseAddress(h)}{h.name && <span class="muted"> – {h.name}</span>}</h1>
+      {h.desc && <p class="lead"><TextSOdkazy text={h.desc} /></p>}
+      {h.note && <p class="note">{h.note}</p>}
+      {(pribeh || jmena) && <p class="tlacitka">
+        {pribeh && <a class="btn" href={pribeh}>Přečíst příběh domu →</a>}
+        {jmena && <><a class="btn btn-ghost" href={jmena}>Jména</a><a class="btn btn-ghost" href={statistiky}>Statistiky</a></>}
+      </p>}
+    </div>
+    <KartaMista img={[...fotky].sort((a, b) => (a.order ?? 99) - (b.order ?? 99))[0]?.img} radky={[
+      ['Dům', h.kind],
+      ['Jistota', h.st !== 'doc' && h.status],
+      ['Držitelů známe', drzitele.length || ''],
+      ['Obyvatel známe', h.people.length || ''],
+      ['Zápisů', recs.length || ''],
+    ]}>
+      {h.numbers.length > 0 && <dl><div><dt>Čísla domu</dt><dd>{h.numbers.map((n) => <span class="cislo-domu"><strong>{n.num}</strong> <span class="muted small">{n.when}</span></span>)}</dd></div></dl>}
+    </KartaMista>
   </div>
-  {h.desc && <p class="lead"><TextSOdkazy text={h.desc} /></p>}
-  {(() => {
-    const st = mainHouse?.slug === h.slug && config.maPribeh ? (config.pribeh?.hlavni ? `/pribehy/${config.pribeh.hlavni}/` : '/pribehy/')
-      : (config.dalsiPribehy ?? []).some((p) => p.slug === `cp${h.slug}`) ? `/pribehy/cp${h.slug}/` : null;
-    return st && <p><a class="btn" href={st}>Přečíst příběh domu →</a></p>;
-  })()}
-  {jmena && <p><a href={jmena}>Jména lidí z tohoto domu</a> · <a href={statistiky}>Statistiky tohoto domu</a></p>}
-  {h.note && <p class="note">{h.note}</p>}
+  {sekce.length > 2 && <ListaSekci sekce={sekce} nazev="Části stránky" />}
   {h.story && (
     <section class="house-story">
       <h2>{h.story.title || 'Příběh domu'}</h2>
@@ -42,28 +65,21 @@ const recs = h.records.filter((r) => records[r]).sort((a, b) => podleData(record
     </section>
   )}
   {h.rok && <DumVRoce h={h} />}
-  <Doplnky misto="dum" dum={h} />
+  <div class="doplnky-dum"><Doplnky misto="dum" dum={h} /></div>
 
-  {h.numbers.length > 0 && (
-    <>
-      <h2>Čísla domu v čase</h2>
-      <ul class="facts">{h.numbers.map((n) => <li><strong>{n.num}</strong> <span class="muted">({n.when})</span></li>)}</ul>
-    </>
-  )}
-
-  {h.events.length > 0 && (<><h2>Časová osa</h2><Timeline events={h.events} /></>)}
+  {h.events.length > 0 && (<><h2 id="osa">Časová osa</h2><Timeline events={h.events} /></>)}
 
   {h.owners.length > 0 && (
     <>
-      <h2>Držitelé</h2>
-      <div class="table-box"><table>
+      <h2 id="drzitele">Držitelé</h2>
+      <div class="table-box"><table class="drzitele">
         <thead><tr><th>Od</th><th>Do</th><th>Držitel</th><th>Jak dům získal</th><th>Doklad</th></tr></thead>
         <tbody>
           {h.owners.map((o) => (
             <tr>
               <td class="small" style="white-space:nowrap">{o.since}</td>
               <td class="small" style="white-space:nowrap">{o.until}</td>
-              <td>{o.name}{o.note && <div class="small muted">{o.note}</div>}</td>
+              <td><strong>{o.name}</strong>{o.note && <div class="small muted">{o.note}</div>}</td>
               <td class="small">{o.how}</td>
               <td><div class="src-line"><span class={`chip ${statusClass(o.st)}`}>{o.status}</span><Vyhrady caveats={o.caveats} /><RecLinks ids={o.records} /></div></td>
             </tr>
@@ -73,32 +89,13 @@ const recs = h.records.filter((r) => records[r]).sort((a, b) => podleData(record
     </>
   )}
 
-  {h.people.length > 0 && (
-    <>
-      <h2>Obyvatelé</h2>
-      <div class="grid2">
-        {h.people.map((p) => (
-          <div class="card">
-            <h3>{p.osoba ? <a href={href.person(p.osoba)}>{p.name}</a> : p.name} {p.years && <span class="muted small">{p.years}</span>}</h3>
-            {p.role && <p class="small"><strong>{p.role}</strong></p>}
-            {p.note && <p class="small"><TextSOdkazy text={p.note} /></p>}
-            {p.osoba
-              ? <p class="small"><a class="head-link" href={href.person(p.osoba)}>Celý život a prameny <span class="arr" aria-hidden="true"></span></a></p>
-              : <>
-                {p.facts.length > 0 && <ul class="facts small">{p.facts.map((f) => <li><TextSOdkazy text={f} /></li>)}</ul>}
-                <p class="small src-line"><span class={`chip ${statusClass(p.st)}`}>{p.status}</span><Vyhrady caveats={p.caveats} /><RecLinks ids={p.records} /></p>
-              </>}
-          </div>
-        ))}
-      </div>
-    </>
-  )}
+  {h.people.length > 0 && <><h2 id="obyvatele">Obyvatelé</h2><Obyvatele lide={h.people} /></>}
 
-  {h.lat != null && (<><h2>Kde dům stojí</h2><HouseMap height="380px" compact focus={h.slug} /></>)}
+  {h.lat != null && (<><h2 id="mapa">Kde dům stojí</h2><HouseMap height="380px" compact focus={h.slug} /></>)}
 
-  {fotky.length > 0 && <Gallery items={fotky} />}
+  {fotky.length > 0 && <div id="fotky"><Gallery items={fotky} /></div>}
 
-  <h2>Prameny</h2>
+  <h2 id="prameny">Prameny</h2>
   {recs.length ? <SeznamPramenu ids={recs} exclude={h.slug} />
     : <p class="muted">K tomuto domu zatím nemáme přečtený zápis.</p>}
 </Base>

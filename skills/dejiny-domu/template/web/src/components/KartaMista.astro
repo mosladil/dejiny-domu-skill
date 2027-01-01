@@ -1,0 +1,12 @@
+---
+// Karta vedle úvodního textu (stránka domu a obce): fotka a krátké údaje. radky = [[název, text]]; prázdné se vynechají.
+import { docs, textBezOdkazu } from '../lib/data.js';
+const { img = '', radky = [] } = Astro.props;
+const foto = docs.find((d) => d.img === img);
+const plne = radky.filter(([, t]) => t);
+---
+<aside class="karta-mista card">
+  {foto && <a href={`/${foto.full ? 'zdroje' : 'img'}/${foto.img}.jpg`} target="_blank" rel="noopener"><img src={`/img/${foto.img}.jpg`} alt={textBezOdkazu(foto.caption)} /></a>}
+  {plne.length > 0 && <dl>{plne.map(([nazev, text]) => <div><dt>{nazev}</dt><dd>{text}</dd></div>)}</dl>}
+  <slot />
+</aside>

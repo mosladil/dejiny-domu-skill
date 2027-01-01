@@ -1,0 +1,9 @@
+---
+// Jednoduché čárové ikony k nadpisům (24 × 24, barva podle okolí). Jen ozdoba pro orientaci, čtečka je přeskočí.
+import { IKONY } from '../lib/ikony.js';
+const { jmeno } = Astro.props;
+---
+<svg class="ikona" viewBox="0 0 24 24" aria-hidden="true" set:html={IKONY[jmeno]} />
+<style>
+  .ikona { flex: none; width: 1.7rem; height: 1.7rem; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+</style>

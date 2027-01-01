@@ -1,0 +1,76 @@
+---
+// Pás s částmi stránky: drží pod hlavičkou přes celou šířku okna, plynule posouvá a podtrhne část, ve které právě jsem.
+// sekce = [{ id, text, ikona }], místo ikony může být popis (např. počet příběhů)
+import Ikona from './Ikona.astro';
+const { sekce, nazev } = Astro.props;
+---
+<nav class="lista-sekci" aria-label={nazev} data-pagefind-ignore>
+  {sekce.map((s) => <a href={`#${s.id}`}>{s.ikona && <Ikona jmeno={s.ikona} />}<span>{s.text}</span>{s.popis && <small>{s.popis}</small>}</a>)}
+</nav>
+
+<style is:global>
+  .lista-sekci { position: sticky; top: var(--lista-vrch, 4.6rem); z-index: 5; display: flex; overflow-x: auto; scrollbar-width: none; margin: 1.4rem 0; padding-top: 1px; border-image: linear-gradient(var(--line) 1px, var(--paper) 0 calc(100% - 1px), var(--line) 0) fill 0 / 0 / 0 100vmax; }
+  .lista-sekci::-webkit-scrollbar { display: none; }
+  .lista-sekci::before, .lista-sekci::after { content: ''; position: sticky; z-index: 1; flex: 0 0 3.5rem; pointer-events: none; opacity: 0; transition: opacity 0.2s; }   /* text mizí do okraje = pás pokračuje */
+  .lista-sekci::before { left: 0; margin-right: -3.5rem; background: linear-gradient(to left, transparent, var(--paper)); }
+  .lista-sekci::after { right: 0; margin-left: -3.5rem; background: linear-gradient(to right, transparent, var(--paper)); }
+  .lista-sekci.vic-vlevo::before, .lista-sekci.vic-vpravo::after { opacity: 1; }
+  .lista-sekci a { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; padding: 0.8rem 0.9rem 0.65rem; border-bottom: 3px solid transparent; color: var(--muted); font-size: 0.95rem; white-space: nowrap; text-decoration: none; }
+  .lista-sekci[hidden], .lista-sekci a[hidden] { display: none; }
+  .lista-sekci .ikona.ikona { width: 1.5rem; height: 1.5rem; }
+  .lista-sekci small { font-size: 0.85rem; }
+  .lista-sekci a:has(small) { gap: 0.1rem; color: var(--ink); font-size: 1.05rem; }
+  .lista-sekci a small { color: var(--muted); -webkit-text-stroke: 0; }
+  .lista-sekci a:hover { background: #faf3e8; border-bottom-color: #e6cfae; color: var(--ink); }
+  .lista-sekci a[aria-current] { border-bottom-color: #e0952f; color: #3b2e22; -webkit-text-stroke: 0.4px; }
+  main:has(.lista-sekci) [id] { scroll-margin-top: 4.6rem; }
+  @media (max-width: 640px) {
+    .lista-sekci a:not(:has(small)) { flex-direction: row; gap: 0.5rem; padding: 0.85rem 0.9rem 0.7rem; }
+    .lista-sekci .ikona.ikona { width: 1.3rem; height: 1.3rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html:has(.lista-sekci) { scroll-behavior: smooth; } }
+</style>
+
+<script>
+  // pás drží pod hlavičkou a ukazuje, kde na stránce právě jsem
+  const lista = document.querySelector<HTMLElement>('.lista-sekci');
+  const hlavicka = document.querySelector<HTMLElement>('.site-header');
+  if (lista) {
+    const odkazy = [...lista.querySelectorAll('a')];
+    const nadpisy = odkazy.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
+    const kde = document.querySelector<HTMLElement>('.pribeh-kde');   // název a šipky nad panelem příběhu
+    let ted = -1, vybrana = -1;   // vybrana = na kterou část jsem klikl; platí, dokud stránku sám neposunu
+    const okraje = () => {
+      lista.classList.toggle('vic-vlevo', lista.scrollLeft > 4);
+      lista.classList.toggle('vic-vpravo', lista.scrollLeft + lista.clientWidth < lista.scrollWidth - 4);
+    };
+    const kdeJsem = () => {
+      if (vybrana >= 0) return vybrana;
+      // hranice = kde nadpis zastaví odkaz; u konce stránky klesá až dolů, aby přišly na řadu i poslední krátké části
+      const cil = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + parseFloat(getComputedStyle(nadpisy[0]).scrollMarginTop) + 8;
+      const zbyva = document.documentElement.scrollHeight - innerHeight - scrollY;
+      const hranice = Math.max(cil, innerHeight - zbyva);
+      const n = nadpisy.findLastIndex((h) => h.offsetParent && h.getBoundingClientRect().top <= hranice);
+      return n >= 0 ? n : nadpisy.findIndex((h) => h.offsetParent);
+    };
+    const obnov = () => {
+      document.documentElement.style.setProperty('--lista-vrch', `${hlavicka?.getBoundingClientRect().height ?? 0}px`);
+      document.documentElement.style.setProperty('--lista-spodek', `${(hlavicka?.getBoundingClientRect().height ?? 0) + lista.getBoundingClientRect().height}px`);
+      document.documentElement.classList.toggle('lista-drzi', lista.getBoundingClientRect().top <= (hlavicka?.getBoundingClientRect().height ?? 0) + 1);   // pás už drží pod hlavičkou, nadpis stránky odjel
+      if (kde) document.documentElement.style.setProperty('--kde-vyska', `${kde.offsetHeight}px`);
+      okraje();
+      const n = kdeJsem();
+      if (n === ted || n < 0) return;
+      ted = n;
+      odkazy.forEach((a, i) => (i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      lista.scrollTo({ left: odkazy[n].offsetLeft - (lista.clientWidth - odkazy[n].offsetWidth) / 2, behavior: 'smooth' });
+    };
+    odkazy.forEach((a, i) => a.addEventListener('click', () => { vybrana = i; obnov(); }));
+    for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(e, (u) => { if (!lista.contains(u.target as Node)) vybrana = -1; }, { passive: true });
+    vybrana = location.hash ? odkazy.findIndex((a) => a.hash === location.hash) : -1;
+    addEventListener('scroll', obnov, { passive: true });
+    lista.addEventListener('scroll', okraje, { passive: true });
+    addEventListener('resize', obnov);
+    obnov();
+  }
+</script>

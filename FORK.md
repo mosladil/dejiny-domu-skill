@@ -1,6 +1,6 @@
 # Fork mosladil/dejiny-domu-skill
 
-Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.22.0). Navíc jsou v něm úpravy
+Základ je [vzoha/dejiny-domu-skill](https://github.com/vzoha/dejiny-domu-skill) (verze 0.23.0). Navíc jsou v něm úpravy
 pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze forku: `<verze vzohy>+mos.<N>` (soubor
 `skills/dejiny-domu/VERZE`).
 
@@ -29,10 +29,13 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | mosladil (vlastní) | lehčí stránky: prameny domu od 13 zápisů sbalené po druzích, přepisy v seznamu Prameny jen na stránce zápisu |
 | mosladil (vlastní) | `narp.py`: hláška u id fondů ze staré adresy portal.nacr.cz, jak fond najít znovu (novou adresu už má i originál) |
 | mosladil (vlastní) | verze forku `+mos.N` ve `verze.py`, u forku v gitu rada k aktualizaci přes `git merge upstream/master` |
-| [ivo-studensky/dejiny-domu-skill](https://github.com/ivo-studensky/dejiny-domu-skill/tree/vylepseni-z-praxe) (větev `vylepseni-z-praxe`, MIT) | otisky 1 : 1000 na Moravě v `cuzk_archiv.py rady`, století bez roku na časové ose ve své době (navíc totéž v seznamech pramenů, `dateKey` v `data.js`), štítek „tehdy“ jen u dvojic fotek, prázdné Otevřené otázky se skryjí, návody k městským domům a moravským archivům. Zatím nepřevzato: `jen_hlavni_dum`, stránka Staré knihy, kniha v PDF, pomalé čtení archivů v prohlížeči (kříží se s naším pravidlem pro Porta fontium) |
+| [ivo-studensky/dejiny-domu-skill](https://github.com/ivo-studensky/dejiny-domu-skill/tree/vylepseni-z-praxe) (větev `vylepseni-z-praxe`, MIT) | otisky 1 : 1000 na Moravě v `cuzk_archiv.py rady` (století bez roku ve své době už má i originál), štítek „tehdy“ jen u dvojic fotek, prázdné Otevřené otázky se skryjí, návody k městským domům a moravským archivům. Zatím nepřevzato: `jen_hlavni_dum`, stránka Staré knihy, kniha v PDF, pomalé čtení archivů v prohlížeči (kříží se s naším pravidlem pro Porta fontium) |
 | [mosladil/rodokmen-skill](https://github.com/mosladil/rodokmen-skill) (MIT; `mapa_svazku.py` od miloslavPansky) | `precteno.py`, `mapa_svazku.py`, `folio.py` a `bernirula.py`. Upraveno: `precteno.py` pozná knihu v deníku i podle jména („Lhota 17“, „K 12“, kronika podle let) |
 | mosladil (vlastní) | `hroby.py` bere jen vrstvy s číslem hrobu (dřív i dopravní značky), `valecne_hroby.py padli --obec` vypíše zvlášť vojáky, u kterých evidence obec nemá |
 | [PR #354](https://github.com/sarsonj/rodokmen-skill/pull/354) skillu rodokmen (KSonny4, MIT) | hledání půlením v knihách bez rejstříku (`reference/matriky.md`), zkráceno |
+| skill rodokmen (0.13.1+mos.28, mosladil) | **vzhled webu**: hlavička, písmo, barvy a tlačítka (`hlavicka.css`, `Base.astro`, `znak.js`, `ikony.js`), lišta částí stránky (`ListaSekci.astro`), hledání odkudkoli se skokem na místo výskytu (`Hledani.astro`, `hledani.*`, `nalez.*`). Písma Fraunces a Source Sans 3 z originálu a balíčky pro ně jsou pryč |
+| mosladil (vlastní) | stránka domu a obce: karta s údaji, časová osa po stoletích, obyvatelé jako seznam (`KartaMista`, `Timeline`, `Obyvatele`) |
+| skill rodokmen (mosladil) | **přepínač webů** v hlavičce (`web.json → weby`) |
 
 ## V čem se fork liší od originálu
 
@@ -46,6 +49,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.23.0+mos.1 | 1. 1. 2027 | sloučený originál 0.23.0 a vývoj po něm (do `907b63a`); web vypadá jako web rodokmenu, hledání odkudkoli, přehlednější stránka domu a obce, přepínač webů (`web.json → weby`). Odkaz na zápis uprostřed věty je teď číslo za slovem jako v originálu |
 | 0.22.0+mos.15 | 31. 12. 2026 | větší písmo a tisk v patičce; Otázky na sousedy; Jména a Statistiky jen pro vybrané domy (`podle_domu` jako seznam); 3D model jako stránka webu (`sestav.py --web`), zvýraznění kopců (`prevyseni`), jméno domu v nadpisu karty, odkaz na skupinu domů, tlačítko 3D na stránkách domů. Kdo má model jako samostatnou stránku, nic měnit nemusí |
 | 0.22.0+mos.14 | 28. 12. 2026 | nástroje z rodokmenu: Berní rula (`bernirula.py`), co je z knihy přečtené (`precteno.py`), mapa svazku a přepočet folia na snímek. Hřbitovní pasporty už neukazují dopravní značky, padlí bez obce se vypíšou zvlášť |
 | 0.22.0+mos.13 | 28. 12. 2026 | sloučený vývoj originálu (do `78f565f`): pozemkový katastr je čitelný, bere se z jedné mapy. Od ivo-studensky: „16. století“ se řadí do své doby, otisky 1 : 1000 na Moravě, štítek „tehdy“ jen u dvojic fotek, návody k městským domům |

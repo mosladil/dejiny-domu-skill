@@ -1,26 +1,25 @@
 ---
-import RecLinks from './RecLinks.astro';
-import Vyhrady from './Vyhrady.astro';
-import TextSOdkazy from './TextSOdkazy.astro';
-import { statusClass } from '../lib/data.js';
+// Časová osa domu a obce. Do KRATKA událostí celá; delší po stoletích, každé jde sbalit a rozbalit (první je otevřené).
+// Proč: dům se sto událostmi by jinak byl dlouhý desítky obrazovek telefonu.
+import Udalosti from './Udalosti.astro';
 const { events = [] } = Astro.props;
+const KRATKA = 12;
+const stoleti = (rok) => { const r = /\d{4}/.exec(rok)?.[0]; return r ? Math.floor((r - 1) / 100) + 1 : Number(/(\d{1,2})\.\s*stol/.exec(rok)?.[1]) || null; };
+const skupiny = [];
+if (events.length > KRATKA) for (const e of events) {
+  const s = stoleti(e.year) ?? skupiny.at(-1)?.s ?? null;   // událost bez letopočtu zůstane u předchozí
+  const g = skupiny.find((x) => x.s === s);
+  if (g) g.events.push(e); else skupiny.push({ s, events: [e] });
+}
+const tvar = (n) => `${n} ${n === 1 ? 'událost' : n < 5 ? 'události' : 'událostí'}`;
 const legend = [...new Map(events.map((e) => [e.st, e.status])).entries()];
 ---
-<ol class="timeline">
-  {events.map((e) => (
-    <li class={e.st}>
-      <span class="tl-year">{e.year}</span>
-      <div class="tl-body">
-        <p><TextSOdkazy text={e.text} /></p>
-        <p class="tl-meta small muted">
-          {e.st !== 'doc' && <span class={`chip ${statusClass(e.st)}`}>{e.status}</span>}
-          <Vyhrady caveats={e.caveats} />
-          {e.source && <span class="tl-src"><TextSOdkazy text={e.source} /></span>}
-          <RecLinks ids={e.records} />
-        </p>
-        {e.note && <details class="tl-vic small"><summary aria-label={`Víc: ${e.year}`}>Víc</summary><p><TextSOdkazy text={e.note} /></p></details>}
-      </div>
-    </li>
-  ))}
-</ol>
+{skupiny.length > 1
+  ? <div class="osa-stoleti">{skupiny.map((g, i) => (
+    <details class="podklad" open={i === 0}>
+      <summary><h3>{g.s ? `${g.s}. století` : 'Bez roku'} <span class="muted small">{tvar(g.events.length)}</span></h3></summary>
+      <Udalosti events={g.events} />
+    </details>
+  ))}</div>
+  : <Udalosti events={events} />}
 {legend.length > 1 && <p class="tl-legend small muted">{legend.map(([st, label]) => <span><i class={`lg ${st}`}></i>{label}</span>)}</p>}

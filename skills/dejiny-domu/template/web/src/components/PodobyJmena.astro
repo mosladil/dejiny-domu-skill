@@ -6,7 +6,7 @@ import { statusClass } from '../lib/data.js';
 const { forms = [], intro = '' } = Astro.props;
 ---
 {forms.length > 0 && (
-  <section id="jmeno" style="scroll-margin-top: 80px">
+  <section id="jmeno">
     <h2>Jak se jméno psalo</h2>
     {intro && <p><TextSOdkazy text={intro} /></p>}
     <div class="table-box"><table class="podoby">

@@ -403,6 +403,27 @@ def podoba_jmena(p, recs):
                 st=p.get("st", "unk"), status=STATUS.get(p.get("st"), ""), records=cited(p, recs))
 
 
+def weby_pro_web(cfg):
+    """Přepínač webů v hlavičce (web.json → weby). Seznam smí být ve všech projektech stejný, vlastní web se pozná podle
+    názvu. Web bez adresy se zatím neukáže; kde by zbyl jen jeden, přepínač není."""
+    out = []
+    for w in cfg.get("weby") or []:
+        w = w if isinstance(w, dict) else {}
+        nazev, adresa = str(w.get("nazev") or "").strip(), str(w.get("adresa") or "").strip()
+        if not nazev:
+            sys.exit("CHYBA: weby v data/web.json: každý web potřebuje nazev.")
+        if adresa and not re.fullmatch(r"https?://[^/\s\"'<>?#@]+(/[^\s\"'<>]*)?", adresa, re.I):
+            sys.exit(f"CHYBA: weby v data/web.json: adresa „{adresa}“ nejde použít – celá adresa webu, např. „https://dum.example.cz“.")
+        tady = nazev == str(cfg.get("nazev") or "").strip()
+        if not adresa and not tady:
+            print(f"Přepínač webů: „{nazev}“ zatím nemá adresu, na webu není.")
+            continue
+        out.append({"nazev": nazev, "popis": str(w.get("popis") or "").strip(), "adresa": "/" if tady else adresa, "tady": tady})
+    if out and not any(w["tady"] for w in out):
+        print("Přepínač webů: žádný nazev v seznamu weby není stejný jako nazev tohoto webu, takže tenhle web v něm nebude označený.")
+    return out if any(not w["tady"] for w in out) else []
+
+
 def main():
     if sys.argv[1:2] in (["-h"], ["--help"]):
         sys.exit(__doc__)
@@ -526,6 +547,7 @@ def main():
                                   obdobi=fm.get("obdobi", "").strip(), obrazek=fm.get("obrazek", "").strip()))
     over_jmena_obrazku("data/pribeh_*.md obrazek", [st["obrazek"] for st in extra_stories if st["obrazek"]])
     extra_stories.sort(key=lambda st: (st["poradi"], st["slug"]))
+    public_cfg["weby"] = weby_pro_web(cfg)
     public_cfg["maPribeh"] = has_story or bool(extra_stories)
     # obrázek, který se nezkopíruje (skryte), web nemá ukázat ani jako úvodní foto nebo náhled příběhu
     public_cfg["dalsiPribehy"] = [{k: "" if k == "obrazek" and v.casefold() in skryte else v for k, v in st.items() if k != "text"}
