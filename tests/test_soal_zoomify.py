@@ -25,6 +25,26 @@ class Urovne(unittest.TestCase):
         self.assertEqual(sz.uroven(dims, 0), len(dims) - 1)
 
 
+class Ohlaseni(unittest.TestCase):   # #113
+    HOST = "images.soalitomerice.cz"
+
+    def ohlas(self, dlazdic, stazeno=0):
+        terminy = [time.time()] * stazeno
+        with mock.patch.object(sz.slusne, "_terminy_rozpoctu", return_value=terminy), \
+                mock.patch.dict(sz.slusne.ROZPOCET, {self.HOST: (150, 600)}):
+            return sz.ohlas(self.HOST, dlazdic)
+
+    def test_v_rozpoctu_jen_pocet(self):
+        self.assertEqual(self.ohlas(140), "140 dlaždic")
+        self.assertEqual(sz.ohlas("digi-images.ahmp.cz", 900), "900 dlaždic")   # web bez rozpočtu
+
+    def test_nad_rozpocet_odhad_a_rada(self):
+        self.assertIn("aspoň 10 min", self.ohlas(140, stazeno=20))
+        text = self.ohlas(1000)   # 150 hned, pak 150 za každých 10 min
+        self.assertIn("aspoň 60 min", text)
+        self.assertIn("--oblast", text)
+
+
 class Chyby(unittest.TestCase):
     def test_404_se_neopakuje(self):
         chyba = urllib.error.HTTPError("https://x/ImageProperties.xml", 404, "Not Found", {}, None)

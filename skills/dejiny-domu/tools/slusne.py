@@ -275,19 +275,34 @@ def zkontroluj_ochranu(adresa):
                       "prohlížeč řízený skriptem. Stránku otevře uživatel v prohlížeči sám a ty čteš, co ti pošle.")
 
 
-def _termin_v_rozpoctu(host, slot):
-    """(nejbližší termín ≥ slot s místem v okně ROZPOCET, dosavadní termíny v jeho okně). Volat pod zámkem obrázků webu."""
-    pocet, okno = ROZPOCET[host]
+def _terminy_rozpoctu(host):
     try:
         with open(_soubor(host, "rozpocet"), encoding="utf-8") as f:
-            terminy = sorted(float(t) for t in f.read().split())
+            return sorted(float(t) for t in f.read().split())
     except (OSError, ValueError):
-        terminy = []
+        return []
+
+
+def _termin_v_rozpoctu(host, slot, terminy):
+    """(nejbližší termín ≥ slot s místem v okně ROZPOCET, dosavadní termíny v jeho okně)."""
+    pocet, okno = ROZPOCET[host]
     terminy = [t for t in terminy if t > slot - okno]
     if len(terminy) >= pocet:
         slot = terminy[-pocet] + okno
         terminy = [t for t in terminy if t > slot - okno]
     return slot, terminy
+
+
+def odhad_cekani(host, pocet):
+    """Kolik sekund nejméně potrvá `pocet` obrázků podle ROZPOCET a dosud stažených; nic nerezervuje."""
+    if host not in ROZPOCET:
+        return 0
+    ted = slot = time.time()
+    terminy = _terminy_rozpoctu(host)
+    for _ in range(pocet):
+        slot, terminy = _termin_v_rozpoctu(host, slot, terminy)
+        terminy.append(slot)
+    return slot - ted
 
 
 def _zapis_rozpocet(host, terminy):
@@ -320,7 +335,7 @@ def pockej(host, co, nejdele=None, adresa=None):
             slot = max(ted, posledni + rozestup)   # rezervace termínu – další proces dostane až ten po něm
             rozpocet = co != "dotaz" and host in ROZPOCET
             if rozpocet:
-                slot, terminy = _termin_v_rozpoctu(host, slot)
+                slot, terminy = _termin_v_rozpoctu(host, slot, _terminy_rozpoctu(host))   # pod zámkem obrázků webu
             if nejdele is not None and slot - ted > nejdele:
                 raise Fronta(f"{host}: na web čeká fronta dotazů ({slot - ted:.0f} s) – zkus to za chvíli")
             if rozpocet:
