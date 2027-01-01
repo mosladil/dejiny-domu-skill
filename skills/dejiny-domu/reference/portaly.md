@@ -686,6 +686,8 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   `window` nebo `localStorage` a vyzvedávej po částech (nástroj pro JavaScript má limit asi 45 s). Pomocníkům to napiš do zadání.
 
 ## MZA Brno (jižní Morava, Acta Publica) – `tools/mza.py`, bez prohlížeče
+- **Od 26. 12. 2026 vrací www.mza.cz nástrojům HTTP 403** (i `mza.py`), v prohlížeči hledání jede (ověřeno 1. 1. 2027).
+  Hlásí-li to nástroj, neobcházej to: knihy a sčítání obce najde uživatel v prohlížeči a pošle ti výpis.
 - `mza.py hledat "Obec"` → obec_id | název s německým názvem a okresem (bez diakritiky i podle začátku názvu).
   Stejnojmenných obcí bývá víc (Pohořelice u Brna × u Zlína) – vyber podle okresu.
 - **Sčítání lidu (MZA):** `mza.py scitani "Obec"` → roky, rozsah čísel popisných, fond a odkaz na portál sčítacích

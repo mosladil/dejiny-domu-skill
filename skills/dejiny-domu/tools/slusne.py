@@ -8,14 +8,16 @@ a archivy pak přitvrzují vůči všem. Proto:
   pomalý server by jinak dostal další dotaz hned po dokončení předchozího,
 - po HTTP 429 nebo 503 (a po 403 na dotaz uprostřed práce, po stránce „zablokováno“) se web zablokuje pro všechny
   procesy a nástroj hned skončí – na 30 minut, při druhém bloku během 24 h na 2 hodiny, při dalším na 8 hodin –
-  žádné další pokusy; po vypršení blokace chodí k webu do 24 h od bloku pomaleji (rozestup ×2 za každý blok).
+  žádné další pokusy; po vypršení blokace chodí k webu do 24 h od bloku pomaleji (rozestup ×2 za každý blok),
+- 403 hned na první dotaz u dvou různých adres bez úspěchu mezi nimi = web odmítá nástroje: den se na něj žádný
+  proces neptá, pak smí jeden pokus; odmítne-li zas, pauza je 3 dny a potom 7; výpadek (neodpovídá, 500/502/504, certifikát) se jen zapíše. Úspěch obojí smaže.
 
 Nástroje v tools/ to mají zapnuté samy (`slusne.instaluj()` na začátku). Vlastní skript nebo curl spouštěj takhle:
   python3 -I tools/slusne.py pracovni/muj_skript.py [argumenty]   -> skript běží se stejným limitem (urllib, requests)
   python3 -I tools/slusne.py curl [argumenty curl]                -> curl se stejným limitem
-  python3 -I tools/slusne.py stav                                 -> které weby jsou teď zablokované a do kdy
+  python3 -I tools/slusne.py stav                                 -> které weby jsou zablokované, odmítají nástroje nebo mají výpadek
   python3 -I tools/slusne.py zablokuj <web> [důvod]               -> zablokovat web (429/503/403 v prohlížeči), délka jako výše
-  python3 -I tools/slusne.py odblokuj <web>                       -> zrušit blokaci (jen když víš, že šlo o omyl)
+  python3 -I tools/slusne.py odblokuj <web>                       -> zrušit blokaci i „odmítá nástroje“ (jen když víš, že šlo o omyl)
 Před každým požadavkem se navíc kontrolují podmínky portálu (tools/podminky.json, reference/podminky.md):
 portál, který nástrojům stahování nedovoluje, skončí hláškou „PODMÍNKY: …“ s návodem, jak dál.
 Nástroje se představují za agenta, který je spustil (stahování na dotaz uživatele, ne plošný robot): v Claude Code
@@ -24,7 +26,7 @@ Zákaz pro roboty na trénink a vyhledávání (ClaudeBot, Claude-SearchBot, GPT
 obecné `User-agent: *` taky ne (reference/podminky.md). robots.txt se stahuje 1× za den do stejné složky.
 Stav je ve ~/.cache/dejiny-domu/slusne/ (jinde: proměnná SLUSNE_DIR).
 """
-import email.utils, http.client, io, json, os, re, ssl, subprocess, sys, threading, time, urllib.parse, urllib.robotparser
+import contextlib, email.utils, errno, http.client, io, json, os, re, socket, ssl, subprocess, sys, threading, time, urllib.parse, urllib.robotparser
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import podminky   # co smí nástroje stahovat (tools/podminky.json)
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
@@ -58,6 +60,10 @@ POLOZKA = re.compile(r"/items?/[^/]+/(ocr|image|streams|info)\b", re.I)
 BLOKACE = 30 * 60
 STOPKY = (BLOKACE, 2 * 3600, 8 * 3600)   # blok po 1., 2. a 3. (i každém dalším) odmítnutí webu během OKNO
 OKNO = 24 * 3600
+PAUZY_ODMITANI = (24 * 3600, 3 * 24 * 3600, 7 * 24 * 3600)   # web odmítá nástroje: po 1., 2. a 3. (i každém dalším) kole
+VYPADEK_PLATNOST = 24 * 3600     # starší výpadek už o dnešku nic neříká
+CURL_VYPADEK = {7: "odmítl spojení", 28: "neodpověděl včas", 35: "selhalo šifrované spojení", 52: "poslal prázdnou odpověď",
+                56: "přerušil spojení", 60: "certifikát nejde ověřit"}   # návratové kódy curl
 BAN_TEXT = {"digi.archives.cz": re.compile(rb"zablokov[a\xc3\xa1]n|byl[a ]+zablokov|blocked|nestandardn", re.I)}   # 200 s textem bloku
 
 
@@ -100,6 +106,10 @@ class Zablokovano(SystemExit):   # SystemExit: nástroje chytají OSError/Except
     pass
 
 
+class OdmitaNastroje(Zablokovano):
+    pass
+
+
 def adresar():
     d = os.environ.get("SLUSNE_DIR") or os.path.join(os.path.expanduser("~"), ".cache", "dejiny-domu", "slusne")
     os.makedirs(d, exist_ok=True)
@@ -135,6 +145,14 @@ def _odemkni(f):
         fcntl.flock(f, fcntl.LOCK_UN)
 
 
+def _zapis(cil, text):
+    """Zápis přes dočasný soubor a os.replace: souběžný proces nikdy nepřečte napůl zapsaný stav."""
+    tmp = f"{cil}.{os.getpid()}.{threading.get_ident()}"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(tmp, cil)
+
+
 def host_z(arg):
     """„https://www.mza.cz/x“ i „www.mza.cz“ → „www.mza.cz“."""
     return (urllib.parse.urlsplit(arg).hostname if "://" in arg else arg).lower()
@@ -167,16 +185,71 @@ def _historie(host, ted):
 
 def zablokuj(host, proc, sekund=0):
     """Zablokuje web podle počtu bloků za posledních 24 h (STOPKY), nejméně na `sekund` (Retry-After). Vrací do kdy.
-    Opakovaný blok = server si nás pamatuje; další pokus po 30 min by ho jen prodloužil (ZA Opava 10. 11. 2026).
-    Zápis přes dočasný soubor a os.replace: souběžný proces nikdy nepřečte napůl zapsanou blokaci."""
-    cil, ted = _soubor(host, "blok"), time.time()
+    Opakovaný blok = server si nás pamatuje; další pokus po 30 min by ho jen prodloužil (ZA Opava 10. 11. 2026)."""
+    ted = time.time()
     historie = _historie(host, ted) + [ted]
     do = ted + max(sekund, STOPKY[min(len(historie), len(STOPKY)) - 1])
-    tmp = f"{cil}.{os.getpid()}.{threading.get_ident()}"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump({"do": do, "proc": proc, "historie": historie}, f, ensure_ascii=False)
-    os.replace(tmp, cil)
+    _zapis(_soubor(host, "blok"), json.dumps({"do": do, "proc": proc, "historie": historie}, ensure_ascii=False))
     return do
+
+
+def _potize(host, pripona):
+    """Zapsané potíže webu („odmita“ nebo „vypadek“): {od, posledni, …}, bez nich None."""
+    try:
+        with open(_soubor(host, pripona), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def _zapis_potize(host, pripona, **udaje):
+    ted = time.time()
+    od = (_potize(host, pripona) or {}).get("od", ted)
+    _zapis(_soubor(host, pripona), json.dumps({"od": od, "posledni": ted, **udaje}, ensure_ascii=False))
+
+
+def _smaz(host, *pripony):
+    for pripona in pripony:
+        with contextlib.suppress(FileNotFoundError, PermissionError):   # Windows: soubor právě čte jiný proces, smaže ho další úspěch
+            os.remove(_soubor(host, pripona))
+
+
+def zapis_odmitnuti(host, adresa):
+    """Zapíše 403 na první dotaz. Odmítá-li web dvě různé adresy, odmítá nástroje; jedna může být jen neveřejná stránka."""
+    drive = _potize(host, "odmita") or {"adresy": [], "kolo": 0}
+    adresy = drive["adresy"] if adresa in drive["adresy"] else [*drive["adresy"], adresa][-2:]
+    _zapis_potize(host, "odmita", adresy=adresy, kolo=drive["kolo"] + (len(adresy) > 1))
+
+
+def odmita_nastroje(host):
+    """{od, posledni, adresy, kolo}, když web odmítá nástroje, jinak None."""
+    o = _potize(host, "odmita")
+    return o if o and o["kolo"] else None
+
+
+def _dalsi_pokus(odmitani):
+    return odmitani["posledni"] + PAUZY_ODMITANI[min(odmitani["kolo"], len(PAUZY_ODMITANI)) - 1]
+
+
+def zapis_vypadek(host, popis):
+    _zapis_potize(host, "vypadek", popis=popis)
+
+
+def vypadek(host):
+    """{od, posledni, popis} výpadku za posledních VYPADEK_PLATNOST, jinak None."""
+    v = _potize(host, "vypadek")
+    return v if v and v["posledni"] > time.time() - VYPADEK_PLATNOST else None
+
+
+def _popis_vypadku(chyba):
+    """Čím web neodpověděl; None, když chyba může být v připojení uživatele (DNS, žádná síť)."""
+    if isinstance(chyba, socket.gaierror) or getattr(chyba, "errno", None) == errno.ENETUNREACH:
+        return None
+    if isinstance(chyba, ssl.SSLCertVerificationError):
+        return CURL_VYPADEK[60]
+    if isinstance(chyba, TimeoutError):
+        return CURL_VYPADEK[28]
+    return str(chyba) or type(chyba).__name__
 
 
 def sekund_z_retry_after(hodnota):
@@ -190,11 +263,15 @@ def sekund_z_retry_after(hodnota):
         return None
 
 
+def _kdy(cas):
+    c = time.localtime(cas)
+    return f"{c.tm_mday}. {c.tm_mon}. {c.tm_hour}:{c.tm_min:02d}"
+
+
 def _navrat(do):
     """Kdy a jak se k zablokovanému webu vrátit. Proč: zdroj zapsaný jako „nedostupný“ už nikdo nezkusí,
     i když druhý den odpovídá (#88)."""
-    c = time.localtime(do)
-    kdy = f"{c.tm_mday}. {c.tm_mon}. {c.tm_hour}:{c.tm_min:02d}"
+    kdy = _kdy(do)
     return (f"Vrať se po {kdy}: v Plánu pramenů nech pramen ve stavu `čeká` s poznámkou „blok, znovu po {kdy}“, "
             f"ne `nic`. Další pokus pomaleji (nástroje zpomalí samy); zablokuje-li web znovu, blokace se prodlouží.")
 
@@ -204,6 +281,13 @@ def _hlaska(host, do, proc):
     return (f"STOP: web {host} je zablokovaný ještě {zbyva} min ({proc}). Server dal najevo, že ho zatěžujeme – "
             f"NEZKOUŠEJ to znovu ani jinou cestou (jiný nástroj, curl, prohlížeč). Pokračuj jiným pramenem. "
             f"{_navrat(do)} Řekni to uživateli.")
+
+
+def _hlaska_odmita(host, odmitani):
+    return (f"ODMÍTÁ NÁSTROJE: {host} vrací nástrojům HTTP 403 od {_kdy(odmitani['od'])}, není to výpadek ani zátěž. "
+            f"NEOBCHÁZEJ to (jiný nástroj, curl, jiné představení) a nezkoušej to dokola; nástroje to smí jednou zkusit po "
+            f"{_kdy(_dalsi_pokus(odmitani))}. Pramen nepiš jako `nic`: stránku otevře uživatel v prohlížeči "
+            "sám a ty čteš, co ti pošle.")
 
 
 class Fronta(SystemExit):
@@ -259,6 +343,9 @@ def _zkontroluj_blokaci(host):
     b = blokace(host)
     if b:
         raise Zablokovano(_hlaska(host, *b))
+    odmitani = odmita_nastroje(host)
+    if odmitani and time.time() < _dalsi_pokus(odmitani):
+        raise OdmitaNastroje(_hlaska_odmita(host, odmitani))
 
 
 OCHRANA = re.compile(r"/(challenge|captcha|altcha)\b|[?&](challenge|captcha)=", re.I)
@@ -306,11 +393,7 @@ def odhad_cekani(host, pocet):
 
 
 def _zapis_rozpocet(host, terminy):
-    cesta = _soubor(host, "rozpocet")
-    tmp = f"{cesta}.{os.getpid()}.{threading.get_ident()}"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write("\n".join(map(repr, terminy)))
-    os.replace(tmp, cesta)
+    _zapis(_soubor(host, "rozpocet"), "\n".join(map(repr, terminy)))
 
 
 def pockej(host, co, nejdele=None, adresa=None):
@@ -384,17 +467,26 @@ def _byl_uspech(host):
 
 def posoudit(host, co, kod, retry_after=None, adresa=""):
     """Po odpovědi: 429/503 (a 403 na dotaz) → zablokovat web a skončit.
-    403 hned na první dotaz bývá špatný User-Agent nebo neveřejná stránka, ne zátěž – skončí bez blokace.
+    403 hned na první dotaz není zátěž – skončí bez blokace; u druhé adresy web odmítá nástroje (zapis_odmitnuti).
     403 na položku Krameria (POLOZKA) = neveřejná stránka – skončí bez blokace."""
     host = host.lower()
     if kod < 400:
         with open(_soubor(host, "ok"), "w"):
             pass
+        _smaz(host, "odmita", "vypadek")
         return
+    if kod >= 500 and kod != 503:
+        zapis_vypadek(host, f"HTTP {kod}")
+        return
+    _smaz(host, "vypadek")   # server odpovídá, jen ne tím, co chceme
     if kod == 403 and POLOZKA.search(urllib.parse.urlsplit(adresa).path):
         raise Neverejna(f"{host}: položka není veřejná (HTTP 403, licence nejspíš „jen v knihovně“) – {adresa}. "
                         "Bez blokace webu; tuhle položku znovu nezkoušej, otevři ji v prohlížeči.")
     if kod == 403 and co == "dotaz" and not _byl_uspech(host):
+        zapis_odmitnuti(host, adresa)
+        odmitani = odmita_nastroje(host)
+        if odmitani:
+            raise OdmitaNastroje(_hlaska_odmita(host, odmitani))
         raise SystemExit(f"{host} odmítl dotaz (HTTP 403) – buď chybí prohlížečový User-Agent / stránka není veřejná, "
                          "nebo web zablokoval IP adresu (v prohlížeči „Sorry, you have been blocked“ → vypni VPN nebo "
                          "zkus jinou síť). Neopakuj dotaz ve smyčce.")
@@ -481,6 +573,15 @@ def instaluj():
     def bez_site(puvodni):
         return lambda self, *a, **k: None if getattr(self, "_slusne_disk", None) else puvodni(self, *a, **k)
 
+    def se_zapisem_vypadku(self, volani, *a, **k):
+        try:
+            return volani(self, *a, **k)
+        except OSError as e:
+            popis = _popis_vypadku(e)
+            if popis and not getattr(_lokalni, "robots", False):
+                zapis_vypadek(self.host, popis)
+            raise
+
     def getresponse(self, *a, **k):
         ulozeny = getattr(self, "_slusne_disk", None)
         if ulozeny:
@@ -491,7 +592,7 @@ def instaluj():
             r.begin()
             _mezipamet.zapocti(len(data), z_disku=True)
             return r
-        r = get(self, *a, **k)
+        r = se_zapisem_vypadku(self, get, *a, **k)
         if getattr(_lokalni, "robots", False):
             return r
         host, co, plna_adresa = getattr(_lokalni, "posledni", (self.host, "dotaz", ""))
@@ -512,7 +613,7 @@ def instaluj():
 
     def send_s_radou(self, *a, **k):   # spojení (i TLS) otevírá send: chybu certifikátu doplnit radou, jak dál
         try:
-            return send(self, *a, **k)
+            return se_zapisem_vypadku(self, send, *a, **k)
         except ssl.SSLCertVerificationError:
             if "truststore" not in sys.modules:
                 print(RADA_CERTIFIKAT, file=sys.stderr)
@@ -632,32 +733,40 @@ def curl(args, **kw):
     if host and vysledky:
         kod, kde = vysledky[-1]
         zkontroluj_ochranu(kde)
-        posoudit(urllib.parse.urlsplit(kde).hostname or host, co, int(kod), adresa=kde)
+        kde_host = urllib.parse.urlsplit(kde).hostname or host
+        if int(kod):
+            posoudit(kde_host, co, int(kod), adresa=kde)
+        elif p.returncode in CURL_VYPADEK:   # kód 000: web neodpověděl
+            zapis_vypadek(kde_host, CURL_VYPADEK[p.returncode])
     return p
+
+
+def _stavy():
+    """Řádek za každý web s potížemi: co se děje a jak dál."""
+    weby = {web for web, pripona in map(os.path.splitext, os.listdir(adresar())) if pripona in (".blok", ".odmita", ".vypadek")}
+    for host in sorted(weby):
+        b, o, v = blokace(host), odmita_nastroje(host), vypadek(host)
+        if b:
+            yield f"{host}: zablokováno do {_kdy(b[0])} ({b[1]})"
+        if o:
+            yield _hlaska_odmita(host, o)
+        if v:
+            yield (f"{host}: výpadek od {_kdy(v['od'])}, naposledy {_kdy(v['posledni'])} ({v['popis']}). Zkus to později, "
+                   "pramen nech `čeká`.")
 
 
 def main(a):
     if not a or a[0] in ("-h", "--help"):
         sys.exit(__doc__)
     if a[0] == "stav":
-        nic = True
-        for fn in sorted(os.listdir(adresar())):
-            if fn.endswith(".blok"):
-                b = blokace(fn[:-5])
-                if b:
-                    nic = False
-                    print(f"{fn[:-5]}: zablokováno do {time.strftime('%H:%M', time.localtime(b[0]))} ({b[1]})")
-        if nic:
-            print("Žádný web není zablokovaný.")
+        print("\n".join(_stavy()) or "Žádný web není zablokovaný, neodmítá nástroje ani nemá výpadek.")
     elif a[0] == "zablokuj" and len(a) > 1:
         host = host_z(a[1])
         do = zablokuj(host, " ".join(a[2:]) or "ručně")
         print(f"{host}: zablokováno do {time.strftime('%H:%M', time.localtime(do))}. {_navrat(do)}")
     elif a[0] == "odblokuj" and len(a) > 1:
         host = host_z(a[1])
-        p = _soubor(host, "blok")
-        if os.path.exists(p):
-            os.remove(p)
+        _smaz(host, "blok", "odmita")
         print(f"{host}: odblokováno")
     elif a[0] == "curl":
         try:

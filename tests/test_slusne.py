@@ -2,7 +2,8 @@
 
 Bez internetu: odpovědi 200/403/429/503 dává lokální HTTP server. Stav limitu je v dočasné složce (SLUSNE_DIR).
 """
-import contextlib, email.utils, http.server, io, json, os, shutil, ssl, subprocess, sys, tempfile, threading, time, unittest, urllib.error, urllib.request
+import contextlib, email.utils, http.server, io, json, os, shutil, socket, ssl, subprocess, sys, tempfile, threading, time, unittest, urllib.error, urllib.request
+from unittest import mock
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
 sys.path.insert(0, TOOLS)
@@ -35,7 +36,7 @@ class Server(http.server.BaseHTTPRequestHandler):
             self.send_header("Location", f"http://localhost:{self.server.server_port}/429")
             self.end_headers()
             return
-        kod = next((int(k) for k in ("403", "429", "503") if k in self.path), 200)
+        kod = next((int(k) for k in ("403", "429", "502", "503") if k in self.path), 200)
         telo = b"ok"
         if self.path.split("?")[0].endswith(".jpg") and kod == 200:   # „snímek“: JPEG se značkou konce, zkrácený bez ní
             telo = b"\xff\xd8\xff" + b"x" * 100 + (b"" if "zkraceny" in self.path else b"\xff\xd9")
@@ -232,6 +233,76 @@ class SlusneTest(unittest.TestCase):
             self.get("/403")
         self.assertNotIsInstance(e.exception, slusne.Zablokovano)
         self.assertIsNone(slusne.blokace("127.0.0.1"))
+
+    def odmitni(self, *cesty):
+        for cesta in cesty:
+            with self.assertRaises(SystemExit) as e:
+                self.get(cesta)
+        return e.exception
+
+    def test_403_na_dve_adresy_odmita_nastroje(self):
+        self.assertIsInstance(self.odmitni("/403/a", "/403/b"), slusne.OdmitaNastroje)
+        pred = Server.pocet
+        self.assertIsInstance(self.odmitni("/ok"), slusne.OdmitaNastroje)
+        self.assertEqual(Server.pocet, pred)   # další session se už neptá
+
+    def test_403_na_tutez_adresu_neni_odmitani(self):
+        self.odmitni("/403/a", "/403/a")
+        self.assertEqual(self.get("/ok"), b"ok")
+
+    def test_odmitani_po_pauze_zkusi_jednou(self):
+        self.odmitni("/403/a", "/403/b")
+        with mock.patch.object(slusne, "PAUZY_ODMITANI", (0,)):
+            self.assertIsInstance(self.odmitni("/403/b"), slusne.OdmitaNastroje)   # pořád odmítá → pauza znovu
+            self.assertEqual(self.get("/ok"), b"ok")
+        self.assertIsNone(slusne.odmita_nastroje("127.0.0.1"))
+
+    def test_pauza_po_odmitnuti_roste(self):
+        pauzy = []
+        for adresa in ("/a", "/b", "/b", "/b", "/b"):   # první adresa ještě nic neznamená
+            slusne.zapis_odmitnuti("b.cz", adresa)
+            o = slusne.odmita_nastroje("b.cz")
+            pauzy.append(o and round((slusne._dalsi_pokus(o) - o["posledni"]) / 86400))
+        self.assertEqual(pauzy, [None, 1, 3, 7, 7])
+
+    def test_odblokuj_zrusi_odmitani(self):
+        self.odmitni("/403/a", "/403/b")
+        with contextlib.redirect_stdout(io.StringIO()):
+            slusne.main(["odblokuj", "127.0.0.1"])
+        self.assertEqual(self.get("/ok"), b"ok")
+
+    def test_vypadek_se_zapise_a_uspech_ho_smaze(self):
+        with self.assertRaises(urllib.error.HTTPError):
+            self.get("/502")
+        self.assertEqual(slusne.vypadek("127.0.0.1")["popis"], "HTTP 502")
+        self.get("/ok")   # výpadek web nezastaví
+        self.assertIsNone(slusne.vypadek("127.0.0.1"))
+
+    def test_nedostupny_server_je_vypadek(self):
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            zavreny = f"http://127.0.0.1:{s.getsockname()[1]}/"
+        with self.assertRaises(urllib.error.URLError):
+            urllib.request.urlopen(zavreny, timeout=5)
+        self.assertTrue(slusne.vypadek("127.0.0.1"))
+        slusne._smaz("127.0.0.1", "vypadek")
+        slusne.curl(["-s", zavreny])
+        self.assertEqual(slusne.vypadek("127.0.0.1")["popis"], "odmítl spojení")
+        self.assertFalse(slusne._byl_uspech("127.0.0.1"))
+
+    def test_chyba_site_uzivatele_neni_vypadek(self):
+        self.assertIsNone(slusne._popis_vypadku(socket.gaierror(-2, "Name or service not known")))
+
+    def test_stav_rozlisi_potize(self):
+        slusne.zablokuj("a.cz", "HTTP 429")
+        for adresa in ("https://b.cz/1", "https://b.cz/2"):
+            slusne.zapis_odmitnuti("b.cz", adresa)
+        slusne.zapis_vypadek("c.cz", "HTTP 502")
+        slusne.zapis_odmitnuti("d.cz", "https://d.cz/1")
+        a, b, c = slusne._stavy()
+        self.assertIn("a.cz: zablokováno", a)
+        self.assertIn("ODMÍTÁ NÁSTROJE: b.cz", b)
+        self.assertIn("c.cz: výpadek", c)
 
     def test_403_uprostred_prace_zablokuje(self):
         self.get("/ok")
