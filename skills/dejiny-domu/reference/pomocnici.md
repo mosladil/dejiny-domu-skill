@@ -10,6 +10,11 @@ písma rozdíl nebyl. Opus je dražší, u rukopisů se vyplatí.
 pomocníky na výchozím modelu a jejich čtení rukopisů ověřuj pečlivěji (nebo nabídni, že je přečteš sám v hlavní
 konverzaci).
 
+**Druhé čtení bez nápovědy:** údaj, na kterém stojí stáří domu nebo majitel (číslo domu, rok, příjmení, částka), nech
+podruhé přečíst pomocníka jen ze snímku. Zadání „přepiš celý zápis“, bez očekávané hodnoty, starého přepisu a jmen
+z nálezů; porovnej až potom a neshodu rozhodni podle stejného znaku jinde v téže ruce. **Proč:** kontrola, která výsledek
+zná, potvrdí i chybu. Ani shoda dvou čtení není důkaz: podobné číslice (1 a 7) spletou všichni stejně.
+
 **Jeden pomocník na portál v jednom prohlížeči:** záložky jednoho prohlížeče sdílejí relaci portálu (přihlášení,
 poslední hledání, otevřený svazek). Hledání jednoho pomocníka pak druhému přesměruje detail nebo výsledky na jinou knihu
 (pozorováno v badatelnách SOA Litoměřice a ZA Opava). Další pomocníci proto na tom portálu pracují jen s uloženými
