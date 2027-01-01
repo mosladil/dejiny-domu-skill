@@ -246,6 +246,16 @@ class TestPrejmenovatSmazat(Projekt):
             self.assertTrue(os.path.exists(self.path("pracovni", "smazane", d, jmeno.format(self.STARY))))
         self.assertEqual(self.nastroj("kontrola.py").returncode, 0)
 
+    def test_kdyz_zaloha_selze_zapis_v_datech_zustane(self):   # #131
+        os.remove(self.path("data", "pribeh_dum.md"))
+        with open(self.path("data", "domy.py"), "w", encoding="utf-8") as f:
+            f.write(DOMY.replace(self.STARY, "lhota_scitani_cp12_1890_2"))
+        os.makedirs(self.path("pracovni", "smazane", self.STARY + ".json"))   # na místě zálohy je složka: zápis selže
+        pred = [self.text("data", n + ".json") for n in ("zaznamy", "prepisy", "zvyrazneni")]
+        self.assertNotEqual(self.nastroj("zapis.py", "--smazat", self.STARY).returncode, 0)
+        self.assertEqual([self.text("data", n + ".json") for n in ("zaznamy", "prepisy", "zvyrazneni")], pred)
+        self.assertTrue(os.path.exists(self.path("vyrezy", self.STARY + ".jpg")))
+
     def test_smaze_prvni_polozku_slovniku_beze_zmeny_formatu(self):
         self.zapis("prepisy", "lhota_scitani_cp12_1890_2", {"orig": "b", "cs": "b"})
         pred = self.text("data", "prepisy.json")

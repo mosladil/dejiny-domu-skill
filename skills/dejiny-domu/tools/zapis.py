@@ -26,7 +26,7 @@ nástroj nic nezmění a vypíše je (pak --sloucit, nebo --prepsat). Python skr
 Souběžní pomocníci se střídají přes zámek (pracovni/.zamky/), žádný zápis se neztratí. Ostatní nástroje zapisují
 do data/ přes funkci zapis() odsud.
 """
-import contextlib, json, os, re, sys, tempfile, time
+import contextlib, functools, json, os, re, sys, tempfile, time
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -276,20 +276,21 @@ def prejmenuj(stary, novy):
     return zmenene
 
 
-def odeber(nazev, klic):
-    """Odebere položku `klic` z data/<nazev>.json beze změny formátu zbytku; vrací odebranou hodnotu, nebo None."""
+def odeber(nazev, klic, zalohuj):
+    """Odebere položku `klic` z data/<nazev>.json beze změny formátu zbytku; vrací, jestli tam byla.
+    zalohuj(hodnota) se volá před zápisem: když záloha selže, data zůstanou beze změny."""
     path = os.path.join(ROOT, "data", nazev + ".json")
     if not os.path.exists(path):
-        return None
+        return False
     with zamek(nazev):
         text = open(path, encoding="utf-8-sig").read()
         data = json.loads(text) if text.strip() else None
         if not data:
-            return None
+            return False
         poz = polozky(text)
         idx = poradi_polozky(nazev, data, poz, klic)
         if idx is None:
-            return None
+            return False
         hodnota = data[idx] if nazev in SEZNAMY else data[klic]
         if idx > 0:   # od konce předchozí položky (i s čárkou) po konec této
             text = text[:poz[idx - 1][2]] + text[poz[idx][2]:]
@@ -300,8 +301,9 @@ def odeber(nazev, klic):
         else:
             text = "[]\n" if nazev in SEZNAMY else "{}\n"
         json.loads(text)   # pojistka: výsledek musí být platný JSON
+        zalohuj(hodnota)
         zapis_atomicky(path, text)
-        return hodnota
+        return True
 
 
 def smaz(klic):
@@ -315,12 +317,14 @@ def smaz(klic):
     kos = os.path.join(ROOT, "pracovni", "smazane")
     os.makedirs(kos, exist_ok=True)
     zmenene, zaloha = [], {}
+
+    def zalohuj(nazev, hodnota):
+        zaloha[nazev] = hodnota
+        zapis_atomicky(os.path.join(kos, klic + ".json"), json.dumps(zaloha, ensure_ascii=False, indent=1))
+
     for nazev in DATA_ZAPISU:
-        if (hodnota := odeber(nazev, klic)) is not None:
-            zaloha[nazev] = hodnota
+        if odeber(nazev, klic, functools.partial(zalohuj, nazev)):
             zmenene.append(f"data/{nazev}.json")
-    with open(os.path.join(kos, klic + ".json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(zaloha, f, ensure_ascii=False, indent=1)
     for p, _ in obrazky(klic):
         cil = os.path.join(kos, os.path.relpath(p, ROOT))
         os.makedirs(os.path.dirname(cil), exist_ok=True)
