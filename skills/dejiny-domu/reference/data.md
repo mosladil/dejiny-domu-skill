@@ -53,6 +53,8 @@ ISSUES = [("Kdy dům dostal číslo 12?", "Otevřené: v matrice 1786 je Novák 
     `"12-stary"` s `cp="12"`, oba s obdobím v `cisla`. Stejné číslo ještě neznamená stejný dům a nové číslo nový dům
     – co je stejná stavba, rozhodni podle pramenů a napiš do `note`.
 - Kontrola upozorní na dva domy se stejným `cp` a `cast`, kterým chybí období v `cisla`.
+- `nazev`: jedno krátké jméno („U Nováků“, „Stará hospoda“), nebo prázdné. Přezdívky po hospodářích, německá a starší
+  jména s obdobím patří do `popis`. Proč: `nazev` jde do nadpisu, seznamu domů i na mapu.
 - `rok` / `od` / `do` jako text: „1352“, „22. 7. 1352“, „asi 1600“, „před 1654“. Web řadí podle prvního čtyřčíslí,
   bez něj přibližně podle století („konec 18. století“, „50. léta 20. století“); „80. léta“ bez století skončí na konci.
 - `udalosti`: stavba, požár, přestavba, dělení gruntu, prodej, sčítání (shrnutí domácnosti), válka, elektrifikace…
