@@ -149,13 +149,23 @@ def zkontroluj_stahovani(adresa, co):
                    f"Řekni to uživateli. Podrobnosti: reference/podminky.md")
 
 
+_nactene = {}   # cesta → (podpis souboru, data): export posuzuje stovky obrázků nad týmiž daty
+
+
 def _jload(root, name, default):
+    """Data projektu z data/<name>; každý soubor se čte jen jednou, dokud se nezmění (podpis z os.stat)."""
     p = os.path.join(root, "data", name)
     try:
+        st = os.stat(p)
+        podpis = (st.st_mtime_ns, st.st_ctime_ns, st.st_size, st.st_ino)
+        if p in _nactene and _nactene[p][0] == podpis:
+            return _nactene[p][1]
         with open(p, encoding="utf-8-sig") as f:
-            return json.load(f)
+            data = json.load(f)
     except (OSError, ValueError):
         return default
+    _nactene[p] = (podpis, data)
+    return data
 
 
 def zdroj_obrazku(root, klic):

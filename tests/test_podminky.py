@@ -88,6 +88,32 @@ class PodminkyTest(unittest.TestCase):
         self.assertEqual(podminky.posoud_obrazek(self.tmp, "foto")[0], "ok")   # vlastní fotka bez odkazu
         self.assertEqual(podminky.posoud_obrazek(self.tmp, "nic")[0], "pozor")
 
+    def test_data_cte_kazdy_soubor_jednou(self):   # export posuzuje stovky obrázků nad týmiž daty
+        self.data("svazky.json", {})
+        self.data("zaznamy.json", [{"klic": "a", "svazek": "s", "odkaz": "https://www.mza.cz/actapublica/matrika/detail/1"}])
+        self.data("mapy.json", [])
+        self.data("dokumenty.json", [])
+        puvodni, volani = podminky.json.load, []
+        podminky.json.load = lambda f: volani.append(f.name) or puvodni(f)
+        try:
+            for _ in range(50):
+                podminky.posoud_obrazek(self.tmp, "nic")
+        finally:
+            podminky.json.load = puvodni
+        self.assertEqual(len(volani), 4)
+
+    def test_data_po_zmene_souboru_cte_znovu(self):
+        self.data("svazky.json", {})
+        self.data("zaznamy.json", [{"klic": "a", "svazek": "s", "odkaz": "https://www.mza.cz/actapublica/matrika/detail/1"}])
+        self.assertEqual(podminky.posoud_obrazek(self.tmp, "a")[0], "souhlas")
+        p = os.path.join(self.tmp, "data", "zaznamy.json")
+        pred = os.path.getsize(p)
+        self.data("zaznamy.json", [{"klic": "b", "svazek": "s", "odkaz": "https://www.mza.cz/actapublica/matrika/detail/1"}])
+        self.assertEqual(os.path.getsize(p), pred)   # stejná délka: změnu pozná jen podle času a inode
+        st = os.stat(p)
+        os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns + 10**9))
+        self.assertEqual(podminky.posoud_obrazek(self.tmp, "a")[0], "pozor")   # zápis „a“ už v datech není
+
     def test_odkaz_bez_hostitele(self):   # #25: odkaz na stránku vlastního webu shodil export i kontrolu
         for adresa in ("/obec/", "//", "//obec/", "https://", " /zdroj/x/ "):
             self.assertEqual(podminky.host_z(adresa), "", adresa)
