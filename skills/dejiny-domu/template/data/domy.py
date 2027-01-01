@@ -18,7 +18,7 @@ OBEC = dict(
 )
 
 # Časová osa obce: dict(rok="1352", text="…", st="lit", r=[klíče], zdroj="vlastivěda okresu, s. 389")
-# rok jako text („1352“, „22. 7. 1352“, „asi 1600“, „1618–1620“) – web podle prvního čtyřčíslí řadí.
+# rok jako text („1352“, „22. 7. 1352“, „asi 1600“, „1618–1620“) – web řadí podle prvního čtyřčíslí, bez něj podle století.
 OBEC_UDALOSTI = [
 ]
 

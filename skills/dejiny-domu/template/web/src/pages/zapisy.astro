@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import HouseLink from '../components/HouseLink.astro';
-import { recordList, dateKey, href, pojmy } from '../lib/data.js';
-const list = [...recordList].sort((a, b) => dateKey(a.date) - dateKey(b.date));
+import { recordList, podleData, href, pojmy } from '../lib/data.js';
+const list = [...recordList].sort(podleData);
 const kinds = [...new Set(list.map((r) => r.kindName))];
 ---
 <Base title="Prameny">

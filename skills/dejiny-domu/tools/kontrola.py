@@ -16,7 +16,7 @@ if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze 
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from platnost import bez_brany, chyba_adresy_menu, chyba_odkazu, chyba_odpovedi, chyby_odkazu_v_textu, chyby_vyhrad, chyba_polohy, chyba_vyrezu, chyby_adres_domu, chyby_cisel_domu, cislo_domu, nemozna_data, obracene_rozpeti, obraceny_interval, otevreny_web, pristup_nerozhodnuty, proc_neprolinat, skupiny_map  # noqa: E402
-from platnost import nacti_domy, nacti_json  # noqa: E402
+from platnost import nacti_domy, nacti_json, odhad_roku  # noqa: E402
 STAVY = ("doc", "lit", "prob", "fam", "unk")
 DRUHY = set("NOZISGKMCLJ")
 
@@ -128,8 +128,8 @@ def main():
             for dt in nemozna_data(h):
                 err.append(f"{kde}: datum {dt} v kalendáři není (oprav podle pramenu)")
     for i, e in enumerate(ns.get("OBEC_UDALOSTI", [])):
-        if not re.search(r"\d{4}", str(e.get("rok", ""))):
-            warn.append(f"událost obce č. {i + 1}: rok bez letopočtu – na webu se zařadí na konec")
+        if not re.search(r"\d{4}", str(e.get("rok", ""))) and odhad_roku(e.get("rok")) is None:
+            warn.append(f"událost obce č. {i + 1}: rok bez letopočtu i století – na webu se zařadí na konec")
         polozka(f"událost obce {e.get('rok')}", e)
         data_v(f"událost obce {e.get('rok')}", e.get("rok"), e.get("text"))
     for cp, d in D.items():

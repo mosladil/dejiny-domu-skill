@@ -921,6 +921,17 @@ class TestExport(Projekt):
         self.assertTrue(os.path.exists(self.path("web", "public", "img", ZAZNAM["klic"] + ".jpg")))
         self.assertTrue(os.path.exists(self.path("web", "public", "zdroje", ZAZNAM["klic"] + ".jpg")))
 
+    def test_odhad_ze_stoleti_radi_ale_neni_nejstarsi_zminka(self):   # #111
+        self.napln()
+        with open(self.path("data", "domy.py"), "w", encoding="utf-8") as f:
+            f.write(DOMY.replace('dict(rok="1352"', 'dict(rok="13. století", text="Osídlení.", st="lit", zdroj="x"),\n    dict(rok="1352"'))
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        s = self.site()
+        self.assertEqual(s["village"]["events"][0]["year"], "13. století")
+        self.assertEqual(s["stats"]["oldest"], 1352)
+        self.assertEqual(s["records"][0]["sort"], 18900000)
+
     def test_prekresli_jen_obrazek_se_zmenenymi_ramecky(self):   # #114
         self.napln()
         druhy = "lhota_scitani_cp12_1890_2"

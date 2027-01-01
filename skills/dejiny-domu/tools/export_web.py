@@ -15,7 +15,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 from platnost import bez_brany, chyba_adresy_menu, chyba_odkazu, chyba_odpovedi, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, neverejne_fotky, otevreny_web, pristup_nerozhodnuty, rozmery_obrazku, norm_answer, proc_neprolinat, skupiny_map, slugify, vyhrady  # noqa: E402
-from platnost import DATUM, nacti_domy, nacti_json  # noqa: E402
+from platnost import DATUM, nacti_domy, nacti_json, odhad_roku  # noqa: E402
 ROOT = os.path.dirname(TOOLS)
 if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze složky skillu: data projektu tam nejsou, zápis by šel do skillu
     sys.exit(f"{os.path.basename(__file__)}: {ROOT} není složka projektu (chybí data/STAV.md). "
@@ -186,11 +186,12 @@ def group_buttons(md):
 
 
 def year_key(text):
-    """Řadicí klíč z „1351“, „22. 7. 1351“, „asi 1600“, „1786–1820“ (první čtyřčíslí, pak den a měsíc)."""
+    """Řadicí klíč z „1351“, „22. 7. 1351“, „asi 1600“, „1786–1820“ (první čtyřčíslí, pak den a měsíc);
+    bez letopočtu přibližně podle století, neznámé datum na konec."""
     t = str(text or "")
     m = re.search(r"\d{4}", t)
     if not m:
-        return 99999999
+        return (odhad_roku(t) or 9999) * 10000
     parts = re.findall(r"\d+", t[:m.start()])
     d, mo = (parts + [0, 0])[:2] if len(parts) >= 2 else (0, (parts or [0])[0])
     return int(m.group(0)) * 10000 + int(mo) * 100 + int(d)
@@ -456,6 +457,7 @@ def main():
         r["kindName"] = KINDS.get(r["kind"], r["kind"])
         r["houses"] = list(dict.fromkeys(refs.get(key, [])))
         r["village"] = key in village_refs
+        r["sort"] = year_key(r["date"])   # pořadí zápisů na webu
         records.append(r)
 
     maps = [dict(img=m["img"], year=str(m.get("rok", "")), title=m.get("nazev", ""), source=m.get("zdroj", ""),
@@ -471,10 +473,9 @@ def main():
                    link=e.get("odkaz", ""), linkText=e.get("odkaz_text", ""), approx=bool(e.get("priblizne")))
               for n, e in jload("mista.json", {}).items() if e.get("lat") is not None]
 
-    years = [year_key(e["year"]) // 10000 for e in village_events] + \
-            [year_key(e["year"]) // 10000 for h in houses.values() for e in h["events"]] + \
-            [year_key(owner_year(o)) // 10000 for h in houses.values() for o in h["owners"]]
-    years = [y for y in years if y < 9999]
+    dates = [e["year"] for e in village_events] + [e["year"] for h in houses.values() for e in h["events"]] + \
+            [owner_year(o) for h in houses.values() for o in h["owners"]]
+    years = [int(m[0]) for t in dates if (m := re.search(r"\d{4}", t))]   # jen letopočty, odhad ze století ne
     stats = dict(houses=len(houses), records=len(records), maps=len(maps),
                  people=sum(len(h["people"]) for h in houses.values()),
                  owners=sum(len(h["owners"]) for h in houses.values()), oldest=min(years) if years else None)

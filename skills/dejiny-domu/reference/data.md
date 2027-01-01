@@ -53,7 +53,8 @@ ISSUES = [("Kdy dům dostal číslo 12?", "Otevřené: v matrice 1786 je Novák 
     `"12-stary"` s `cp="12"`, oba s obdobím v `cisla`. Stejné číslo ještě neznamená stejný dům a nové číslo nový dům
     – co je stejná stavba, rozhodni podle pramenů a napiš do `note`.
 - Kontrola upozorní na dva domy se stejným `cp` a `cast`, kterým chybí období v `cisla`.
-- `rok` / `od` / `do` jako text: „1352“, „22. 7. 1352“, „asi 1600“, „před 1654“. Web řadí podle prvního čtyřčíslí.
+- `rok` / `od` / `do` jako text: „1352“, „22. 7. 1352“, „asi 1600“, „před 1654“. Web řadí podle prvního čtyřčíslí,
+  bez něj přibližně podle století („konec 18. století“, „50. léta 20. století“); „80. léta“ bez století skončí na konci.
 - `udalosti`: stavba, požár, přestavba, dělení gruntu, prodej, sčítání (shrnutí domácnosti), válka, elektrifikace…
 - `drzitele`: jeden řádek = jeden držitel (u manželů „Jan a Marie Novákovi“), `jak` = koupě / dědictví / přiženění / dražba / přídělem.
 - `obyvatele`: lidé, kteří v domě žili (i výměnkáři, čeleď, nájemníci). `f` krátká fakta
@@ -122,7 +123,7 @@ Obě adresy podle pravidla v oddílu „Adresy odkazů“.
   by prolínání jen předstíral; automatické zarovnání přes OpenCV selhává – jiná sezóna, rozlišení). Pro prolínání stáhni
   sérii se stejným bbox (WMS/ArcGIS export, např. ortofota ČÚZK po letech, `cuzk_archiv.py mapa` se stejným poloměrem).
 - `zdroj` povinně (autorská práva). Je vidět na webu – žádné TODO ani pracovní poznámky; ty patří do `poznamka`
-  (na web nejde). `rok` musí obsahovat čtyřčíslí („1827“, „asi 1840“), jinak se mapa řadí na konec.
+  (na web nejde). `rok` piš s čtyřčíslím („1827“, „asi 1840“), jinak se mapa řadí jen odhadem nebo na konec.
 
 ## `mista.json` – další body na mapě
 ```json

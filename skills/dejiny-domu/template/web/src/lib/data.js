@@ -31,13 +31,8 @@ export const href = {
   record: (key) => `/zdroj/${key}/`,
 };
 
-/** Sortable number from dates like "12. 5. 1811", "3/1867", "12/1790", "1797", "asi 1600". */
-export function dateKey(date) {
-  const y = ((date ?? '').match(/\d{4}/) || ['9999'])[0];
-  const parts = date.slice(0, date.indexOf(y)).match(/\d+/g) || [];
-  const [d, m] = parts.length >= 2 ? [parts[0], parts[1]] : [0, parts[0] || 0];
-  return Number(y) * 10000 + Number(m) * 100 + Number(d);
-}
+/** Porovnání dvou zápisů podle data; řadicí číslo `sort` počítá export_web.py (year_key). */
+export const podleData = (a, b) => a.sort - b.sort;
 
 // h.part = část obce (pole `cast`), když má obec víc částí se stejnými čísly
 export const houseTitle = (h) => `${h.part ? `${h.part} ` : ''}čp. ${h.cp}${h.name ? ` – ${h.name}` : ''}`;
