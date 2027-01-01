@@ -1772,12 +1772,14 @@ def archiv(cesta, params, binary=False):
     print("export", oid)
     return jpeg(0 if oid in CERNY else 128)
 cuzk_archiv.archiv = archiv
-cuzk_archiv.lms("x", nahled=True)
+cuzk_archiv.lms("Horní Lhota 12", nahled=True)
+cuzk_archiv.lms("Horní Lhota 14", nahled=True, polomer=150)
 """], cwd=self.root, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(re.findall(r"export (\d)", p.stdout), ["1", "2", "3", "4"])   # 1952: nejdřív bližší 2, pak 3
+        self.assertEqual(re.findall(r"export (\d)", p.stdout), ["1", "2", "3", "4"] * 2)   # 1952: nejdřív bližší 2, pak 3
         ulozene = sorted(os.listdir(os.path.join(self.root, "pracovni", "lms")))
-        self.assertEqual(ulozene, ["lms_1949_M.1949.R.1.jpg", "lms_1952_M.1952.R.3.jpg", "lms_1966_M.1966.R.4.jpg"])
+        self.assertEqual(ulozene, [f"lms_{s}_{misto}.jpg" for s in ("1949_M.1949.R.1", "1952_M.1952.R.3", "1966_M.1966.R.4")
+                                   for misto in ("horni-lhota-12", "horni-lhota-14_150m")])   # #110: domy se nepřepíšou
         self.assertIn("do PDF ani na web ne", p.stdout)
 
 

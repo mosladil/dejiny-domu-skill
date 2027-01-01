@@ -42,10 +42,10 @@ Použití (z kořene projektu):
       1 : 25 000 (50.–60. léta, budovy vidět), Základní mapa 1 : 10 000. Najde id rastrů ve službě nonstable pro
       export (rastry se jmenují jinak než klad, proto hledání podle části názvu). Menší měřítka (generální mapa,
       topografické mapy od 1 : 50 000, Základní mapy od 1 : 25 000) jen jmenuje: dům na nich není vidět.
-  cuzk_archiv.py lms "Horní Lhota 12" | lat,lon [--nahled]
+  cuzk_archiv.py lms "Horní Lhota 12" | lat,lon [--nahled [--polomer 400]]
       které ročníky leteckých měřických snímků z 30.–60. let (armáda, © MO ČR) místo pokrývají. S --nahled uloží
-      z každého ročníku výřez ±400 m (800 px) do pracovni/lms/ ke čtení: snímek s místem nejblíž středu, okraj filmu
-      přeskočí. Soubor snímku je placený a jen pro vlastní potřebu: náhled do PDF ani na web ne (podminky.md).
+      z každého ročníku výřez ±400 m (800 px) do pracovni/lms/ ke čtení, místo je v názvu souboru: snímek s místem
+      nejblíž středu, okraj filmu přeskočí. Menší --polomer (m) až podle náhledu: snímky jsou usazené jen přibližně. Soubor snímku je placený a jen pro vlastní potřebu: náhled do PDF ani na web ne (podminky.md).
 Ber ohled na server: stahuj jen listy a výřezy, které čteš. Výsledek ulož do dokumentů a dál vyrez.py + mapy.json.
 """
 import functools, glob, json, math, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request
@@ -53,7 +53,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepřidá složku skriptu sama
-from platnost import vyrez_sjtsk  # noqa: E402
+from platnost import slugify, vyrez_sjtsk  # noqa: E402
 import mista  # noqa: E402
 import slusne; slusne.instaluj()   # společný limit rychlosti k webům archivů (slusne.py)
 
@@ -403,10 +403,12 @@ def od_stredu(geometrie, x, y):
     return math.hypot((max(xs) + min(xs)) / 2 - x, (max(ys) + min(ys)) / 2 - y) / sirka
 
 
-def lms_nahled(snimky, x, y, slozka):
-    """Z každého ročníku jeden náhled kolem místa: snímek s místem nejblíž středu, okraj filmu přeskočí."""
+def lms_nahled(snimky, x, y, slozka, pripona, r=LMS_POLOMER):
+    """Z každého ročníku jeden náhled r metrů kolem místa: snímek s místem nejblíž středu, okraj filmu přeskočí.
+    pripona = místo do názvu: dva domy bývají na témže snímku a druhý náhled by první přepsal."""
     os.makedirs(slozka, exist_ok=True)
-    r = LMS_POLOMER
+    if r != LMS_POLOMER:
+        pripona += f"_{r}m"
     for rok, rada in sorted(snimky.items()):
         for snimek in sorted(rada, key=lambda s: od_stredu(s["geometry"], x, y))[:2]:   # 2. pokus, když 1. je okraj filmu
             img = archiv(f"{LMS}/exportImage", {
@@ -415,7 +417,7 @@ def lms_nahled(snimky, x, y, slozka):
                 "mosaicRule": json.dumps({"mosaicMethod": "esriMosaicLockRaster",
                                           "lockRasterIds": [snimek["attributes"]["OBJECTID"]]})}, binary=True)
             if podil_jasu(img, 0, CERNA) < OKRAJ_PODIL:
-                out = os.path.join(slozka, f"lms_{rok}_{snimek['attributes']['Name']}.jpg")
+                out = os.path.join(slozka, f"lms_{rok}_{snimek['attributes']['Name']}_{pripona}.jpg")
                 save_jpeg(img, out)
                 print(f"{rok}: {out}")
                 break
@@ -425,7 +427,7 @@ def lms_nahled(snimky, x, y, slozka):
           "porovnávej podle návsi a cest, ne podle středu obrázku.")
 
 
-def lms(m, nahled=False):
+def lms(m, nahled=False, polomer=LMS_POLOMER):
     """Ročníky leteckých měřických snímků nad místem; s nahled i pracovní výřezy kolem místa."""
     x, y = mista.sjtsk(*mista.stred(m))
     d = archiv(f"{LMS}/query", {
@@ -441,7 +443,7 @@ def lms(m, nahled=False):
         jmena = sorted(f["attributes"]["Name"] for f in rada)
         print(f"{rok}: {len(jmena)}× ({', '.join(jmena[:3])}{', …' if len(jmena) > 3 else ''})")
     if nahled:
-        return lms_nahled(rocniky, x, y, os.path.join(ROOT, "pracovni", "lms"))
+        return lms_nahled(rocniky, x, y, os.path.join(ROOT, "pracovni", "lms"), slugify(m), polomer)
     print(f"Prohlédni v aplikaci: {REFERER}?start=lms, nebo náhledy: lms <místo> --nahled "
           "(snímky jen prohlížet a popsat, výřez do výstupu ne)")
 
@@ -514,6 +516,9 @@ if __name__ == "__main__":
     elif len(a) >= 2 and a[0] == "rady":
         rady(a[1])
     elif len(a) >= 2 and a[0] == "lms":
-        lms(a[1], "--nahled" in a[2:])
+        polomer = a[a.index("--polomer") + 1:][:1] if "--polomer" in a else [str(LMS_POLOMER)]
+        if not polomer or not polomer[0].isdigit() or not 50 <= int(polomer[0]) <= 2000:
+            sys.exit("lms: --polomer chce celé číslo 50–2000 (metry)")
+        lms(a[1], "--nahled" in a[2:], int(polomer[0]))
     else:
         sys.exit(__doc__)
