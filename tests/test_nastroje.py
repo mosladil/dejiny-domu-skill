@@ -1438,6 +1438,23 @@ dnnt.hledej(["text_ocr:Saubernitz", "--od", "1920", "--do", "1945"])
         self.assertIn("teď neodpovídá (prázdná nebo jiná než JSON odpověď)", p.stderr)
         self.assertNotIn("Traceback", p.stderr)
 
+    def test_prectene_stranky_zmizi_z_cteciho_listu(self):   # #112
+        kod = """
+def st(n):
+    return dict(pid=f"uuid:{n}", datum="1932", strana=n, pristup="DNNT", titul="Adresář", verejne="", knihovna="", uryvky=["<a>\\nb"])
+"""
+        self.py(kod + "dnnt.uloz('dl14', [st('a'), st('b'), st('c')])")
+        poznamky = self.path("pracovni", "dnnt", "dl14_poznamky (1).tsv")
+        with open(poznamky, "w", encoding="utf-8") as f:
+            f.write("pid\tdatum\tstrana\ttitul\tpoznamka\nuuid:b\t1932\tb\tAdresář\tnic\n")
+        self.assertIn("odebráno 1 přečtených stránek, zbývá 2", self.py("dnnt.precteno('dl14')"))
+        lst = self.text("pracovni", "dnnt", "dl14.html")
+        self.assertEqual(re.findall(r'data-pid="([^"]+)"', lst), ["uuid:a", "uuid:c"])
+        self.assertIn("function stahni()", lst)
+        os.remove(poznamky)   # další vrácený soubor starý přepíše, přečtené stránky zůstanou zapamatované
+        self.assertIn("nedávám 1 stránek", self.py(kod + "dnnt.uloz('dl14', [st('b'), st('d')])"))
+        self.assertEqual(re.findall(r'data-pid="([^"]+)"', self.text("pracovni", "dnnt", "dl14.html")), ["uuid:d"])
+
     def test_bez_neverejnych_stranek_smaze_stary_cteci_list(self):
         os.makedirs(self.path("pracovni", "dnnt"), exist_ok=True)
         with open(self.path("pracovni", "dnnt", "dl14.html"), "w", encoding="utf-8") as f:

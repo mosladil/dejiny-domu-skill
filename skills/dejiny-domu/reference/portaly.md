@@ -879,7 +879,9 @@ u venkovského domu okresní vlastivědy, noviny a místopisné slovníky po roc
   Kde je stejný titul, rok a strana veřejně (třeba v MZK nebo VKOL), přečte ji `ocr` sám; přidá i veřejné nálezy, které NK nemá.
 - **Čtecí list:** zbylé neveřejné stránky dá `hledej --ulozit dl14` do `pracovni/dnnt/dl14.html`. Pošli ho uživateli:
   u každé stránky odkaz na ndk.cz, úryvek a políčko, kam vlastními slovy zapíše fakta. Tlačítkem stáhne `dl14_poznamky.tsv`,
-  uloží ho do `pracovni/dnnt/` a ty ho přečteš. Poznámka uživatele je `lit` s citací stránky, ne `doc`. Snímky obrazovky
+  uloží ho do `pracovni/dnnt/` a ty ho přečteš. Hned po zápisu nálezů pusť `dnnt.py precteno`: přečtené stránky z listu
+  odebere (v souboru jinak zůstanou a uživatel by je četl znovu). Poznámka uživatele je `lit` s citací stránky, ne `doc`.
+  Snímky obrazovky
   ani zkopírovaný text z DNNT nechtěj, podmínky kopírování zakazují.
 - **Bez přihlášení** je vyhledávání veřejné i pro DNNT stránky (úryvky, test výskytu slova na stránce). OCR text
   neveřejných stran bez přihlášení vrátí 403. Úryvek z vyhledávání je `lit` (čteno z OCR), ne `doc`, a nemusí být

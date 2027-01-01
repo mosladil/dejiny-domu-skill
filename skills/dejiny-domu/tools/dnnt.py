@@ -12,6 +12,9 @@ Použití (z kořene projektu):
       Dotaz jako v kramerius.py, např. 'text_ocr:"Dlouhá 14"'. --ulozit uloží seznam do pracovni/dnnt/<nazev>.tsv
       a čtecí list <nazev>.html: neveřejné stránky s odkazem na ndk.cz, úryvkem a políčkem na poznámku uživatele.
       --od/--do bere i čísla periodik. Zkomoleniny z OCR: slovo~1 (reference/portaly.md → Zkomoleniny).
+  dnnt.py precteno [<nazev>]
+      po zapsání nálezů z vrácených <nazev>_poznamky.tsv: přečtené stránky odebere ze čtecího listu <nazev>.html (bez
+      názvu ze všech) a zapamatuje v pracovni/dnnt/precteno.txt, další hledej --ulozit je do listu nedá.
   dnnt.py kontext <pid> '<slova>'
       úryvky ze zadané stránky (i neveřejné) kolem slov – kontext bez přihlášení; 0 úryvků = slova na stránce nejsou.
       Úryvek z OCR je „lit“, ne „doc“ (doc = přečteno na skenu).
@@ -180,6 +183,10 @@ def uloz(nazev, stranky):
         "\t".join(pole) + "\n" + "".join("\t".join(st[k] for k in pole) + "\n" for st in stranky))
     print("uloženo:", os.path.relpath(tsv, ROOT))
     cist = [st for st in stranky if st["pristup"] != "public" and not st["verejne"]]
+    hotove = prectene()
+    if preskoceno := sum(st["pid"] in hotove for st in cist):
+        print(f"do čtecího listu nedávám {preskoceno} stránek, které už uživatel přečetl")
+    cist = [st for st in cist if st["pid"] not in hotove]
     listek = os.path.join(DIR, nazev + ".html")
     if not cist:
         if os.path.exists(listek):   # starý list z dřívějšího hledání by sliboval stránky, které už v seznamu nejsou
@@ -188,6 +195,46 @@ def uloz(nazev, stranky):
     open(listek, "w", encoding="utf-8").write(cteci_list(nazev, cist))
     print(f"čtecí list: {os.path.relpath(listek, ROOT)} – {len(cist)} stránek přečte uživatel po přihlášení na ndk.cz; "
           f"poznámky stáhne tlačítkem jako {nazev}_poznamky.tsv (ulož do pracovni/dnnt/)")
+
+
+def prectene():
+    """Pid stránek, ke kterým uživatel vrátil poznámku; pamatuje si je i po přepsání *_poznamky.tsv."""
+    pamet = os.path.join(DIR, "precteno.txt")
+    soubory = glob.glob(os.path.join(glob.escape(DIR), "*_poznamky*.tsv"))   # i „dl14_poznamky (1).tsv“ z prohlížeče
+    pidy = set()
+    for f in [pamet] * os.path.exists(pamet) + soubory:
+        with open(f, encoding="utf-8-sig") as r:
+            pidy |= {p for radek in r if PID.fullmatch(p := radek.split("\t")[0].strip())}
+    if pidy:
+        with open(pamet, "w", encoding="utf-8", newline="\n") as w:
+            w.write("\n".join(sorted(pidy)) + "\n")
+    return pidy
+
+
+KARTA = re.compile(r'<div class="st">.*?<textarea data-pid="([^"]*)".*?</textarea></div>\n', re.S)
+
+
+def precteno(nazev=None):
+    """Odebere přečtené stránky z hotových čtecích listů; list bez zbylých stránek smaže."""
+    hotove = prectene()
+    listy = [os.path.join(DIR, nazev + ".html")] if nazev else sorted(glob.glob(os.path.join(glob.escape(DIR), "*.html")))
+    if nazev and not os.path.exists(listy[0]):
+        sys.exit(f"Čtecí list {os.path.relpath(listy[0], ROOT)} není.")
+    for cesta in listy:
+        with open(cesta, encoding="utf-8") as r:
+            text = r.read()
+        pidy = [html.unescape(p) for p in KARTA.findall(text)]
+        zbyva = [p for p in pidy if p not in hotove]
+        if len(zbyva) == len(pidy):
+            print(f"{os.path.relpath(cesta, ROOT)}: nic k odebrání, zbývá {len(zbyva)} stránek")
+            continue
+        if zbyva:
+            with open(cesta, "w", encoding="utf-8") as w:
+                w.write(KARTA.sub(lambda m: "" if html.unescape(m[1]) in hotove else m[0], text))
+        else:
+            os.remove(cesta)
+        print(f"{os.path.relpath(cesta, ROOT)}: odebráno {len(pidy) - len(zbyva)} přečtených stránek, "
+              + (f"zbývá {len(zbyva)}" if zbyva else "nezbývá žádná, list smazán"))
 
 
 def kontext(pid, slova):
@@ -352,6 +399,8 @@ def prikaz(a):
     c, a = a[0], a[1:]
     if c == "hledej" and a:
         hledej(a)
+    elif c == "precteno" and len(a) <= 1:
+        precteno(*a)
     elif c == "kontext" and len(a) == 2:
         kontext(*a)
     elif c == "ocr" and a:
