@@ -105,7 +105,10 @@ Obě adresy podle pravidla v oddílu „Adresy odkazů“.
 `orig` po sloupcích s `[Názvem sloupce]`, nejisté „(?)“, nečitelné „[…]“.
 **Nečitelné nedoplňuj** obvyklou formulací ani tím, co víš odjinud. „(?)“, „[…]“ a obě možnosti čtení přenes i do `cs`,
 deníku, `domy.py` a textů; závěr, který na nich stojí, je nejvýš `prob`. Ověření platí jen pro údaje, které se znovu
-četly, ne pro celý zápis. Proč: bez značky bere další práce domněnku jako přečtenou. U gruntovních knih vysvětli staré pojmy
+četly, ne pro celý zápis. Proč: bez značky bere další práce domněnku jako přečtenou.
+U smluv a předání hlavního domu je `orig` celý zápis i s okraji. Co jinde vynecháš, popiš („[vynecháno: roboty
+a dávky]“), „[…]“ je jen nečitelné. Proč: co je důležité, se ukáže až později a z teček nejde poznat, co chybí.
+U gruntovních knih vysvětli staré pojmy
 (kopa, vejrunk, výminek, závdavek) v `cs`. Rámečky zapisuje `ramecek.py`. Přepis s údaji, které na web nesmí
 (jména vězňů, nemoci), drž celý v `pracovni/`, do `prepisy.json` jen verzi pro web: vše odtud jde do exportu.
 
