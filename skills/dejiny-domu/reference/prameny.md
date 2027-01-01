@@ -242,6 +242,9 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
    Obec, která v mapě chybí, neznamená, že kniha není.
 3. Zápis o gruntu: „grunt N. N. … prodán … za … kop / zlatých“, splátky (vejrunky, německy „Wehrung/Wöhrung“ – v kurentu se plete s „Wohnung“ i „Waisen“, rozhoduje „-ehr-/-öhr-“), výměnek pro rodiče, podíly
    sourozenců. Postupně ho čti od posledního držitele zpátky. U každé změny držitele vznikne řádek v `drzitele`.
+   **Co se převádí**, ber z textu (jméno nebo číslo gruntu, výměra, návaznost na předchozí převod), ne z čísla domu
+   v nadpisu. Proč: to může být jen bydliště kupce nebo dědice a hospodář mohl mít gruntů víc. **Částky sečti** (díly proti
+   celku, 1 kopa = 60 grošů). Když nesedí, přečti znovu všechny a pak hledej odečtený dluh, dobytek nebo výměnek.
 4. **Vrchnostenský dům** (myslivna, fara, dvůr, mlýn, hospoda, zámek) v poddanské gruntovní knize často není (kniha
    začne až čp. 2) a v tereziánském katastru chybí v rustikálu. Hledej ho pod vrchností: dominikál, fase vrchnosti
    a farářů, josefinský katastr „Der Obrigkeit“ (bez čísla domu), urbáře, účty velkostatku. Chybějící dům v poddanské
