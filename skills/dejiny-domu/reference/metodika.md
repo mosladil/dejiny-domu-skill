@@ -47,7 +47,10 @@ domů a přečíslování), čtení matrik, lhůty v ČR a slovníček: `matriky
 - **Bratranci stejného jména v jedné vsi:** dům sám nestačí (bydleli vedle sebe i v jednom domě) – žádej rodiče
   **a** manželku.
 - **Vdova znovu vdaná** vystupuje pod dvěma příjmeními po mužích – spojuj podle rodného příjmení a jména otce.
-- **Rozpor mezi prameny:** originál má přednost před opisem; váž, kdo údaj oznámil a jak dlouho po události (věk
+- **Rozpor mezi prameny:** odporují-li si údaje z rukopisu (i součet, který nevychází, nebo odkaz, který nevede
+  k zápisu), **nejdřív znovu přečti celé zápisy** bez pohledu na starý přepis, do té doby je údaj `prob`. Proč: chyba
+  bývá spíš v našem čtení než u písaře a kdo ví, co hledá, najde i to, co v zápisu není. Trvá-li rozpor, má originál
+  přednost před opisem (originál, ne naše čtení originálu); váž, kdo údaj oznámil a jak dlouho po události (věk
   v úmrtním zápisu, který hlásil soused, je slabší než křestní zápis). Druhopis a originál nejsou dva nezávislé
   prameny, stejně jako adresáře opisující tentýž zdroj.
 - Před zápisem „tentýž dům / tatáž osoba“ vyjmenuj **ostatní kandidáty** (stejné čp. v jiné vsi, jmenovce ve
