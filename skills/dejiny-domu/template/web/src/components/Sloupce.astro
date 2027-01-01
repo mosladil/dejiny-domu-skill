@@ -1,0 +1,43 @@
+---
+// Podle Sloupce.astro ze skillu rodokmen (Jindřich Šaršon, MIT).
+// Svislé sloupce pro řadu, která má pořadí (měsíce, dny, počty dětí). items: [{ label, nazev, v, kdo?: [id z lide.json] }]
+// Nejvyšší sloupec je výrazný. Klepnutím na sloupec se pod grafem zobrazí, o koho jde.
+import Osoba from './Osoba.astro';
+const { items, popis } = Astro.props;
+const max = Math.max(1, ...items.map((x) => x.v));
+---
+<div class="sl" role="group" aria-label={popis}>
+  <div class="sl-graf">
+    {items.map((x) => (
+      <button type="button" class:list={['sl-s', { 'sl-max': x.v === max }]} disabled={!x.kdo?.length} aria-expanded="false" title={`${x.nazev}: ${x.v}`} aria-label={`${x.nazev}: ${x.v}`}>
+        <span class="sl-n">{x.v}</span>
+        <span class="sl-t" style={`height:${(x.v / max) * 8}rem`}></span>
+        <span class="sl-l">{x.label}</span>
+      </button>
+    ))}
+  </div>
+  {items.map((x) => <div class="sl-kdo small" hidden>{x.kdo?.length > 0 && <><b>{x.nazev}:</b> {x.kdo.map((s, i) => <>{i > 0 && ', '}<Osoba id={s} /></>)}</>}</div>)}
+</div>
+<script>
+  for (const g of document.querySelectorAll('.sl')) {
+    const tl = [...g.querySelectorAll('.sl-s')], kdo = [...g.querySelectorAll<HTMLElement>('.sl-kdo')];
+    tl.forEach((t, i) => t.addEventListener('click', () => {
+      const otevrit = kdo[i].hidden;
+      kdo.forEach((k, j) => { k.hidden = !(otevrit && j === i); tl[j].setAttribute('aria-expanded', String(!k.hidden)); });
+    }));
+  }
+</script>
+<style>
+  .sl { margin: .8rem 0 1rem; max-width: 46rem; }
+  .sl-graf { display: flex; align-items: flex-end; }
+  .sl-s { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 11rem; padding: .3rem 0 0; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+  .sl-s:disabled { cursor: default; }
+  .sl-s:not(:disabled):hover, .sl-s[aria-expanded='true'] { background: var(--accent-soft); }
+  .sl-n { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sl-t { width: min(70%, 1.5rem); min-height: 1px; margin-top: .15rem; border-radius: 4px 4px 0 0; background: #c9b394; }
+  .sl-l { align-self: stretch; border-top: 1px solid #cdbfa8; padding: .25rem 0; font-size: .82rem; text-align: center; }
+  .sl-max .sl-t { background: var(--accent); }
+  .sl-max .sl-n, .sl-max .sl-l { font-weight: 600; color: var(--ink); }
+  .sl-kdo { padding: .6rem .3rem; }
+  @media (max-width: 480px) { .sl-l { font-size: .75rem; } }
+</style>

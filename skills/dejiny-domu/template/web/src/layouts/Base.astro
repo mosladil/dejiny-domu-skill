@@ -2,20 +2,25 @@
 import '../styles/global.css';
 import '../styles/modern.css';
 import '../styles/hlavicka.css';
+import '../styles/hlavicka_svetla.css';
+import '../styles/vylepseni.css';
 import Ikona from '../components/Ikona.astro';
+import NahledOsoby from '../components/NahledOsoby.astro';
 import Hledani from '../components/Hledani.astro';
 import { znak } from '../lib/znak.js';
-import { config, popiskyMenu, mainHouse, href, pojmy, velke } from '../lib/data.js';
+import { config, people, popiskyMenu, mainHouse, houseList, href, pojmy, velke } from '../lib/data.js';
 import Doplnky from '../components/Doplnky.astro';
 const siteName = config.nazev || 'Dějiny domu';
+const kratky = typeof config.nazev_kratky === 'string' && config.nazev_kratky.trim();   // do hlavičky na mobilu (web.json → nazev_kratky)
 const { title, description = config.popis || siteName } = Astro.props;
 const path = Astro.url.pathname;
+const svetla = config.hlavicka !== 'tmava';   // světlá hlavička; web.json → hlavicka: "tmava" vrátí tmavou
 const navic = Array.isArray(config.menu?.navic) ? config.menu.navic : [];
 const lide = navic.filter((p) => ['/jmena/', '/statistiky/'].includes(p?.url));
 // Menu: rozbalovací skupiny [název, [[adresa, název, k čemu je]]] a Hledat (podle skillu rodokmen). Úvod = název webu vlevo.
 const groups = [
   ['Příběhy', [...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || 'Příběh domu', 'delší vyprávění']] : []), ['/zajimavosti/', 'Zajímavosti', 'krátké příhody a nálezy'], ...(config.maNovinky ? [['/novinky/', 'Co je nového', 'poslední nálezy']] : [])]],
-  ['Dům a lidé', [...(mainHouse ? [[href.house(mainHouse.slug), 'Dějiny domu', 'komu patřil a kdo v něm žil']] : []), ['/domy/', 'Domy', 'podle čísla popisného'], ...lide.map((p) => [p.url, p.nazev, p.url === '/jmena/' ? 'kdo tu žil a jak se jmenoval' : 'děti, věk, povolání'])]],
+  ['Dům a lidé', [...(mainHouse ? [[href.house(mainHouse.slug), 'Dějiny domu', 'komu patřil a kdo v něm žil']] : []), ...(houseList.length > 1 ? [['/domy/', 'Domy', 'podle čísla popisného']] : []), ...lide.map((p) => [p.url, p.nazev, p.url === '/jmena/' ? 'kdo tu žil a jak se jmenoval' : 'děti, věk, povolání'])]],
   [`${velke(pojmy.misto)} a mapy`, [['/obec/', 'Obec', 'časová osa a místa'], ['/mapy/', 'Staré mapy', 'mapy a letecké snímky v čase'], ...(config.mapa_v_obci ? [] : [['/mapa/', 'Mapa', 'domy a místa na dnešní mapě']])]],
   ['Prameny', [['/zapisy/', 'Zápisy', 'výřezy s přepisem a překladem'], ['/hledame/', 'Co hledáme', 'otevřené otázky'], ['/denik/', 'Deník hledání', 'co jsme prošli, i bez výsledku']]],
 ].map(([nazev, odkazy], i) => [nazev, [...odkazy, ...navic.filter((p) => p?.skupina === i + 1 && p.nazev && !lide.includes(p)).map((p) => [p.url, p.nazev, p.popis])]]);
@@ -41,20 +46,21 @@ const current = (url) => (path === url ? 'page' : tady(url) ? 'true' : undefined
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {!config.indexovat && <meta name="robots" content="noindex, nofollow" />}
     <meta name="description" content={description} />
-    <title>{title ? `${title} · ${siteName}` : siteName}</title>
-    <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(znak('#3b2e22'))}`} />
+    <title>{title && title !== siteName ? `${title} · ${siteName}` : siteName}</title>
+    <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(znak('#3b2e22', config.znak))}`} />
     <script is:inline>try { if (localStorage.getItem('pismo') === 'vetsi') document.documentElement.classList.add('vetsi'); } catch (e) {}</script>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="/" aria-label={`${siteName}, úvod`} title={weby.length ? 'Úvod' : undefined}><Fragment set:html={znak('#fbf3e6')} />{!weby.length && <span>{siteName}</span>}</a>
+    <a class="preskocit" href="#obsah">Přeskočit menu</a>
+    <header class:list={['site-header', { svetla }]}>
+      <a class="brand" href="/" aria-label={`${siteName}, úvod`} title={weby.length ? 'Úvod' : undefined}><Fragment set:html={znak(svetla ? '#3b2e22' : '#fbf3e6', config.znak)} />{!weby.length && <span class="nazev-webu" data-kratky={kratky || undefined}><span>{siteName}</span></span>}</a>
       {weby.length > 0 && (
         <details class="nav-group nav-weby" name="menu">
-          <summary><span><small>Dějiny</small>{siteName}</span></summary>
+          <summary><span><small>Dějiny</small><span class="nazev-webu" data-kratky={kratky || undefined}><span>{siteName}</span></span></span></summary>
           <ul>
             {weby.map((w) => {
               const Prvek = w.tady ? 'span' : 'a';   // tenhle web je jen označený, není kam přejít
-              return <li><Prvek class="web" href={w.tady ? undefined : w.adresa} aria-current={w.tady ? 'true' : undefined}><span>{w.nazev}{w.popis && <small>{w.popis}</small>}</span></Prvek></li>;
+              return <li><Prvek class="web" href={w.tady ? undefined : w.adresa} aria-current={w.tady ? 'true' : undefined}><Fragment set:html={znak('#3b2e22', w.znak)} /><span>{w.nazev}{w.popis && <small>{w.popis}</small>}</span></Prvek></li>;
             })}
           </ul>
         </details>
@@ -131,8 +137,8 @@ const current = (url) => (path === url ? 'page' : tady(url) ? 'true' : undefined
       addEventListener('hashchange', ukaz); ukaz();
       document.addEventListener('click', (e) => { if ((e.target as Element).closest('a[href^="#"]')) setTimeout(ukaz); });
     </script>
-    {path !== '/hledat/' && <dialog class="hledat-okno" aria-label="Hledat"><Hledani /><button type="button" class="hledat-zavrit">Zavřít</button></dialog>}
-    <main data-pagefind-body={druh ? '' : undefined} data-pagefind-filter={druh ? `druh:${druh}` : undefined}>
+    {path !== '/hledat/' && <dialog class="hledat-okno" aria-label="Hledat"><Hledani />{Object.keys(people).length > 0 && <NahledOsoby />}<button type="button" class="hledat-zavrit">Zavřít</button></dialog>}
+    <main id="obsah" tabindex="-1" data-pagefind-body={druh ? '' : undefined} data-pagefind-filter={druh ? `druh:${druh}` : undefined}>
       <slot />
     </main>
     <footer class="site-footer">

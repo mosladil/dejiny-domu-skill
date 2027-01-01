@@ -5,9 +5,10 @@
   --amber: #e0952f;
   --shadow: none;
   --shadow-hover: 0 6px 18px rgba(59, 46, 34, 0.13);
-  --focus-ring: 0 0 0 3px rgba(224, 149, 47, 0.25);
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px #8a5a2b;
   --st-doc: #4f8f5a;
   --st-lit: #5b7fa3;
+  --st-fam: #8a6296;
   --icon-arrow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 8h11M9 4l4 4-4 4' stroke='black' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
   --icon-doc: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'><path d='M1.5 1h6l3 3v9h-9z M7.5 1v3h3 M3.5 7h5 M3.5 9.5h5' stroke='black' stroke-width='1.2' fill='none'/></svg>");
 }
@@ -37,13 +38,12 @@ html.vetsi { font-size: 118.75%; } /* tlačítko Větší písmo v patičce */
 }
 
 /* čísla */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0; margin: 0 0 1rem;
-  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.stats div { padding: 1.1rem 1.3rem; border-right: 1px solid var(--line); font-size: 0.88rem; }
-.stats div:last-child { border-right: 0; }
-.stats strong { font: 2.1rem/1.1 var(--serif); margin-bottom: 0.15rem; }
-@media (max-width: 640px) { .stats { grid-template-columns: 1fr 1fr; } .stats div { border-bottom: 1px solid var(--line); }
-  .stats div:last-child:nth-child(odd) { grid-column: 1 / -1; } }   /* lichý počet: poslední přes celou šířku, ne osamocená */
+.stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1px; margin: 0 0 1rem; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }   /* mezera 1 px = dělicí čáry */
+.stats > * { padding: 1.1rem 1.3rem; background: var(--paper); color: var(--muted); font-size: 0.88rem; line-height: 1.45; text-decoration: none; }
+.stats strong { display: block; margin-bottom: 0.15rem; color: #3b2e22; font: 2.1rem/1.1 var(--serif); }
+.stats a:hover { background: var(--accent-soft); color: var(--accent); }
+@media (max-width: 640px) { .stats { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .stats > :last-child:nth-child(odd) { grid-column: 1 / -1; } }   /* lichý počet: poslední přes celou šířku, ne osamocená */
 
 /* karty */
 .card, .rec, .docs figure { border-radius: var(--radius); border-color: var(--line); box-shadow: var(--shadow); background: var(--paper); }
@@ -57,14 +57,16 @@ html.vetsi { font-size: 118.75%; } /* tlačítko Větší písmo v patičce */
 .timeline li { grid-template-columns: 8rem minmax(0, 1fr); gap: 1.2rem; padding: 0.7rem 0 0.9rem 1.4rem; }
 .timeline li::before { left: -0.47rem; top: 1.05rem; width: 0.8rem; height: 0.8rem; border: 2px solid var(--bg); box-shadow: 0 0 0 1px #b9ab97; background: #d9cfc1; }
 .timeline li.doc::before { background: var(--st-doc); box-shadow: 0 0 0 1px var(--st-doc); }
-.timeline li.lit::before, .timeline li.fam::before { background: var(--st-lit); box-shadow: 0 0 0 1px var(--st-lit); }
+.timeline li.lit::before { background: var(--st-lit); box-shadow: 0 0 0 1px var(--st-lit); }
+.timeline li.fam::before { background: var(--st-fam); box-shadow: 0 0 0 1px var(--st-fam); }
 .timeline .tl-year { font: 1.15rem/1.4 var(--serif); color: var(--brown); font-variant-numeric: tabular-nums; }
 .timeline .tl-body p:first-child { font-size: 1.02rem; }
 .tl-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0 0 1.5rem; }
 .tl-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
 .tl-legend .lg { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: #d9cfc1; }
 .tl-legend .lg.doc { background: var(--st-doc); }
-.tl-legend .lg.lit, .tl-legend .lg.fam { background: var(--st-lit); }
+.tl-legend .lg.lit { background: var(--st-lit); }
+.tl-legend .lg.fam { background: var(--st-fam); }
 
 /* mapa a tabulky */
 .leaflet-container { border-radius: var(--radius); box-shadow: var(--shadow); }
@@ -80,11 +82,8 @@ td .chip, .chips .chip { white-space: nowrap; }
 .prose-story h2 { margin-top: 2.8rem; }
 .prose-story h3 { font-size: 1.3rem; margin: 2.2rem 0 0.5rem; }
 .prose-story h2 + h3 { margin-top: 1rem; }
-.prose-groups h2 { margin-top: 3.5rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
-.prose-groups .group-more { margin-top: 1.5rem; }
-.prose-groups .group-more a { text-decoration: none; }
-.group-nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-weight: 600; }
-.group-nav a { text-decoration: none; }
+.group-more { margin-top: 1.5rem; }
+.group-more a { text-decoration: none; }
 
 /* odkaz z kapitoly příběhu na Dům v roce */
 .prose .rok-odkaz { margin-top: 1.2rem; font-size: 0.92rem; font-weight: 600; }
@@ -191,6 +190,13 @@ input[type=range]:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 
 /* časová osa: řádek se štítkem, zdrojem a odkazy na zápisy */
 .timeline .tl-body .tl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.45rem; margin-top: 0.3rem; line-height: 1.4; }
+/* široká osa: doklad ve vlastním sloupci vpravo, aby řádek končil na stejném okraji jako linky a tabulky */
+.timeline { container-type: inline-size; }
+@container (min-width: 60rem) {
+  .timeline .tl-body { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: auto 1fr; column-gap: 2.5rem; }
+  .timeline .tl-body > * { grid-column: 1; }
+  .timeline .tl-body > .tl-meta { grid-area: 1 / 2 / span 2; align-content: flex-start; margin-top: 0.1rem; }
+}
 .podoby-rok { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .podoby-jmeno { font: 1.08rem/1.4 var(--serif); color: var(--brown); }
 @media (max-width: 640px) {
@@ -310,7 +316,16 @@ input[type=range]:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .cislo-domu { display: block; }
 @media (max-width: 860px) { .misto-hlava { grid-template-columns: minmax(0, 1fr); } }
 
-.doplnky-dum { max-width: 56rem; }   /* vlastní bloky projektu: obrázek přes celou šířku by odsunul zbytek stránky */
+/* vlastní bloky projektu drží šířku stránky: obrázek vlevo a text vedle něj, samotný text ve dvou sloupcích */
+@media (min-width: 900px) {
+  .doplnky-dum > section { display: flow-root; }
+  .doplnky-dum > section > p:has(img:only-child) { float: left; width: 60%; margin: 0.3rem 1.8rem 1rem 0; }
+  .doplnky-dum > section:not(:has(img, button, input, table, iframe, canvas, video, .btn)) { columns: 2; column-gap: 2.5rem; }
+  .doplnky-dum > section > h2 { column-span: all; }
+  .doplnky-dum > section > :is(p, ul) { margin-top: 0.3rem; }
+  .doplnky-dum > section :is(p, li) { break-inside: avoid; max-width: none; }
+  .doplnky-dum > section > p:has(> strong:only-child) { break-after: avoid; }
+}
 
 .card h2, .story-card h2 { padding: 0; border: 0; }   /* nadpis v kartě linku nepotřebuje */
 

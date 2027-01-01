@@ -1,7 +1,9 @@
 // Data exported from the research repo by tools/export_web.py (re-run `npm run data` after changes).
 import site from '../data/site.json';
 
-export const { village, houses, stats, issues, docs, config, maps, places } = site;
+export const { village, houses, stats, issues, config, maps, places } = site;
+// skupiny ve web.json → galerie.skryte jsou jen obrázky k příběhům, vlastní galerii nemají
+export const docs = site.docs.filter((d) => !(config.galerie?.skryte ?? []).includes(d.group));
 export const mapGroups = site.mapGroups ?? {};
 export const mainHouse = site.mainHouse ? houses[site.mainHouse] : null;
 // Jak se říká místu webu (web.json → pojmy): misto = 1. pád, misto_2 = 2. pád, stred = 2. pád za „… od“ ve vzdálenosti
@@ -38,7 +40,7 @@ export const podleData = (a, b) => a.sort - b.sort;
 
 // h.part = část obce (pole `cast`), když má obec víc částí se stejnými čísly
 export const houseTitle = (h) => `${h.part ? `${h.part} ` : ''}čp. ${h.cp}${h.name ? ` – ${h.name}` : ''}`;
-export const houseAddress = (h) => `${h.part || village.name} čp. ${h.cp}`.trim();
+export const houseAddress = (h) => `${h.part || village.name} čp.\u00a0${h.cp}`.trim();
 export const houseFullTitle = (h) => `${houseAddress(h)}${h.name ? ` – ${h.name}` : ''}`;
 // Krátký text z dat po kusech: odkaz [text](adresa) → { text, href, ven }, **zvýraznění** → { text, silne }, zbytek → { text }. Adresa podle pravidla
 // platnost.chyba_odkazu (reference/data.md → Adresy odkazů): http(s)://… (ven = nová záložka), stránka webu /… nebo
@@ -71,4 +73,4 @@ export function odkazyVTextu(text) {
 }
 // Týž text bez značek odkazů (alt obrázku, popis stránky pro vyhledávače).
 export const textBezOdkazu = (text) => odkazyVTextu(text).map((k) => k.text).join('');
-export const statusClass = (st) => ({ doc: 'st-doc', lit: 'st-fam', prob: 'st-prob', fam: 'st-fam' })[st] ?? 'st-unk';
+export const statusClass = (st) => ({ doc: 'st-doc', lit: 'st-lit', prob: 'st-prob', fam: 'st-fam' })[st] ?? 'st-unk';

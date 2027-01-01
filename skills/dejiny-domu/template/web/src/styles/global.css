@@ -6,9 +6,9 @@
   --line: #e4ddd1;
   --accent: #8a5a2b;
   --accent-soft: #f3e6d4;
-  --doc: #3f7d4a;
-  --prob: #b07a1e;
-  --unk: #8a8278;
+  --doc: #2c6537;
+  --prob: #85590f;
+  --unk: #665f56;
   --radius: 10px;
   --serif: Georgia, 'Times New Roman', serif;
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -39,7 +39,8 @@ main { max-width: 1400px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 .chip .dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: inline-block; }
 .st-doc { background: #e3f0e3; color: var(--doc); }
 .st-prob, .st-mh { background: #f8ecd2; color: var(--prob); }
-.st-fam { background: #e6eef6; color: #3e6488; }
+.st-lit { background: #e6eef6; color: #35597b; }
+.st-fam { background: #f2e9f5; color: #6d4779; }
 .st-unk { background: #eeeae3; color: var(--unk); }
 
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
@@ -70,9 +71,6 @@ table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: 
 th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
 
-.stats { display: flex; flex-wrap: wrap; gap: 0.8rem 2rem; margin: 0.5rem 0 1.2rem; }
-.stats div { font-size: 0.9rem; color: var(--muted); }
-.stats strong { display: block; font: 1.8rem var(--serif); color: #3b2e22; }
 
 .prose { max-width: 56rem; }   /* sloupec dlouhého textu – širší řádky se špatně čtou */
 .prose p { margin: 0.6rem 0; }

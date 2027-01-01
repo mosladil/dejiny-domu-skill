@@ -51,7 +51,7 @@ const { sekce, nazev } = Astro.props;
       const zbyva = document.documentElement.scrollHeight - innerHeight - scrollY;
       const hranice = Math.max(cil, innerHeight - zbyva);
       const n = nadpisy.findLastIndex((h) => h.offsetParent && h.getBoundingClientRect().top <= hranice);
-      return n >= 0 ? n : nadpisy.findIndex((h) => h.offsetParent);
+      return n;   // −1 = ještě nad první částí, nic není podtržené
     };
     const obnov = () => {
       document.documentElement.style.setProperty('--lista-vrch', `${hlavicka?.getBoundingClientRect().height ?? 0}px`);
@@ -60,10 +60,10 @@ const { sekce, nazev } = Astro.props;
       if (kde) document.documentElement.style.setProperty('--kde-vyska', `${kde.offsetHeight}px`);
       okraje();
       const n = kdeJsem();
-      if (n === ted || n < 0) return;
+      if (n === ted) return;
       ted = n;
       odkazy.forEach((a, i) => (i === n ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-      lista.scrollTo({ left: odkazy[n].offsetLeft - (lista.clientWidth - odkazy[n].offsetWidth) / 2, behavior: 'smooth' });
+      lista.scrollTo({ left: n < 0 ? 0 : odkazy[n].offsetLeft - (lista.clientWidth - odkazy[n].offsetWidth) / 2, behavior: 'smooth' });
     };
     odkazy.forEach((a, i) => a.addEventListener('click', () => { vybrana = i; obnov(); }));
     for (const e of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(e, (u) => { if (!lista.contains(u.target as Node)) vybrana = -1; }, { passive: true });

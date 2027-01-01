@@ -50,6 +50,26 @@ def over_jmena_obrazku(odkud, jmena):
                  + ", ".join(spatne) + "\nOprav ho a export pusť znovu.")
 
 
+def kresby_na_web(pribehy):
+    """Kresby příběhů (hlavička `kresba`) z data/ilustrace/ do web/public/img/ilustrace/; co už v datech není, zmizí."""
+    cil = os.path.join(WEB, "public", "img", "ilustrace")
+    jmena = {st["kresba"] for st in pribehy if st["kresba"]}
+    spatne = sorted(k for k in jmena if not re.fullmatch(r"[\w-]+\.svg", k, re.A))
+    if spatne:
+        sys.exit("CHYBA: data/pribeh_*.md kresba: čekám název souboru v data/ilustrace/ jako mlyn.svg: " + ", ".join(spatne))
+    for st in pribehy:
+        if st["kresba"] and not os.path.exists(os.path.join(DATA, "ilustrace", st["kresba"])):
+            print(f"POZOR: pribeh_{st['slug']}.md: kresba data/ilustrace/{st['kresba']} chybí, příběh bude bez ní")
+            jmena.discard(st["kresba"])
+            st["kresba"] = ""
+    for stara in os.listdir(cil) if os.path.isdir(cil) else []:
+        if stara.endswith(".svg") and stara not in jmena:
+            os.remove(os.path.join(cil, stara))
+    for k in jmena:
+        os.makedirs(cil, exist_ok=True)
+        kopiruj_obrazek(os.path.join(DATA, "ilustrace", k), os.path.join(cil, k))
+
+
 def over_data(OBEC, D, maps_cfg):
     """Skončí na datech, která by rozbila web nebo zveřejnila spustitelný odkaz (podrobně je hlásí kontrola.py)."""
     svazky = jload("svazky.json", {})
@@ -114,6 +134,20 @@ def record_rows(skryte):
 def strip_comments(md):
     """Poznámky <!-- … --> v markdownu jsou pro Clauda, ne pro web."""
     return re.sub(r"<!--.*?-->\n?", "", md, flags=re.S)
+
+
+def hlavicka_v_uvozovkach(md):
+    """Hodnoty v hlavičce příběhu dá do uvozovek: „Dům v řezu: krejčí“ nebo „#“ by jinak shodily sestavení webu (YAML)."""
+    m = re.match(r"---[ \t]*\r?\n(.*?)\n---", md, re.S)
+    if not m:
+        return md
+
+    def uvozovky(r):
+        h = r[2].strip()
+        if re.fullmatch(r"\d+|'(?:[^']|'')*'|\"(?:[^\"\\]|\\.)*\"|[|>][+-]?", h):
+            return r[0]
+        return r[1] + json.dumps(h, ensure_ascii=False)
+    return md[:m.start(1)] + re.sub(r"(?m)^(\w+:[ \t]+)(\S.*)$", uvozovky, m[1]) + md[m.end(1):]
 
 
 ODKAZ_NA_PRAMEN = re.compile(r"(?<!!)\[([^\]\n]+)\]\(((?:https?://|/zdroj/)[^)\s]+)\)")
@@ -209,6 +243,8 @@ def year_key(text):
     m = re.search(r"\d{4}", t)
     if not m:
         return (odhad_roku(t) or 9999) * 10000
+    if re.search(r"př\.\s*n\.\s*l", t):
+        return -int(m.group(0)) * 10000
     parts = re.findall(r"\d+", t[:m.start()])
     d, mo = (parts + [0, 0])[:2] if len(parts) >= 2 else (0, (parts or [0])[0])
     return int(m.group(0)) * 10000 + int(mo) * 100 + int(d)
@@ -403,6 +439,14 @@ def podoba_jmena(p, recs):
                 st=p.get("st", "unk"), status=STATUS.get(p.get("st"), ""), records=cited(p, recs))
 
 
+def znak_webu(hodnota):
+    """Ikona webu: číslo domu na cedulce („12“, „12a“), prázdné = domek."""
+    znak = "" if hodnota is None else str(hodnota).strip()
+    if znak and not re.fullmatch(r"\d{1,4}[a-z]?", znak) or len(znak) > 4:
+        sys.exit(f"CHYBA: znak v data/web.json: „{znak}“ nejde použít – číslo domu, nejvýš čtyři znaky, např. „12“. Bez něj je v ikoně domek.")
+    return znak
+
+
 def weby_pro_web(cfg):
     """Přepínač webů v hlavičce (web.json → weby). Seznam smí být ve všech projektech stejný, vlastní web se pozná podle
     názvu. Web bez adresy se zatím neukáže; kde by zbyl jen jeden, přepínač není."""
@@ -418,7 +462,8 @@ def weby_pro_web(cfg):
         if not adresa and not tady:
             print(f"Přepínač webů: „{nazev}“ zatím nemá adresu, na webu není.")
             continue
-        out.append({"nazev": nazev, "popis": str(w.get("popis") or "").strip(), "adresa": "/" if tady else adresa, "tady": tady})
+        out.append({"nazev": nazev, "popis": str(w.get("popis") or "").strip(), "adresa": "/" if tady else adresa, "tady": tady,
+                    "znak": znak_webu(w.get("znak")) or (znak_webu(cfg.get("znak")) if tady else "")})
     if out and not any(w["tady"] for w in out):
         print("Přepínač webů: žádný nazev v seznamu weby není stejný jako nazev tohoto webu, takže tenhle web v něm nebude označený.")
     return out if any(not w["tady"] for w in out) else []
@@ -525,7 +570,7 @@ def main():
 
     dates = [e["year"] for e in village_events] + [e["year"] for h in houses.values() for e in h["events"]] + \
             [owner_year(o) for h in houses.values() for o in h["owners"]]
-    years = [int(m[0]) for t in dates if (m := re.search(r"\d{4}", t))]   # jen letopočty, odhad ze století ne
+    years = [int(m[0]) for t in dates if (m := re.search(r"\d{4}", t)) and "n. l." not in t]   # jen letopočty, odhad ze století ne
     stats = dict(houses=len(houses), records=len(records), maps=len(maps),
                  people=sum(len(h["people"]) for h in houses.values()),
                  owners=sum(1 for h in houses.values() for o in h["owners"] if o["st"] != "unk"), oldest=min(years) if years else None)
@@ -539,15 +584,18 @@ def main():
         if not m:
             continue
         text = strip_comments(open(os.path.join(DATA, fn), encoding="utf-8-sig").read())
-        fm = dict(re.findall(r"^(title|lead|poradi|obdobi|obrazek|dum):\s*(.*)$", text.split("---")[1] if text.startswith("---") else "", re.M))
+        fm = dict(re.findall(r"^(title|lead|poradi|obdobi|obrazek|kresba|kresba_popis|dum):\s*(.*)$", text.split("---")[1] if text.startswith("---") else "", re.M))
         extra_stories.append(dict(slug=m.group(1), title=fm.get("title", m.group(1)).strip().strip("'\""),
                                   lead=fm.get("lead", "").strip().strip("'\""), text=text,
                                   poradi=int(fm.get("poradi", "99").strip() or 99),
                                   dum=slugify(fm.get("dum", "").strip().strip("'\"")) or re.sub(r"^cp", "", m.group(1)),
-                                  obdobi=fm.get("obdobi", "").strip(), obrazek=fm.get("obrazek", "").strip()))
+                                  obdobi=fm.get("obdobi", "").strip(), obrazek=fm.get("obrazek", "").strip(),
+                                  kresba=fm.get("kresba", "").strip(), kresba_popis=fm.get("kresba_popis", "").strip().strip("'\"")))
     over_jmena_obrazku("data/pribeh_*.md obrazek", [st["obrazek"] for st in extra_stories if st["obrazek"]])
+    kresby_na_web(extra_stories)
     extra_stories.sort(key=lambda st: (st["poradi"], st["slug"]))
     public_cfg["weby"] = weby_pro_web(cfg)
+    public_cfg["znak"] = next((w["znak"] for w in public_cfg["weby"] if w["tady"]), "") or znak_webu(cfg.get("znak"))
     public_cfg["maPribeh"] = has_story or bool(extra_stories)
     # obrázek, který se nezkopíruje (skryte), web nemá ukázat ani jako úvodní foto nebo náhled příběhu
     public_cfg["dalsiPribehy"] = [{k: "" if k == "obrazek" and v.casefold() in skryte else v for k, v in st.items() if k != "text"}
@@ -581,7 +629,7 @@ def main():
         text = strip_comments(re.sub(r"^# .*\n", "", text, count=1))
         write(os.path.join(gen_dir, dst), prameny_do_poznamek(group_buttons(text), zapisy) if src == "zajimavosti.md" else text)
     story = os.path.join(DATA, "pribeh.md")
-    write(os.path.join(gen_dir, "pribeh.md"), prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read()), zapisy) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+    write(os.path.join(gen_dir, "pribeh.md"), hlavicka_v_uvozovkach(prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read()), zapisy)) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
     stories_dir = os.path.join(gen_dir, "pribehy")
     os.makedirs(stories_dir, exist_ok=True)
     for old in os.listdir(stories_dir):
@@ -590,7 +638,7 @@ def main():
     for st in extra_stories:
         rok = houses.get(st["dum"], {}).get("rok")
         text = odkazy_na_rok(st["text"], st["dum"], rok) if rok else st["text"]
-        write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(text, zapisy))
+        write(os.path.join(stories_dir, st["slug"] + ".md"), hlavicka_v_uvozovkach(prameny_do_poznamek(text, zapisy)))
 
     # novinky: data/novinky.md → /novinky/ (archiv) a na úvod oddíly z posledních ~3 měsíců; "novinky": false = vypnuté
     write(os.path.join(gen_dir, "novinky.md"), vse)

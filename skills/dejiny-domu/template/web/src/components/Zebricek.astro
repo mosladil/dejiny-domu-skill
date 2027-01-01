@@ -1,0 +1,11 @@
+---
+// Seřazený graf bez dlouhého ocasu: prvních osm řádků, zbytek sbalený. rady = [{ label, vals: [číslo], kdo }]
+import Hist from './Hist.astro';
+import { sklon } from '../lib/pocty.js';
+const { rady } = Astro.props;
+const NEJVIC = 8, W = 'min(11rem, 42%)';
+const hlavni = rady.length > NEJVIC + 1 ? rady.slice(0, NEJVIC) : rady, dalsi = rady.slice(hlavni.length);
+---
+<Hist rows={hlavni} labelW={W} />
+{dalsi.length > 0 && <details class="dalsi"><summary>{sklon(dalsi.length, 'Další', 'Další', 'Dalších')} {dalsi.length}</summary><Hist rows={dalsi} labelW={W} max={rady[0].vals[0]} /></details>}
+<style>.dalsi > summary { width: fit-content; padding: 0.3rem 0; color: var(--accent); font-size: 0.92rem; cursor: pointer; }</style>

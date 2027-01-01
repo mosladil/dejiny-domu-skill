@@ -13,7 +13,7 @@ import ListaSekci from '../../components/ListaSekci.astro';
 import KartaMista from '../../components/KartaMista.astro';
 import Obyvatele from '../../components/Obyvatele.astro';
 import TextSOdkazy from '../../components/TextSOdkazy.astro';
-import { docs, houses, records, podleData, village, houseAddress, houseFullTitle, statusClass, config, mainHouse, textBezOdkazu, href } from '../../lib/data.js';
+import { docs, houseList, velke, pojmy, houses, records, podleData, village, houseAddress, houseFullTitle, statusClass, config, mainHouse, textBezOdkazu, href } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return Object.keys(houses).map((slug) => ({ params: { slug } }));
@@ -38,10 +38,10 @@ const sekce = [
 <Base title={houseFullTitle(h)} description={textBezOdkazu(h.desc)}>
   <div class="misto-hlava">
     <div>
-      <p class="crumbs"><a href="/domy/">Domy</a> · <span>{h.part || village.name}</span></p>
+      <p class="crumbs">{houseList.length > 1 ? <a href="/domy/">Domy</a> : <a href="/obec/">{config.texty?.nadpis_obce || velke(pojmy.misto)}</a>} · <span>{h.part || village.name}</span></p>
       <h1>{houseAddress(h)}{h.name && <span class="muted"> – {h.name}</span>}</h1>
       {h.desc && <p class="lead"><TextSOdkazy text={h.desc} /></p>}
-      {h.note && <p class="note">{h.note}</p>}
+      {h.note && <p class="note"><TextSOdkazy text={h.note} /></p>}
       {(pribeh || jmena) && <p class="tlacitka">
         {pribeh && <a class="btn" href={pribeh}>Přečíst příběh domu →</a>}
         {jmena && <><a class="btn btn-ghost" href={jmena}>Jména</a><a class="btn btn-ghost" href={statistiky}>Statistiky</a></>}
@@ -79,7 +79,7 @@ const sekce = [
             <tr>
               <td class="small" style="white-space:nowrap">{o.since}</td>
               <td class="small" style="white-space:nowrap">{o.until}</td>
-              <td><strong>{o.name}</strong>{o.note && <div class="small muted">{o.note}</div>}</td>
+              <td><strong>{o.name}</strong>{o.note && <div class="small muted"><TextSOdkazy text={o.note} /></div>}</td>
               <td class="small">{o.how}</td>
               <td><div class="src-line"><span class={`chip ${statusClass(o.st)}`}>{o.status}</span><Vyhrady caveats={o.caveats} /><RecLinks ids={o.records} /></div></td>
             </tr>

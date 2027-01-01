@@ -19,7 +19,7 @@ export const vDome = (l) => {
   const h = Object.values(site.houses).find((x) => x.key === (l.dum ?? (l.domy.length === 1 ? l.domy[0] : null)));
   return h ? `v domě čp. ${h.cp}${dalsi.length && h.name ? ` (${h.name})` : ''}` : 'v domech, o kterých tu píšeme';
 };
-const SERIE = [{ name: 'muži', color: '#4f7aa8' }, { name: 'ženy', color: '#bf6a5d' }, { name: 'pohlaví neznáme', color: '#948a7c' }];
+const SERIE = [{ name: 'muži', color: '#6f4320' }, { name: 'ženy', color: '#d9a03f' }, { name: 'pohlaví neznáme', color: '#b9b2a6' }];
 
 /** 1 dítě, 2 děti, 5 dětí */
 export const pocet = (n, jeden, dva, pet) => `${n} ${n === 1 ? jeden : n >= 2 && n <= 4 ? dva : pet}`;

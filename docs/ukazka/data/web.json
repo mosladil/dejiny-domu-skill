@@ -15,8 +15,8 @@
    "**Ukázková data:** lidé, dům i události jsou vymyšlení.",
    "Číslo 7 patřilo nejdřív chalupě na konci vsi. V roce 1840 ho dostala nová kovárna na návsi."
   ],
-  "foto": "",
-  "foto_popis": ""
+  "foto": "kovarna_navsi",
+  "foto_popis": "Kovárna na návsi kolem roku 1880. Volná kresba."
  },
  "hlavni_dum": "7",
  "pribeh": {
@@ -55,5 +55,18 @@
     "narozeni": "Všechny děti z chalupy jsou Novákovy. Po roce 1818 už se tu žádné nenarodilo."
    }
   }
- }
+ },
+ "weby": [
+  {
+   "nazev": "Lhota u Lesa čp. 7",
+   "popis": "kovárna na návsi",
+   "adresa": "https://lhota.example.cz",
+   "znak": "7"
+  },
+  {
+   "nazev": "Mlýn v Dolní Lhotě",
+   "popis": "druhý dům rodiny",
+   "adresa": "https://mlyn.example.cz"
+  }
+ ]
 }

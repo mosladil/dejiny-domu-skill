@@ -1,0 +1,56 @@
+---
+// Přechod mezi příběhy v pořadí rozcestníku: nahoře období, pořadí a tlačítka, vPanelu = totéž s názvem nad kapitolami, dole (dole) karta dalšího a předchozího příběhu.
+import ObrazekPribehu from './ObrazekPribehu.astro';
+import { sousedi, serad } from '../lib/pribehy.js';
+import { config } from '../lib/data.js';
+const { slug, obdobi, nazev, vPanelu = false, dole = false } = Astro.props;
+const s = sousedi(serad(config.dalsiPribehy ?? []), slug);
+const url = (p) => `/pribehy/${p.slug}/`;
+---
+{!dole && !vPanelu && <p class="pn-uvod">{obdobi && <span class="pn-doba">{obdobi}</span>}{s && <span class="pn-cislo">Příběh {s.cislo} z {s.celkem}</span>}</p>}
+{vPanelu && <p class="pn-kde"><span>Příběh{s && ` ${s.cislo} z ${s.celkem}`}{obdobi && ` · ${obdobi}`}</span>{nazev}</p>}
+{!dole && s && (
+  <nav class="pn-rada" aria-label="Přechod mezi příběhy">
+    {s.pred ? <a href={url(s.pred)} rel="prev" title={s.pred.title}><span aria-hidden="true">←</span><span class="pn-slovo">Předchozí</span></a> : <span />}
+    {s.dalsi ? <a href={url(s.dalsi)} rel="next" title={s.dalsi.title}><span class="pn-slovo">Další</span><span aria-hidden="true">→</span></a> : <span />}
+  </nav>
+)}
+{dole && s && (
+  <nav class="pn-dole" aria-label="Další čtení" data-pagefind-ignore>
+    {s.dalsi && <a class="pn-karta pn-dalsi" href={url(s.dalsi)} rel="next"><ObrazekPribehu p={s.dalsi} />
+      <span class="pn-text"><span class="pn-kam">Další příběh{s.dalsi.obdobi && ` · ${s.dalsi.obdobi}`} →</span><strong>{s.dalsi.title}</strong>{s.dalsi.lead && <span class="pn-lead">{s.dalsi.lead}</span>}</span></a>}
+    {s.pred && <a class="pn-karta" href={url(s.pred)} rel="prev"><span class="pn-text"><span class="pn-kam">← Předchozí příběh</span><strong>{s.pred.title}</strong></span></a>}
+  </nav>
+)}
+
+<style is:global>
+  .pn-uvod { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .8rem; margin: 0; }
+  .pn-doba { font: 1.4rem/1.2 var(--serif); color: var(--accent); }
+  .pn-cislo { font-size: .9rem; color: var(--muted); }
+  .pn-kde { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 0 0 .7rem; font: 1.3rem/1.3 var(--serif); color: var(--ink); }
+  .pn-kde span { display: block; font: .85rem var(--sans); color: var(--muted); }
+  .pn-rada { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .pn-rada a { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: 0 .9rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); font-weight: 600; text-decoration: none; }
+  .pn-rada a:hover, .pn-karta:hover { border-color: var(--accent); }
+  @media (max-width: 1099px) { .pn-slovo { position: absolute; clip-path: inset(50%); } }
+  .pn-dole { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .9rem; margin-top: 2.5rem; }
+  .pn-karta { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-decoration: none; }
+  .pn-dalsi { grid-column: 2; grid-row: 1; background: var(--accent-soft); }
+  .pn-karta:only-child { grid-column: 1 / -1; }
+  .pn-karta .story-img { flex: 0 0 42%; border-radius: 6px; }
+  .pn-text { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+  .pn-kam { font-size: .9rem; font-weight: 600; color: var(--accent); }
+  .pn-karta strong { font: 500 1.2rem/1.25 var(--serif); }
+  .pn-lead { font-size: .92rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (max-width: 640px) { .pn-dole { grid-template-columns: minmax(0, 1fr); } .pn-dalsi { grid-column: 1; flex-direction: column; align-items: stretch; } .pn-karta .story-img { flex: none; } }
+</style>
+
+<script>
+  // na počítači i šipkami ← →, když zrovna nepíšete a není otevřené menu, galerie ani mapa
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+    if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable], details[open], .leaflet-container, .table-box, audio, video')) return;
+    const rel = { ArrowRight: 'next', ArrowLeft: 'prev' }[e.key];
+    if (rel) document.querySelector<HTMLAnchorElement>(`.pn-rada a[rel=${rel}]`)?.click();
+  });
+</script>

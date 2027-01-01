@@ -1,134 +1,239 @@
 ---
-// Statistiky domu. Myšlenka a graf ze stránky Statistiky ve skillu rodokmen (PR #243, arcao, MIT); počítá tools/lide.py.
+// Statistiky domu: nadpis každé části říká, co z čísel vychází (skládá se z dat), graf to ukáže a výpočet je sbalený pod ním.
+// Uspořádání podle stránky Statistiky ve skillu rodokmen (PR #243, arcao, MIT); počítá tools/lide.py.
 import Base from '../../layouts/Base.astro';
+import Cisla from '../../components/Cisla.astro';
 import Hist from '../../components/Hist.astro';
+import Sloupce from '../../components/Sloupce.astro';
 import Osoba from '../../components/Osoba.astro';
+import Ikona from '../../components/Ikona.astro';
+import ListaSekci from '../../components/ListaSekci.astro';
+import Zebricek from '../../components/Zebricek.astro';
 import RecLinks from '../../components/RecLinks.astro';
 import Prepinac from '../../components/Prepinac.astro';
 import { stranky, vDome as kde, pocet, cislo, roky, soucet, grafMZ, nejvic } from '../../lib/lide.js';
-import { houses, velke, pojmy } from '../../lib/data.js';
+import { sklon, ROZDILY, kdySeBrali, kdyUmirali } from '../../lib/pocty.js';
+import { houses, velke, pojmy, href, people } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return stranky();   // bez dat se stránka nevytvoří
 }
 const { lide } = Astro.props;
-const { cisla: c, narozeni, matky, umrti, svatby, osud, delka, povolani, odkud, domacnosti, obec, poznamky: pozn, min } = lide;
+const { cisla: c, narozeni, matky, vek_rodicu: rodice, umrti, svatby, osud, delka, nejdele, povolani, odkud, domacnosti, obec, poznamky: pozn, min } = lide;
+const { dedeni: ded } = lide.jmena;
 const jeden = lide.domy.length === 1;
 const cpDomu = (k) => Object.values(houses).find((h) => h.key === k)?.cp ?? k;
-const vDome = kde(lide);
+const vDome = kde(lide), VDome = velke(vDome);
+const let_ = (n) => Math.round(n);
+const procent = (cast, celek) => Math.round((cast / celek) * 100);
 const n = (l) => osud.find((o) => o.label === l)?.vals.reduce((a, b) => a + b, 0) ?? 0;
 const zname = c.narozeni - n('nevíme');
 const deti = ['chlapci', 'dívky'];
 const zvirata = lide.zvirata.filter((z) => domacnosti.some((d) => d.zvirata?.[z] != null));
-const mesNar = nejvic(narozeni.mesice), mesUmr = nejvic(umrti.mesice);
-const bezNarozeni = narozeni.desetileti.filter((r) => soucet([r]) === 0).map((r) => r.label);
-const show = {
-  rodiny: lide.rodiny.length > 1, narozeni: c.narozeni >= min, matky: matky.length > 0, deti: zname >= min, umrti: c.umrti >= min,
-  svatby: svatby.vek.length > 0, povolani: povolani.length >= 3, domacnosti: domacnosti.length > 0, obec: obec.length > 1,
+const nejNar = nejvic(narozeni.desetileti), nejUmr = nejvic(umrti.desetileti), mesNar = nejvic(narozeni.mesice);
+const bezNarozeni = narozeni.desetileti.some((r) => soucet([r]) === 0);
+const KRATCE = { leden: 'led', únor: 'úno', březen: 'bře', duben: 'dub', květen: 'kvě', červen: 'čvn', červenec: 'čvc', srpen: 'srp', září: 'zář', říjen: 'říj', listopad: 'lis', prosinec: 'pro',
+  pondělí: 'po', úterý: 'út', středa: 'st', čtvrtek: 'čt', pátek: 'pá', sobota: 'so', neděle: 'ne' };
+const celkem = (r) => r.vals.reduce((a, b) => a + b, 0);
+const sloupce = (radky) => radky.map((r) => ({ label: KRATCE[r.label] ?? r.label, nazev: r.label, v: celkem(r), kdo: r.kdo }));
+/** Tři a víc prázdných desetiletí za sebou je jeden řádek: „1920–2019“. */
+const bezMezer = (radky) => {
+  const out = [];
+  for (let i = 0; i < radky.length; i++) {
+    let j = i;
+    while (j < radky.length && !celkem(radky[j])) j++;
+    if (j - i >= 3) { out.push({ ...radky[i], label: `${radky[i].label.split('–')[0]}–${radky[j - 1].label.split('–')[1]}` }); i = j - 1; } else out.push(radky[i]);
+  }
+  return out;
 };
-const obsah = [['rodiny', 'Rodiny'], ['narozeni', 'Narození'], ['matky', 'Matky'], ['deti', 'Osud dětí'], ['umrti', 'Úmrtí'], ['svatby', 'Svatby'],
-  ['povolani', 'Čím se živili'], ['domacnosti', 'Lidé a zvířata'], ['obec', velke(pojmy.misto)]].filter(([id]) => show[id]);
+const vyrazne = (radky) => { const v = radky.map(celkem); return Math.max(...v) >= 4 ? v : []; };   // rozdíl 2 a 3 svatby nic neznamená
+const kdySvatby = soucet(svatby.mesice), rozdily = svatby.rozdily;
+const prumRozdil = rozdily.reduce((s, r) => s + r.vek, 0) / (rozdily.length || 1);
+const mesUmr = soucet(umrti.mesice), kdyUm = mesUmr >= 20 ? kdyUmirali(umrti.mesice.map(celkem)) : null;
+const nejPovolani = nejvic(povolani), nejOdkud = nejvic(odkud);
+const lidne = domacnosti.filter((d) => d.lidi), nejLidi = lidne.length > 1 ? [...lidne].sort((a, b) => b.lidi - a.lidi)[0] : null;
+const obecL = obec.filter((o) => o.lidi).sort((a, b) => a.rok - b.rok);
+const nejRodina = lide.rodiny.filter((r) => r.nazev !== 'ostatní' && r.od && r.do).sort((a, b) => (b.do - b.od) - (a.do - a.od))[0];
+
+const show = {
+  rodiny: lide.rodiny.length > 1, narozeni: c.narozeni >= min, matky: matky.length > 0, rodice: rodice.radky.length > 0, deti: zname >= min,
+  svatby: svatby.vek.length > 0, kdy: kdySvatby >= 10,
+  povolani: povolani.length >= 3, odkud: soucet(odkud) >= min, domacnosti: domacnosti.length > 0, obec: obec.length > 1,
+  vek: umrti.s_vekem >= min, umrti: c.umrti >= min, priciny: soucet(umrti.priciny) >= min, jmena: ded.synove >= 10 && ded.dcery >= 10,
+};
+const celky = [
+  ['cast-rodiny', 'Rodiny a děti', 'deti', show.rodiny || show.narozeni || show.matky || show.rodice || show.deti],
+  ['cast-svatby', 'Svatby', 'prsteny', show.svatby || show.kdy],
+  ['cast-prace', 'Práce a hospodářství', 'klas', show.povolani || show.odkud || show.domacnosti || show.obec],
+  ['cast-zivot', 'Život a jména', 'hodiny', show.vek || show.umrti || show.priciny || show.jmena],
+].filter((x) => x[3]);
+const je = (id) => celky.some(([x]) => x === id);
+const rekord = nejdele.filter((x) => x.vek === nejdele[0].vek);   // stejně dlouho mohlo žít víc lidí
+const poRodici = [[ded.po_otci, ded.synove, 'otci', 'synů', 'žádný syn'], [ded.po_matce, ded.dcery, 'matce', 'dcer', 'žádná dcera']]
+  .map(([k, z, kom, koho, nikdo]) => (k ? `po ${kom} se jmenovalo ${procent(k, z)} % ${koho}` : `po ${kom} se nejmenoval${kom === 'matce' ? 'a' : ''} ${nikdo}`));
+const cisla = [
+  { n: c.lidi, co: `${sklon(c.lidi, 'člověk, kterého', 'lidé, které', 'lidí, které')} známe`, kam: Astro.url.pathname.replace(/\/statistiky\/?/, '/jmena/') },
+  { n: c.narozeni, co: `${sklon(c.narozeni, 'dítě se tu narodilo', 'děti se tu narodily', 'dětí se tu narodilo')}${c.narozeni > c.dolozeno ? `, ${c.dolozeno} doloženo` : ''}`, kam: show.narozeni && '#narozeni' },
+  { n: c.matky, co: sklon(c.matky, 'žena tu rodila', 'ženy tu rodily', 'žen tu rodilo'), kam: show.matky && '#matky' },
+  { n: c.umrti, co: sklon(c.umrti, 'člověk tu zemřel', 'lidé tu zemřeli', 'lidí tu zemřelo'), kam: show.umrti && '#umrti' },
+  nejdele[0] && { n: nejdele[0].vek, co: `let, nejdelší život${rekord.length < 3 ? `, ${rekord.map((x) => lide.osoby[x.id].jmeno).join(' a ')}` : ''}`, kam: rekord.length > 1 ? show.vek && '#vek' : people[nejdele[0].id] && href.person(nejdele[0].id) },
+].filter(Boolean);
 ---
 <Base title="Statistiky">
   <h1>Statistiky</h1>
   <Prepinac stranka="statistiky" dum={lide.dum} />
-  <p class="lead">Co o lidech {vDome} prozradí čísla: kolik se tu narodilo dětí, kolik žen tu rodilo, v kolika letech lidé umírali a čím se živili.</p>
-  <div class="stats">
-    <div><strong>{c.lidi}</strong> {c.lidi >= 2 && c.lidi <= 4 ? 'lidé, které známe jménem' : 'lidí, o kterých víme'}</div>
-    <div><strong>{c.narozeni}</strong> narozených dětí{c.narozeni > c.dolozeno && `, z toho ${c.dolozeno} doloženo`}</div>
-    <div><strong>{c.matky}</strong> {c.matky === 1 ? 'žena tu rodila' : c.matky < 5 ? 'ženy tu rodily' : 'žen tu rodilo'}</div>
-    <div><strong>{c.umrti}</strong> úmrtí v domě</div>
-  </div>
-  <p class="small muted">Počítáme jen to, co jsme našli. Z některých období prameny chybí, lidí i dětí tu tedy bylo víc. Klepnutím na řádek grafu uvidíte, o koho jde.{lide.skryto > 0 && ` Lidi, kteří mohou žít, nepočítáme (${lide.skryto}).`}</p>
-  <ul class="st-obsah small">{obsah.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+  <p class="lead">Co o lidech {vDome} prozradí čísla. Klepnutím na graf zjistíte, o koho jde.</p>
+  <Cisla rady={cisla} />
+  {celky.length > 1 && <ListaSekci nazev="Části" sekce={celky.map(([id, text, ikona]) => ({ id, text, ikona }))} />}
 
-  {show.rodiny && <>
-  <h2 id="rodiny">Rodiny v domě</h2>
-  {pozn.rodiny && <p>{pozn.rodiny}</p>}
-  <div class="table-box"><table class="st-tab">
-    <thead><tr><th>Rodina</th><th>V domě doložena</th><th>Lidí</th><th>Narozeno</th><th>Zemřelo</th></tr></thead>
-    <tbody>{lide.rodiny.map((r) => <tr><td>{velke(r.nazev)}</td><td>{r.nazev === 'ostatní' ? '' : roky(r.od, r.do)}</td><td>{r.kdo.length}</td><td>{r.narozeno || '–'}</td><td>{r.zemrelo || '–'}</td></tr>)}</tbody>
-  </table></div>
-  </>}
+  {je('cast-rodiny') && <><h2 id="cast-rodiny" class="st-ikona"><Ikona jmeno="deti" />Rodiny a děti</h2>
+  <div class="celek">
+  {show.rodiny && <section id="rodiny" class="siroka">
+    <h3><Ikona jmeno="dum" /><span>{nejRodina && nejRodina.do > nejRodina.od ? `Nejdéle jsou tu doložení ${nejRodina.nazev}, ${roky(nejRodina.od, nejRodina.do)}` : 'Kdo tu žil'}</span></h3>
+    {pozn.rodiny && <p>{pozn.rodiny}</p>}
+    <div class="tab"><table>
+      <thead><tr><th>Rodina</th><th>Doložena</th><th>Lidí</th><th>Narozeno</th><th>Zemřelo</th></tr></thead>
+      <tbody>{lide.rodiny.map((r) => <tr><td>{velke(r.nazev)}</td><td>{r.nazev === 'ostatní' ? '' : roky(r.od, r.do)}</td><td>{r.kdo.length}</td><td>{r.narozeno || '–'}</td><td>{r.zemrelo || '–'}</td></tr>)}</tbody>
+    </table></div>
+  </section>}
 
-  {show.narozeni && <>
-  <h2 id="narozeni">Narození</h2>
-  <p>Známe {pocet(c.narozeni, 'dítě narozené', 'děti narozené', 'dětí narozených')} {vDome}: {pocet(c.chlapci, 'chlapce', 'chlapce', 'chlapců')} a {pocet(c.divky, 'dívku', 'dívky', 'dívek')}.{c.narozeni > c.dolozeno && ` U ${c.dolozeno} to říká přímo některý zápis, u ostatních je to nejspíš tak.`}{mesNar && ` Nejvíc narození připadá na ${mesNar.kde} (${mesNar.n}).`}</p>
-  {pozn.narozeni && <p>{pozn.narozeni}</p>}
-  <h3>Po desetiletích</h3>
-  <Hist {...grafMZ(narozeni.desetileti, deti)} />
-  {bezNarozeni.length > 0 && <p class="small muted">Prázdný řádek znamená, že z těch let žádné narození neznáme. Nemusí to znamenat, že se tu nikdo nenarodil.</p>}
-  {narozeni.mesice.length > 0 && <><h3>Po měsících</h3><Hist {...grafMZ(narozeni.mesice, deti)} /></>}
-  <p class="small muted">Kde známe jen den křtu, počítáme ten. Křtilo se obvykle hned nebo druhý den.</p>
-  </>}
+  {show.narozeni && <section id="narozeni" class="siroka">
+    <h3><Ikona jmeno="kolebka" /><span>{nejNar ? `Nejvíc dětí se tu narodilo v letech ${nejNar.kde}` : `${VDome} se narodilo ${pocet(c.narozeni, 'dítě', 'děti', 'dětí')}`}</span></h3>
+    <p>{VDome} známe {pocet(c.narozeni, 'narozené dítě', 'narozené děti', 'narozených dětí')}: {pocet(c.chlapci, 'chlapce', 'chlapce', 'chlapců')} a {pocet(c.divky, 'dívku', 'dívky', 'dívek')}.{mesNar && ` Nejvíc narození připadá na ${mesNar.kde} (${mesNar.n}).`}</p>
+    {pozn.narozeni && <p>{pozn.narozeni}</p>}
+    <div class:list={{ dvojice: narozeni.mesice.length > 0 }}>
+      <Hist {...grafMZ(bezMezer(narozeni.desetileti), deti)} labelW="5.6rem" />
+      {narozeni.mesice.length > 0 && <Sloupce popis="Narození podle měsíce" items={sloupce(narozeni.mesice)} />}
+    </div>
+    <details class="vic"><summary>Jak se to počítá</summary><p>{c.narozeni > c.dolozeno && `U ${c.dolozeno} dětí říká přímo některý zápis, že se narodily v domě, u ostatních je to nejspíš tak. `}{bezNarozeni && 'Prázdný řádek znamená, že z těch let žádné narození neznáme. Nemusí to znamenat, že se tu nikdo nenarodil. '}Kde známe jen den křtu, počítáme ten. Křtilo se obvykle hned nebo druhý den.</p></details>
+  </section>}
 
-  {show.matky && <>
-  <h2 id="matky">Matky</h2>
-  <p>{velke(vDome)} {c.matky === 1 ? 'rodila' : c.matky < 5 ? 'rodily' : 'rodilo'} {pocet(c.matky, 'žena, kterou', 'ženy, které', 'žen, které')} známe jménem.{matky[0].deti > 1 && <> Nejvíc dětí tu měla <Osoba id={matky[0].id} />: {matky[0].deti}.</>}{c.bez_matky > 0 && ` U ${pocet(c.bez_matky, 'dítěte', 'dětí', 'dětí')} matku neznáme.`}</p>
-  {pozn.matky && <p>{pozn.matky}</p>}
-  <div class="table-box"><table class="st-tab">
-    <thead><tr><th>Matka</th><th>Dětí v domě</th><th>Kdy</th><th>Její věk</th><th>Zemřelo do 1 roku</th></tr></thead>
-    <tbody>{matky.map((m) => <tr><td><Osoba id={m.id} /></td><td>{m.deti}</td><td>{roky(m.od, m.do)}</td><td>{m.vek_od == null ? '?' : `${m.asi ? 'asi ' : ''}${roky(m.vek_od, m.vek_do)}`}</td><td>{m.zemrelo || '–'}</td></tr>)}</tbody>
-  </table></div>
-  {lide.vek_matek.length > 0 && <><h3>Kolik bylo matce, když se dítě narodilo</h3><Hist rows={lide.vek_matek} /></>}
-  </>}
+  {show.matky && <section id="matky" class="siroka">
+    <h3><Ikona jmeno="lide" /><span>{matky[0].deti > 1 && matky[0].deti !== matky[1]?.deti ? `Nejvíc dětí tu měla ${lide.osoby[matky[0].id].jmeno}: ${matky[0].deti}` : `${VDome} ${sklon(c.matky, 'rodila', 'rodily', 'rodilo')} ${pocet(c.matky, 'žena', 'ženy', 'žen')}`}</span></h3>
+    {pozn.matky && <p>{pozn.matky}</p>}
+    <div class="tab"><table>
+      <thead><tr><th>Matka</th><th>Dětí v domě</th><th>Kdy</th><th>Její věk</th><th>Zemřelo do 1 roku</th></tr></thead>
+      <tbody>{matky.map((m) => <tr><td><Osoba id={m.id} /></td><td>{m.deti}</td><td>{roky(m.od, m.do)}</td><td>{m.vek_od == null ? '?' : `${m.asi ? 'asi ' : ''}${roky(m.vek_od, m.vek_do)}`}</td><td>{m.zemrelo || '–'}</td></tr>)}</tbody>
+    </table></div>
+    {c.bez_matky > 0 && <p class="small muted">U {pocet(c.bez_matky, 'dítěte', 'dětí', 'dětí')} matku neznáme.</p>}
+  </section>}
 
-  {show.deti && <>
-  <h2 id="deti">Osud dětí narozených v domě</h2>
-  <p>U {zname} z {c.narozeni} dětí víme, jestli přežily dětství. {pocet(n('do 1 roku'), 'zemřelo', 'zemřely', 'zemřelo')} do jednoho roku, {n('1–14 let')} později v dětství a {n('dospělost')} prokazatelně dospělo.{n('nevíme') > 0 && ` Další osud ${n('nevíme')} dětí neznáme.`}</p>
-  {pozn.deti && <p>{pozn.deti}</p>}
-  <Hist {...grafMZ(osud, deti)} />
-  </>}
+  {show.rodice && <section id="rodice" class:list={{ siroka: !show.deti }}>
+    <h3><Ikona jmeno="rodic" /><span>{rodice.otcove ? `Otcům bylo průměrně ${let_(rodice.otcove)} let, matkám ${let_(rodice.matky)}` : `Matkám bylo průměrně ${let_(rodice.matky)} let`}</span></h3>
+    <p>Tolik jim bylo, když se v domě narodilo některé z jejich dětí. Klepnutím uvidíte děti.</p>
+    <Hist {...grafMZ(rodice.radky, ['otcové', 'matky'])} podSebou labelW="3.6rem" />
+  </section>}
 
-  {show.umrti && <>
-  <h2 id="umrti">Úmrtí</h2>
-  <p>Známe {c.umrti} úmrtí {vDome}.{delka.n_muzi >= 3 && delka.n_zeny >= 3 && ` Kdo se dožil aspoň 15 let, žil v průměru ${cislo(Math.round(delka.muzi))} let (muži, ${delka.n_muzi}) a ${cislo(Math.round(delka.zeny))} let (ženy, ${delka.n_zeny}).`}{mesUmr && ` Nejvíc úmrtí připadá na ${mesUmr.kde} (${mesUmr.n}).`}</p>
-  {pozn.umrti && <p>{pozn.umrti}</p>}
-  {umrti.s_vekem >= min && <><h3>V jakém věku</h3><Hist {...grafMZ(umrti.vek)} /></>}
-  <h3>Po desetiletích</h3>
-  <Hist {...grafMZ(umrti.desetileti)} />
-  {umrti.mesice.length > 0 && <><h3>Po měsících</h3><Hist {...grafMZ(umrti.mesice)} /></>}
-  {soucet(umrti.priciny) >= min && <><h3>Příčiny, jak je psala matrika</h3><Hist rows={umrti.priciny} labelW="min(13rem, 42%)" /></>}
-  </>}
+  {show.deti && <section id="deti" class:list={{ siroka: !show.rodice }}>
+    <h3><Ikona jmeno="deti" /><span>{n('do 1 roku') > 0 ? `První rok nepřežilo ${n('do 1 roku')} z ${zname} dětí` : 'První rok přežily všechny děti, o kterých to víme'}</span></h3>
+    {(n('1–14 let') > 0 || n('dospělost') > 0) && <p>{[n('1–14 let') > 0 && `${n('1–14 let')} ${sklon(n('1–14 let'), 'zemřelo', 'zemřely', 'zemřelo')} později v dětství`, n('dospělost') > 0 && `${n('dospělost')} prokazatelně ${sklon(n('dospělost'), 'dospělo', 'dospěly', 'dospělo')}`].filter(Boolean).join(', ')}.</p>}
+    {pozn.deti && <p>{pozn.deti}</p>}
+    <Hist {...grafMZ(osud, deti)} labelW="5.6rem" />
+    {n('nevíme') > 0 && <details class="vic"><summary>Jak se to počítá</summary><p>Z {c.narozeni} dětí narozených v domě neznáme další osud u {n('nevíme')}. Mohly dospět i zemřít jinde, proto je nepočítáme k přeživším.</p></details>}
+  </section>}
+  </div></>}
 
-  {show.svatby && <>
-  <h2 id="svatby">Svatby</h2>
-  <p>Známe {pocet(c.svatby, 'svatbu', 'svatby', 'svateb')} lidí z domu{c.svatby_v_dome > 0 && `, ${c.svatby_v_dome} z nich přímo v domě`}.{svatby.muzi && svatby.zeny && ` Průměrný věk při svatbě: muži ${cislo(Math.round(svatby.muzi))} let, ženy ${cislo(Math.round(svatby.zeny))} let.`}</p>
-  {pozn.svatby && <p>{pozn.svatby}</p>}
-  <h3>Věk při svatbě</h3>
-  <Hist {...grafMZ(svatby.vek)} />
-  <p class="small muted">U každého počítáme první svatbu, kterou známe. Kde je rok narození jen odhad, může být věk o několik let jiný.</p>
-  </>}
+  {je('cast-svatby') && <><h2 id="cast-svatby" class="st-ikona"><Ikona jmeno="prsteny" />Svatby</h2>
+  <div class="celek">
+  {show.svatby && <section id="svatby" class="siroka">
+    <h3><Ikona jmeno="prsteny" /><span>{svatby.muzi && svatby.zeny ? `Nevěstám bylo průměrně ${let_(svatby.zeny)} let, ženichům ${let_(svatby.muzi)}` : 'V kolika letech se brali'}</span></h3>
+    <p>Známe {pocet(c.svatby, 'svatbu', 'svatby', 'svateb')} lidí z domu{c.svatby_v_dome > 0 && `, ${c.svatby_v_dome} z nich přímo v domě`}.</p>
+    {pozn.svatby && <p>{pozn.svatby}</p>}
+    <Hist {...grafMZ(svatby.vek)} podSebou labelW="5.6rem" />
+    {rozdily.length >= min && <>
+      <p>{Math.abs(prumRozdil) < 0.5 ? 'Muži a ženy byli v průměru zhruba stejně staří.' : `${prumRozdil > 0 ? 'Muž byl' : 'Žena byla'} v průměru o ${pocet(Math.round(Math.abs(prumRozdil)), 'rok', 'roky', 'let')} starší.`}</p>
+      <details class="vic"><summary>Věkový rozdíl manželů</summary>
+        <Hist rows={ROZDILY.map(([label, od, po]) => { const m = rozdily.filter((r) => r.vek >= od && r.vek <= po); return { label, vals: [m.length], kdo: m.map((r) => r.id) }; })} labelW="min(12.5rem, 48%)" />
+      </details></>}
+    <details class="vic"><summary>Jak se to počítá</summary><p>U každého počítáme první svatbu, kterou známe. Kde je rok narození jen odhad, může být věk o několik let jiný.</p></details>
+  </section>}
+  {show.kdy && <section id="kdy" class="siroka">
+    <h3><Ikona jmeno="kalendar" /><span>{kdySeBrali(vyrazne(svatby.mesice), vyrazne(svatby.dny))}</span></h3>
+    <div class="dvojice mesdny">
+      <Sloupce popis="Svatby podle měsíce" items={sloupce(svatby.mesice)} />
+      <Sloupce popis="Svatby podle dne v týdnu" items={sloupce(svatby.dny)} />
+    </div>
+    <details class="vic"><summary>Jak se to počítá</summary><p>{kdySvatby} {sklon(kdySvatby, 'svatba', 'svatby', 'svateb')}, u kterých známe přesné datum.</p></details>
+  </section>}
+  </div></>}
 
-  {show.povolani && <>
-  <h2 id="povolani">Čím se živili</h2>
-  {pozn.povolani && <p>{pozn.povolani}</p>}
-  <Hist rows={povolani} labelW="min(13rem, 42%)" />
-  <p class="small muted">Kdo je v pramenech psaný s víc povoláními, počítá se u každého.</p>
-  {soucet(odkud) >= min && <><h3>Odkud do domu přišli</h3><Hist rows={odkud} labelW="min(13rem, 42%)" /></>}
-  </>}
+  {je('cast-prace') && <><h2 id="cast-prace" class="st-ikona"><Ikona jmeno="klas" />Práce a hospodářství</h2>
+  <div class="celek">
+  {show.povolani && <section id="povolani" class:list={{ siroka: !show.odkud }}>
+    <h3><Ikona jmeno="klas" /><span>{nejPovolani ? `Nejčastější povolání: ${nejPovolani.kde}` : 'Čím se živili'}</span></h3>
+    {pozn.povolani && <p>{pozn.povolani}</p>}
+    <Zebricek rady={povolani} />
+    <details class="vic"><summary>Jak se to počítá</summary><p>Kdo je v pramenech psaný s víc povoláními, počítá se u každého.</p></details>
+  </section>}
+  {show.odkud && <section id="odkud" class:list={{ siroka: !show.povolani }}>
+    <h3><Ikona jmeno="cesta" /><span>{nejOdkud?.n >= 3 ? `Nejvíc lidí sem přišlo z ${/ a |, /.test(nejOdkud.kde) ? 'obcí' : 'obce'} ${nejOdkud.kde}` : 'Odkud sem přišli'}</span></h3>
+    <Zebricek rady={odkud} />
+  </section>}
+  {show.domacnosti && <section id="domacnosti" class="siroka">
+    <h3><Ikona jmeno="dum" /><span>{nejLidi ? `Nejvíc lidí, o kterých víme, tu žilo v roce ${nejLidi.rok}: ${nejLidi.lidi}` : 'Lidé a zvířata v domě'}</span></h3>
+    {pozn.domacnosti && <p>{pozn.domacnosti}</p>}
+    <div class="tab"><table>
+      <thead><tr><th>Rok</th>{!jeden && <th>Dům</th>}<th>Lidí</th>{zvirata.map((z) => <th>{velke(z)}</th>)}<th>Pramen</th></tr></thead>
+      <tbody>{domacnosti.map((d) => <tr><td>{d.rok}</td>{!jeden && <td>čp. {cpDomu(d.dum)}</td>}<td>{d.lidi ?? '?'}</td>{zvirata.map((z) => <td>{d.zvirata ? d.zvirata[z] ?? '–' : '?'}</td>)}<td>{d.r?.length ? <RecLinks ids={d.r} /> : d.zdroj}</td></tr>)}</tbody>
+    </table></div>
+    <p class="small muted">Otazník: pramen to neuvádí nebo ho ještě nemáme přečtený.</p>
+  </section>}
+  {show.obec && <section id="obec" class="siroka">
+    <h3><Ikona jmeno="obec" /><span>{obecL.length > 1 ? `${velke(pojmy.misto)} kolem domu: ${obecL[0].lidi} lidí v roce ${obecL[0].rok}, ${obecL.at(-1).lidi} v roce ${obecL.at(-1).rok}` : `${velke(pojmy.misto)} kolem domu`}</span></h3>
+    {pozn.obec && <p>{pozn.obec}</p>}
+    <div class="tab"><table>
+      <thead><tr><th>Rok</th><th>Domů</th><th>Obyvatel</th><th>Na jeden dům</th><th>Pramen</th></tr></thead>
+      <tbody>{obec.map((o) => <tr><td>{o.rok}</td><td>{o.domu ?? '?'}</td><td>{o.lidi ?? '?'}</td><td>{o.domu && o.lidi ? cislo(Math.round((o.lidi / o.domu) * 10) / 10) : '–'}</td><td>{o.r?.length ? <RecLinks ids={o.r} /> : o.zdroj}</td></tr>)}</tbody>
+    </table></div>
+  </section>}
+  </div></>}
 
-  {show.domacnosti && <>
-  <h2 id="domacnosti">Lidé a zvířata v domě</h2>
-  {pozn.domacnosti && <p>{pozn.domacnosti}</p>}
-  <div class="table-box"><table class="st-tab">
-    <thead><tr><th>Rok</th>{!jeden && <th>Dům</th>}<th>Lidí</th>{zvirata.map((z) => <th>{velke(z)}</th>)}<th>Pramen</th></tr></thead>
-    <tbody>{domacnosti.map((d) => <tr><td>{d.rok}</td>{!jeden && <td>čp. {cpDomu(d.dum)}</td>}<td>{d.lidi ?? '?'}</td>{zvirata.map((z) => <td>{d.zvirata ? d.zvirata[z] ?? '–' : '?'}</td>)}<td>{d.r?.length ? <RecLinks ids={d.r} /> : d.zdroj}</td></tr>)}</tbody>
-  </table></div>
-  <p class="small muted">Otazník: pramen to neuvádí nebo ho ještě nemáme přečtený.</p>
-  </>}
+  {je('cast-zivot') && <><h2 id="cast-zivot" class="st-ikona"><Ikona jmeno="hodiny" />Život a jména</h2>
+  <div class="celek">
+  {show.vek && <section id="vek" class:list={{ siroka: !show.priciny }}>
+    <h3><Ikona jmeno="hodiny" /><span>{delka.n_muzi >= 3 && delka.n_zeny >= 3 ? `Kdo přežil dětství, dožil se průměrně ${let_(delka.muzi)} let (muži) a ${let_(delka.zeny)} let (ženy)` : 'V jakém věku lidé umírali'}</span></h3>
+    <Hist {...grafMZ(umrti.vek)} podSebou labelW="5.6rem" />
+    {nejdele.length > 0 && <p>Nejdéle žili: {nejdele.map((x, i) => <>{i > 0 && ', '}<Osoba id={x.id} /> {x.vek} let</>)}.</p>}
+    <details class="vic"><summary>Jak se to počítá</summary><p>Graf ukazuje {umrti.s_vekem} {sklon(umrti.s_vekem, 'člověka', 'lidi', 'lidí')}, kteří zemřeli v domě a jejichž věk známe. Průměr počítá jen ty, kdo se dožili aspoň 15 let, i když zemřeli jinde: {delka.n_muzi} mužů a {delka.n_zeny} žen.</p></details>
+  </section>}
+  {show.priciny && <section id="priciny" class:list={{ siroka: !show.vek }}>
+    <h3><Ikona jmeno="listina" /><span>Příčiny úmrtí, jak je psala matrika</span></h3>
+    <Zebricek rady={umrti.priciny} />
+  </section>}
+  {show.umrti && <section id="umrti" class="siroka">
+    <h3><Ikona jmeno="kostel" /><span>{kdyUm ? kdyUm.nadpis : nejUmr ? `Nejvíc lidí tu zemřelo v letech ${nejUmr.kde}` : `${VDome} známe ${c.umrti} úmrtí`}</span></h3>
+    {pozn.umrti && <p>{pozn.umrti}</p>}
+    <div class:list={{ dvojice: umrti.mesice.length > 0 }}>
+      <Hist {...grafMZ(bezMezer(umrti.desetileti))} labelW="5.6rem" />
+      {umrti.mesice.length > 0 && <Sloupce popis="Úmrtí podle měsíce" items={sloupce(umrti.mesice)} />}
+    </div>
+  </section>}
+  {show.jmena && <section id="jmena" class="siroka">
+    <h3><Ikona jmeno="pero" /><span>{ded.po_otci || ded.po_matce ? velke(poRodici.join(', ')) : 'Po rodičích se tu nejmenovalo žádné dítě'}</span></h3>
+    <p>{ded.po_otci} z {ded.synove} synů a {ded.po_matce} z {ded.dcery} dcer, které se tu narodily. Která jména se opakovala, je na stránce <a href={cisla[0].kam}>Jména</a>.</p>
+  </section>}
+  </div></>}
 
-  {show.obec && <>
-  <h2 id="obec">{velke(pojmy.misto)} kolem domu</h2>
-  {pozn.obec && <p>{pozn.obec}</p>}
-  <div class="table-box"><table class="st-tab">
-    <thead><tr><th>Rok</th><th>Domů</th><th>Obyvatel</th><th>Na jeden dům</th><th>Pramen</th></tr></thead>
-    <tbody>{obec.map((o) => <tr><td>{o.rok}</td><td>{o.domu ?? '?'}</td><td>{o.lidi ?? '?'}</td><td>{o.domu && o.lidi ? cislo(Math.round((o.lidi / o.domu) * 10) / 10) : '–'}</td><td>{o.r?.length ? <RecLinks ids={o.r} /> : o.zdroj}</td></tr>)}</tbody>
-  </table></div>
-  </>}
+  <p class="muted konec">Počítáme jen to, co jsme našli. Z některých období prameny chybí, lidí i dětí tu tedy bylo víc.{lide.skryto > 0 && ` Lidi, kteří mohou žít, nepočítáme (${lide.skryto}).`}</p>
 </Base>
 <style>
-  .st-obsah { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; list-style: none; padding: 0; margin: 1rem 0 0; }
-  h3 { margin: 1.6rem 0 0.4rem; }
-  .st-tab th, .st-tab td { padding: 0.4rem 0.7rem; text-align: left; vertical-align: top; }
+  .st-ikona { display: flex; align-items: center; gap: 0.6rem; margin-top: 2.8rem; }
+  .celek { display: grid; gap: 1rem; }
+  section { min-width: 0; padding: 1.1rem 1.3rem 1.2rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  section h3 { display: flex; gap: 0.6rem; align-items: flex-start; font: 1.35rem/1.3 var(--serif); margin: 0 0 0.5rem; text-wrap: balance; }
+  section p { margin: 0.4rem 0; }
+  .vic > summary { width: fit-content; padding: 0.3rem 0; color: var(--accent); font-size: 0.92rem; cursor: pointer; }
+  .vic > p { font-size: 0.92rem; color: var(--muted); margin: 0 0 0.5rem; }
+  .dvojice { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 0 3rem; }
+  .mesdny { grid-template-columns: 12fr 8fr; }
+  /* stín u kraje ukáže, že tabulka jde posunout do strany */
+  .tab { overflow-x: auto; margin: 0.6rem 0; background: linear-gradient(to right, #fff 40%, transparent) left / 3rem 100% no-repeat local, linear-gradient(to left, #fff 40%, transparent) right / 3rem 100% no-repeat local, linear-gradient(to right, rgba(59, 46, 34, 0.22), transparent) left / 0.9rem 100% no-repeat scroll, linear-gradient(to left, rgba(59, 46, 34, 0.22), transparent) right / 0.9rem 100% no-repeat scroll; }
+  .tab table { background: none; }
+  .tab :is(th, td) { padding: 0.4rem 0.7rem; text-align: left; vertical-align: top; }
+  .tab :is(th, td):first-child { padding-left: 0; }
+  .tab td:not(:first-child, :last-child) { white-space: nowrap; }
+  .tab tr:last-child td { border-bottom: 0; }
+  .konec { max-width: 46rem; }
+  @media (min-width: 1000px) { .celek { grid-template-columns: 1fr 1fr; } .siroka { grid-column: 1 / -1; } }
+  @media (max-width: 760px) { .tab :is(th, td) { padding-inline: 0.45rem; font-size: 0.92rem; } #matky td:first-child { min-width: 10.5rem; } .dvojice { grid-template-columns: 1fr; } }
 </style>

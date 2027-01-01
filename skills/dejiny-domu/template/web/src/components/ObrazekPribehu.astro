@@ -1,0 +1,6 @@
+---
+// Obrázek příběhu na kartě: vlastní kresba (kresba), jinak výřez nebo fotka (obrazek).
+const { p } = Astro.props;
+const src = p.kresba ? `/img/ilustrace/${p.kresba}` : p.obrazek ? `/img/${p.obrazek}.jpg` : '';
+---
+{src && <div class="story-img"><img src={src} alt="" loading="lazy" /></div>}

@@ -2,6 +2,8 @@
 // Stránka jednoho člověka: karty z domy.py (vyprávění a údaje), rodina a zápisy z lide.json. Vzniká sama (tools/lide.py).
 import Base from '../../layouts/Base.astro';
 import Osoba from '../../components/Osoba.astro';
+import ZivotNaOse from '../../components/ZivotNaOse.astro';
+import { zivot } from '../../lib/zivot.js';
 import Record from '../../components/Record.astro';
 import Vyhrady from '../../components/Vyhrady.astro';
 import TextSOdkazy from '../../components/TextSOdkazy.astro';
@@ -16,48 +18,66 @@ const zena = o.pohlavi === 'Z';
 const karty = o.karty.map(([slug, i]) => ({ dum: houses[slug], p: houses[slug].people[i] }));
 const domy = houseList.filter((h) => o.domy.includes(h.key));
 const misto = (klic) => { const h = houseList.find((x) => x.key === klic); return h ? `v domě ${houseTitle(h)}` : ''; };
+const osa = zivot(o, people);
+const naOse = osa.length > 2;   // dvě data (narození a smrt) řekne nadpis
 const radek = (...x) => x.filter(Boolean).join(', ');
 // údaje bez karty: jen to, co je v lide.json
 const udaje = karty.some((k) => k.p.facts.length) ? [] : [
-  o.narozeni.datum && ['Narození', radek(o.narozeni.datum, misto(o.narozeni.dum), o.narozeni.st === 'prob' && 'dům je pravděpodobný')],
+  !naOse && o.narozeni.datum && ['Narození', radek(o.narozeni.datum, misto(o.narozeni.dum), o.narozeni.st === 'prob' && 'dům je pravděpodobný')],
   o.odkud && ['Odkud', o.odkud],
   o.povolani.length && ['Povolání', o.povolani.join(', ')],
-  o.umrti.datum && ['Úmrtí', radek(o.umrti.datum, misto(o.umrti.dum), o.umrti.vek && `věk ${o.umrti.vek}`, o.umrti.pricina && `příčina: ${o.umrti.pricina}`)],
+  !naOse && o.umrti.datum && ['Úmrtí', radek(o.umrti.datum, misto(o.umrti.dum), o.umrti.vek && `věk ${o.umrti.vek}`, o.umrti.pricina && `příčina: ${o.umrti.pricina}`)],
 ].filter(Boolean);
 const rodina = [
-  ['Rodiče', o.rodice], ['Sourozenci', o.sourozenci], [zena ? 'Otec dětí' : 'Matka dětí', o.druzi_rodice], ['Děti', o.deti],
+  ['Rodiče', o.rodice.map((id) => ({ id }))], [zena ? 'Manžel' : 'Manželka', o.manzele], [zena ? 'Otec dětí' : 'Matka dětí', o.druzi_rodice.map((id) => ({ id }))],
+  ['Děti', o.deti.map((id) => ({ id }))], ['Sourozenci', o.sourozenci.map((id) => ({ id }))],
 ].filter(([, l]) => l.length);
 // zápisy člověka i jeho karet
 const zapisy = [...new Set([...o.r, ...karty.flatMap((k) => k.p.records)])].filter((r) => records[r]).sort((a, b) => podleData(records[a], records[b]));
+const podrobnosti = karty.filter((k) => k.p.facts.length);
 const roky = karty.length === 1 && karty[0].p.years ? karty[0].p.years : o.let;
 const rokDomu = (h) => h.rok?.lide.find((l) => l.id === id)?.od;
 ---
 <Base title={o.jmeno} description={karty[0]?.p.note ? textBezOdkazu(karty[0].p.note) : undefined}>
   <p class="crumbs"><a href="/jmena/">Jména</a>{o.rodina && o.rodina !== 'ostatní' && <> · <span>{o.rodina}</span></>}</p>
-  <h1>{o.jmeno}</h1>
-  <p class="lead">{[roky, ...new Set(karty.map((k) => k.p.role).filter(Boolean))].filter(Boolean).join(' · ')}</p>
+  <h1 data-nahled="jmeno">{o.jmeno}</h1>
+  <p class="lead" data-nahled="kdo">{[roky, ...new Set(karty.map((k) => k.p.role).filter(Boolean))].filter(Boolean).join(' · ')}</p>
   {domy.length > 0 && (
     <p>{domy.map((h, i) => <>{i > 0 && ' · '}<a href={href.house(h.slug)}>{houseTitle(h)}</a>{rokDomu(h) && <> (<a href={`${href.house(h.slug)}#rok=${rokDomu(h)}`}>dům v roce {rokDomu(h)}</a>)</>}</>)}</p>
   )}
-  {karty.map(({ dum, p }) => (
-    <section>
-      {karty.length > 1 && <h2>{houseTitle(dum)}</h2>}
-      {p.note && <p><TextSOdkazy text={p.note} /></p>}
-      {p.facts.length > 0 && (karty.length > 1 ? <h3>Co o {zena ? 'ní' : 'něm'} víme</h3> : <h2>Co o {zena ? 'ní' : 'něm'} víme</h2>)}
-      {p.facts.length > 0 && <ul class="facts">{p.facts.map((f) => <li><TextSOdkazy text={f} /></li>)}</ul>}
-      <p class="small"><span class={`chip ${statusClass(p.st)}`}>{p.status}</span> <Vyhrady caveats={p.caveats} /></p>
-    </section>
-  ))}
+  {karty.map(({ dum, p }, i) => <>
+    {karty.length > 1 && p.note && <h2>{houseTitle(dum)}</h2>}
+    {p.note && <p class="clovek-text" data-nahled={i === 0 ? 'text' : undefined}><TextSOdkazy text={p.note} /></p>}
+    <p class="small"><span class={`chip ${statusClass(p.st)}`}>{p.status}</span> <Vyhrady caveats={p.caveats} /></p>
+  </>)}
   {udaje.length > 0 && <div class="table-box"><table><tbody>{udaje.map(([k, x]) => <tr><th>{k}</th><td>{x}</td></tr>)}</tbody></table></div>}
-  {(rodina.length > 0 || o.manzele.length > 0) && (
-    <>
-      <h2>Rodina</h2>
-      <div class="table-box"><table><tbody>
-        {rodina.slice(0, 1).filter(([n]) => n === 'Rodiče').map(([n, l]) => <tr><th>{n}</th><td>{l.map((x) => <div><Osoba id={x} /></div>)}</td></tr>)}
-        {o.manzele.length > 0 && <tr><th>{zena ? 'Manžel' : 'Manželka'}</th><td>{o.manzele.map((m) => <div>{m.id ? <Osoba id={m.id} /> : m.jmeno || 'jméno neznáme'}{m.datum && <span class="muted"> · svatba {m.datum}</span>}</div>)}</td></tr>}
-        {rodina.filter(([n]) => n !== 'Rodiče').map(([n, l]) => <tr><th>{n}</th><td>{l.map((x) => <div><Osoba id={x} /></div>)}</td></tr>)}
-      </tbody></table></div>
-    </>
+  {naOse && <><h2>Život na ose</h2><ZivotNaOse o={o} udalosti={osa} /></>}
+  {rodina.length > 0 && <>
+    <h2>Rodina</h2>
+    <div class="rodina">{rodina.map(([nazev, l]) => (
+      <div class="card">
+        <h3>{nazev}{l.length > 2 && <span class="muted small"> {l.length}</span>}</h3>
+        <ul>{l.map((m) => <li>{m.id ? <Osoba id={m.id} /> : m.jmeno || 'jméno neznáme'}{m.datum && <small class="muted">svatba {m.datum}</small>}</li>)}</ul>
+      </div>
+    ))}</div>
+  </>}
+  {podrobnosti.length > 0 && (
+    <details class="podklad podrobnosti" open={!naOse || podrobnosti.flatMap((k) => k.p.facts).length <= 6}>
+      <summary><h2>Co o {zena ? 'ní' : 'něm'} víme ze zápisů</h2></summary>
+      {podrobnosti.map(({ dum, p }) => <>{podrobnosti.length > 1 && <h3>{houseTitle(dum)}</h3>}<ul class="facts">{p.facts.map((f) => <li><TextSOdkazy text={f} /></li>)}</ul></>)}
+    </details>
   )}
   {zapisy.length > 0 && <><h2>Prameny</h2><div class="recs">{zapisy.map((r) => <Record id={r} />)}</div></>}
 </Base>
+
+<style>
+  .clovek-text { max-width: 56rem; font-size: 1.06rem; line-height: 1.7; }
+  .podrobnosti { margin-top: 2rem; }
+  .podrobnosti .facts { max-width: 56rem; }
+  .rodina { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; align-items: start; }
+  .rodina h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
+  .rodina ul { margin: 0; padding: 0; list-style: none; }
+  .rodina li { padding: .3rem 0; }
+  .rodina li + li { border-top: 1px solid var(--line); }
+  .rodina small { display: block; }
+</style>

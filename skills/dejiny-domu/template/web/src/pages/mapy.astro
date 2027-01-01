@@ -16,10 +16,11 @@ const popisCas = (m: { desc: string }) => m.desc.replace(/\s*Dům je v modré el
 // přepínač Vše / Letecké snímky / Mapy: snímek = letecký snímek nebo ortofoto (podle názvu, jinak pole druh v mapy.json)
 const druh = (m: { title: string; druh?: string }) => m.druh ?? (/letec|ortofot|snímek|družic/i.test(m.title) ? 'snimek' : 'mapa');
 const obaDruhy = new Set(cas.map(druh)).size > 1;
+const roky = maps.map((m) => Number(/\d{4}/.exec(m.year ?? m.date ?? '')?.[0])).filter(Boolean).sort((a, b) => a - b);
 ---
 <Base title={popiskyMenu['/mapy/'] || 'Staré mapy'}>
   <h1>{popiskyMenu['/mapy/'] || 'Staré mapy a letecké snímky'}</h1>
-  <p class="lead">{config.texty?.mapy || (pojmy.vlastni ? `Proměny ${pojmy.misto_2} a okolí` : 'Jak se ves a okolí měnily')} – od vojenských mapování 18. století přes stabilní katastr po letecké snímky. Mapu v plném rozlišení otevře odkaz pod ní.</p>
+  <p class="lead">{/\.$/.test(config.texty?.mapy ?? '') ? config.texty.mapy : <>{config.texty?.mapy || (pojmy.vlastni ? `Proměny ${pojmy.misto_2} a okolí` : 'Jak se ves a okolí měnily')}{roky.length > 0 && ` – staré mapy a letecké snímky ${roky[0] === roky.at(-1) ? `z roku ${roky[0]}` : `z let ${roky[0]}–${roky.at(-1)}`}`}.</>} Mapu v plném rozlišení otevře odkaz pod ní.</p>
 
   {cas.length > 1 && (
     <section class="cas" data-cas>

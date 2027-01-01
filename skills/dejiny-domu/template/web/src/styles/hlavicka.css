@@ -67,6 +67,8 @@
 .nav-weby summary small { margin-bottom: 0.1rem; color: #cdbba4; font: 0.75rem/1.2 var(--sans); }
 .nav-weby summary small::after { content: ''; display: inline-block; width: 0.3rem; height: 0.3rem; margin: 0 0 0.12rem 0.45rem; border: solid #efb45f; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .nav-weby[open] summary small::after { margin-bottom: -0.05rem; transform: rotate(225deg); }
+@media (min-width: 1021px) { .nav-weby ul { width: max-content; max-width: 34rem; } }   /* název webu na jeden řádek */
+.nav-weby .web svg { flex: none; width: 2rem; height: 2rem; }
 .nav-weby .web[aria-current]::after { content: '✓'; margin-left: auto; color: var(--accent); }
 @media (max-width: 1020px) {
   .site-header .brand:has(+ .nav-weby) { flex: none; }
@@ -112,3 +114,4 @@
 .podklad h3 { margin: 0; font-size: 1.15rem; }
 h2 + .podklad { margin-top: 0; border-top: 0; }
 .podklad + .podklad { margin-top: 0; }
+@media (max-width: 640px) { .nazev-webu[data-kratky] > span { display: none; } .nazev-webu[data-kratky]::before { content: attr(data-kratky); } }

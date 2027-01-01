@@ -1,0 +1,28 @@
+---
+// Život na časové ose s věkem: narození, svatby, děti, úmrtí v rodině a smrt (lib/zivot.js). Věk je pod rokem.
+import Osoba from './Osoba.astro';
+import HouseLink from './HouseLink.astro';
+import { houseList } from '../lib/data.js';
+const { o, udalosti } = Astro.props;
+const z = o.pohlavi === 'Z';
+const SLOVA = { narozeni: z ? 'Narodila se' : 'Narodil se', umrti: z ? 'Zemřela' : 'Zemřel', svatba: 'Svatba:', syn: 'Narodil se syn', dcera: 'Narodila se dcera',
+  umrti_otce: 'Zemřel otec', umrti_matky: 'Zemřela matka', umrti_manzela: 'Zemřel manžel', umrti_manzelky: 'Zemřela manželka', umrti_syna: 'Zemřel syn', umrti_dcery: 'Zemřela dcera' };
+const dum = (klic) => houseList.find((h) => h.key === klic);
+const leta = (v) => `${v.presne ? '' : 'asi '}${v.let} ${v.let === 1 ? 'rok' : v.let >= 2 && v.let <= 4 ? 'roky' : 'let'}`;
+---
+<ol class="timeline zivot">
+  {udalosti.map((e) => {
+    const h = dum(e.dum), osoba = ['narozeni', 'umrti'].includes(e.druh);
+    return (
+      <li class:list={[{ doc: osoba && !e.nejiste }]}>
+        <span class="tl-year">{e.datum}{e.vek && e.druh !== 'narozeni' && e.vek.let >= 0 && <small>{leta(e.vek)}</small>}</span>
+        <div class="tl-body"><p>{SLOVA[e.druh]}{e.id ? <>{' '}<Osoba id={e.id} /></> : e.jmeno && ` ${e.jmeno}`}{osoba && h && <> v domě <HouseLink slug={h.slug} /></>}{osoba && h && e.nejiste && <span class="muted"> (dům je pravděpodobný)</span>}{osoba && !h && e.nejiste && <>{' '}<span class="chip st-prob">pravděpodobné</span></>}{e.pricina && <span class="muted"> · příčina: {e.pricina}</span>}</p></div>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .tl-year small { display: block; font: .85rem var(--sans); color: var(--muted); }
+  @media (max-width: 720px) { .tl-year small { display: inline; margin-left: .6rem; } }
+</style>

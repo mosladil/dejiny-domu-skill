@@ -1,0 +1,7 @@
+---
+// Velká čísla v jedné tabulce (úvod, Statistiky). rady = [{ n, co, kam? }]; s `kam` je celé políčko odkaz.
+const { rady } = Astro.props;
+---
+<div class="stats">
+  {rady.map((x) => { const Prvek = x.kam ? 'a' : 'div'; return <Prvek href={x.kam || undefined}><strong>{typeof x.n === 'number' ? x.n.toLocaleString('cs') : x.n}</strong><span>{x.co}</span></Prvek>; })}
+</div>

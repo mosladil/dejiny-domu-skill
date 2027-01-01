@@ -74,10 +74,13 @@ title: Statek čp. 12
 lead: Jedna věta, která chytí.
 poradi: 1
 obdobi: 1654–dnes
+kresba: kovarna.svg
+kresba_popis: Kovadlina ve světle výhně. Volná kresba.
 obrazek: foto_cp12_1935
 ---
 ```
-`obrazek` = klíč ve `vyrezy/`. Slug `cp<adresa domu>` (čp. 12 → `cp12`, 12a → `cp12a`, ev. 3 → `cpev-3`) přidá tlačítko „Přečíst příběh domu“ na stránku domu, slug `obec`
+`obdobi` = roky, o kterých příběh vypráví: podle prvního se řadí a od sedmi příběhů dělí po stoletích; při stejném roce rozhoduje
+`poradi`. Úvod webu ukáže první tři příběhy podle `poradi`. `obrazek` = klíč ve `vyrezy/`, na kartě je jen bez kresby. Slug `cp<adresa domu>` (čp. 12 → `cp12`, 12a → `cp12a`, ev. 3 → `cpev-3`) přidá tlačítko „Přečíst příběh domu“ na stránku domu, slug `obec`
 tlačítko „Přečíst příběh obce“ na stránku obce. Tlačítko na úvodu vede na `web.json` → `pribeh.hlavni` (slug).
 Starý `pribeh.md` pak už nepoužívej (s rozcestníkem se neukáže) – přejmenuj ho na `pribeh_<slug>.md`.
 
@@ -87,8 +90,18 @@ koupil, kolik měl dětí, co je potkalo. Konkrétně: roky, ceny, citace z pram
 Velké dějiny jen tam, kde se dotkly domu (robota, 1848, války, 1945, kolektivizace). Co nevíme, napiš jako otázku.
 Poslední kapitola „Dnes“: jen to, co majitel na web pustí.
 
+### Kresba příběhu
+Nahoře v příběhu a na jeho kartě. Skládej ji z dílů `tools/kresba.py` v `data/kresby.py` (postup v hlavičce nástroje),
+chybějící věc dokresli stejně; soubor v `data/ilustrace/`. Před zveřejněním ji ukaž uživateli.
+- Ukazuje okamžik, kterým se příběh liší od ostatních, ne místo děje: má jít poznat i bez názvu.
+- Střídej rozvržení (`KOMPOZICE`): sousední příběhy mají různé. Výhled z okna a domek na kopci jsou nouzovka.
+- Pozadí jen z palety `NEBE`, výrazná je jedna věc. Hotové porovnej (`kresba.py srovnani`).
+- Žádná podoba skutečného člověka. `kresba_popis` řekne, co na ní je, a končí „Volná kresba.“ **Proč:** vedle
+  archivních snímků si ji čtenář nesmí splést s dokladem.
+
 **Obrázky v příběhu:** `![popisek](/img/<klic>.jpg)` na samostatném řádku; víc takových řádků hned pod sebou je
-galerie. Klíč musí být v `dokumenty.json`, `mapy.json` nebo výřez zápisu, jinak ho export webu nezveřejní (a obrázek
+galerie. Popisek v závorkách čtenář nevidí: co vidět má (co je na kresbě domyšlené, čí je fotka), napiš hned na další řádek
+*kurzívou*. Klíč musí být v `dokumenty.json`, `mapy.json` nebo výřez zápisu, jinak ho export webu nezveřejní (a obrázek
 pak nemá zapsaný původ).
 
 **Vypravěčský styl** (na přání majitele): fakta se nemění.

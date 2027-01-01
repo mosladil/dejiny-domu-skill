@@ -32,15 +32,51 @@ příběhy a zajímavosti, pod nimi ukáže místa v textu. Klepnutí na výsled
 - **Na webu:** nahoře na každé stránce.
 - **Potřebuje:** nic.
 
+## Příběhy s kresbou
+
+Příběhy jdou za sebou podle doby, od sedmi se dělí po stoletích. Každý může mít vlastní kresbu, stejnou nahoře i na kartě.
+Kapitoly jsou na počítači vedle textu, na mobilu v liště nahoře, a zůstávají vidět i při čtení. Když nadpis odjede, ukáže se nad nimi i název příběhu a šipky. Na další nebo předchozí příběh se přejde tlačítkem nebo šipkami na klávesnici.
+
+<img src="../fork_kresba.jpg" alt="Začátek příběhu: roky, název a kresba kovadliny, vpravo přechod mezi příběhy a kapitoly" width="620">
+
+- **Na webu:** Příběhy.
+- **Řekněte asistentovi:** „Nakresli k příběhům obrázky a ukaž mi je.“
+- **Potřebuje:** v hlavičce příběhu `obdobi` a `kresba`. Bez kresby zůstane na kartě fotka nebo výřez zápisu.
+
+## Zajímavosti v kartách
+
+Krátké příhody jsou v kartách po skupinách. Prameny má každá u sebe pod „Odkud to víme“.
+
+- **Na webu:** Zajímavosti.
+- **Potřebuje:** nic, web si karty složí z `zajimavosti.md`.
+
+## Kratší úvod
+
+Úvod ukazuje dům, tři příběhy, zajímavosti, novinky a mapu. Celá časová osa domu zůstala na jeho stránce.
+
+- **Na webu:** úvodní stránka.
+- **Potřebuje:** nic. Které tři příběhy to budou, určí `poradi`, hlavní události domu `udalosti_na_uvodu` ve `web.json`.
+
 ## Přepínač webů
 
 Má-li rodina víc webů, třeba o dvou domech, přechází se mezi nimi klepnutím na název webu nahoře.
+Každý web může mít svou ikonu: domek, nebo cedulku s číslem domu. Je i na kartě prohlížeče, takže se weby nepletou.
 
-<img src="../fork_weby.jpg" alt="Rozbalený název webu se dvěma weby jedné rodiny" width="620">
+<img src="../fork_weby.jpg" alt="Rozbalený název webu se dvěma weby jedné rodiny, jeden s cedulkou a druhý s domkem" width="620">
 
 - **Na webu:** název webu v hlavičce.
-- **Řekněte asistentovi:** „Propoj tenhle web s webem našeho druhého domu.“
-- **Potřebuje:** stejný seznam `weby` ve `web.json` všech projektů. Web, který ještě neběží, zůstane bez adresy a zatím se neukáže.
+- **Řekněte asistentovi:** „Propoj tenhle web s webem našeho druhého domu.“ „Dej do ikony číslo domu.“
+- **Potřebuje:** stejný seznam `weby` ve `web.json` všech projektů. Web, který ještě neběží, zůstane bez adresy a zatím se neukáže. Číslo do ikony: `znak`, funguje i u jediného webu.
+
+## Barva hlavičky
+
+Hlavička webu je světlá. Kdo chce výraznější, přepne ji na tmavě hnědou, třeba aby se dva weby rodiny lišily na první pohled.
+
+<img src="../fork_tmava.jpg" alt="Úvod webu s tmavou hlavičkou" width="620">
+
+- **Na webu:** nahoře na každé stránce.
+- **Řekněte asistentovi:** „Chci tmavou hlavičku.“
+- **Potřebuje:** pro tmavou `"hlavicka": "tmava"` ve `web.json`.
 
 ## Větší písmo a tisk
 

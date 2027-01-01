@@ -1,39 +1,63 @@
 ---
+// Všechny prameny: hledání podle jména, domu nebo roku, výběr druhu a století. Řádky se berou ze /zapisy.json. Podle skillu rodokmen.
 import Base from '../layouts/Base.astro';
-import HouseLink from '../components/HouseLink.astro';
-import { recordList, podleData, href, pojmy } from '../lib/data.js';
-const list = [...recordList].sort(podleData);
-const kinds = [...new Set(list.map((r) => r.kindName))];
+import { recordList, config } from '../lib/data.js';
+const kolik = {};
+for (const r of recordList) kolik[r.kindName] = (kolik[r.kindName] || 0) + 1;
+const druhy = Object.entries(kolik).sort((a, b) => b[1] - a[1]);
 ---
 <Base title="Prameny">
   <h1>Prameny</h1>
-  <p class="lead">Všech {list.length} zápisů z matrik, gruntovních knih, katastrů, sčítání a literatury – chronologicky. {list.every((r) => r.img) ? 'U každého je výřez snímku s vyznačeným místem, plné rozlišení a odkaz do archivu.' : 'U každého je přepis s překladem a odkaz na snímek v archivu, u některých i výřez.'} Co zatím chybí nebo si odporuje, najdete v přehledu <a href="/hledame/">co ještě hledáme</a>.</p>
-  <div class="filters" role="group" aria-label="Filtr podle druhu pramene">
-    <button class="filter" data-k="" type="button" aria-pressed="true">vše <span>{list.length}</span></button>
-    {kinds.map((k) => <button class="filter" data-k={k} type="button" aria-pressed="false">{k} <span>{list.filter((r) => r.kindName === k).length}</span></button>)}
+  <p class="lead">{config.texty?.prameny || 'Z čeho víme to, co tu píšeme.'} Co zatím chybí nebo si odporuje, je v přehledu <a href="/hledame/">co ještě hledáme</a>.</p>
+  <div class="hledani zp-filtr">
+    <input type="search" class="zp-q" placeholder="Jméno, dům nebo rok…" aria-label="Hledat v pramenech" autocomplete="off" />
+    <select class="zp-druh" hidden={druhy.length < 2} aria-label="Druh pramene"><option value="">Všechny druhy</option>{druhy.map(([d, n]) => <option value={d}>{d} ({n})</option>)}</select>
+    <select class="zp-st" aria-label="Století"><option value="">Všechna století</option></select>
   </div>
-  <div class="table-box"><table>
-    <thead><tr><th>Datum</th><th>Druh</th><th>Zápis</th><th>Dům</th></tr></thead>
-    <tbody>
-      {list.map((r) => (
-        <tr data-kind={r.kindName}>
-          <td class="small" style="white-space:nowrap">{r.date}</td>
-          <td class="small">{r.kindName}</td>
-          <td><a href={href.record(r.key)}>{r.title}</a><div class="small muted">{r.volume || r.vdesc}{r.orig && ' · s přepisem a překladem'}</div>
-          </td>
-          <td class="small">{r.houses.map((s, i) => <>{i > 0 && ', '}<HouseLink slug={s} /></>)}{r.village && <>{r.houses.length ? ', ' : ''}<a href="/obec/">{pojmy.misto}</a></>}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table></div>
-  <script>
-    document.querySelectorAll<HTMLButtonElement>('button[data-k]').forEach((b) =>
-      b.addEventListener('click', () => {
-        document.querySelectorAll('button[data-k]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        document.querySelectorAll<HTMLTableRowElement>('tr[data-kind]').forEach((tr) => {
-          tr.hidden = !!b.dataset.k && tr.dataset.kind !== b.dataset.k;
-        });
-      })
-    );
-  </script>
+  <p class="muted zp-stav" aria-live="polite">Celkem {recordList.length}</p>
+  <ul class="zp"></ul>
+  <button type="button" class="btn btn-ghost zp-dalsi" hidden>Ukázat další</button>
+  <p class="small zp-text" hidden><a href="/hledat/">Hledat i v přepisech a překladech →</a></p>
+  <noscript><p>Seznam potřebuje zapnutý JavaScript. Prameny najdete také na stránkách domů.</p></noscript>
 </Base>
+<script>
+  import { bezDiakritiky, slova } from '../lib/hledani.js';
+  type Zapis = [string, string, string, string, string, string, number];
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const q = $<HTMLInputElement>('.zp-q'), druh = $<HTMLSelectElement>('.zp-druh'), st = $<HTMLSelectElement>('.zp-st'), ul = $('.zp'), dalsi = $<HTMLButtonElement>('.zp-dalsi'), stav = $('.zp-stav'), text = $('.zp-text');
+  const vse = ((await (await fetch('/zapisy.json')).json()) as Zapis[])
+    .map((r) => ({ r, s: ` ${bezDiakritiky([r[1], r[2], r[4], r[5]].join(' '))}`, c: r[6] ? Math.floor((r[6] - 1) / 100) + 1 : 0 }));
+  for (const c of [...new Set(vse.map((z) => z.c))].filter(Boolean).sort((a, b) => a - b)) st.add(new Option(`${c}. století`, String(c)));
+  let max = 50;
+  const u = new URLSearchParams(location.search);
+  q.value = u.get('q') ?? ''; druh.value = u.get('druh') ?? ''; st.value = u.get('st') ?? '';
+  const el = (n: string, t: string, c = '') => { const e = document.createElement(n); e.textContent = t; if (c) e.className = c; return e; };
+  function ukaz() {
+    const w = slova(q.value);
+    const x = vse.filter((z) => (!druh.value || z.r[3] === druh.value) && (!st.value || z.c === +st.value) && w.every((h: string) => z.s.includes(h)));
+    stav.textContent = x.length === vse.length ? `Celkem ${x.length}` : `Nalezeno ${x.length} z ${vse.length}`;
+    ul.replaceChildren(...x.slice(0, max).map(({ r }) => {
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = `/zdroj/${r[0]}/`; a.append(el('b', r[1]), el('small', [druh.options.length > 2 && r[3], r[4], r[5]].filter(Boolean).join(' · ')));
+      li.append(el('span', r[2], 'zp-datum'), a); return li;
+    }));
+    dalsi.hidden = x.length <= max;
+    text.hidden = !w.length; text.querySelector('a')!.href = `/hledat/?q=${encodeURIComponent(q.value)}`;
+    const p = new URLSearchParams(); if (q.value) p.set('q', q.value); if (druh.value) p.set('druh', druh.value); if (st.value) p.set('st', st.value);
+    history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+  }
+  for (const e of [q, druh, st]) e.addEventListener('input', () => { max = 50; ukaz(); });
+  dalsi.addEventListener('click', () => { max += 100; ukaz(); });
+  ukaz();
+</script>
+<style is:global>
+  .zp-filtr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .6rem; max-width: 60rem; }
+  .zp-filtr select { min-width: 0; padding: .6rem .8rem; border: 1px solid #cfc5b6; border-radius: 10px; background: var(--paper); color: var(--ink); font: 1rem var(--sans); }
+  .zp { margin: 0; padding: 0; list-style: none; max-width: 60rem; }
+  .zp li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); border-top: 1px solid var(--line); }
+  .zp-datum { padding: .6rem 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .zp a { display: block; padding: .6rem 0; text-decoration: none; }
+  .zp b { font-weight: 600; }
+  .zp small { display: block; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 760px) { .zp-filtr { grid-template-columns: 1fr 1fr; } .zp-q { grid-column: 1 / -1; } .zp li { grid-template-columns: 1fr; } .zp-datum { padding: .6rem 0 0; font-size: .88rem; } .zp a { padding: 0 0 .6rem; } }
+</style>

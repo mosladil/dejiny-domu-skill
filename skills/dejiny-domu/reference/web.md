@@ -39,6 +39,7 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
  "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší zmínka", "text": "1351 – …"}],
  "udalosti_na_uvodu": ["1838", "10. 11. 1858"],
  "texty": {"domy": "Úvodní věta stránky Domy", "pribehy": "Úvodní věta stránky Příběhy"},
+ "hlavicka": "tmava",
  "nahled": {"port": 4329, "jmena": ["dum.domaci-sit"]},
  "lide": {"poznamky": {"matky": "Výklad k číslům"}, "zijici": false},
  "weby": [{"nazev": "Horní Lhota čp. 12", "popis": "chalupa na návsi", "adresa": "https://lhota.example.cz"}],
@@ -65,7 +66,7 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   (`pribeh.hlavni` = slug příběhu, kam vede tlačítko na úvodu; bez něj vede na rozcestník `/pribehy/`).
 - `galerie.skupiny`: názvy, úvodní věta a pořadí skupin fotek (`skupina` v `dokumenty.json`) na stránce příběhů,
   na stránce domu (jeho fotky, `domy`) a na stránce obce (fotky bez `domy`).
-  Fotky bez skupiny jdou na konec („Další fotografie“).
+  Fotky bez skupiny jdou na konec („Další fotografie“). `galerie.skryte`: skupiny, které jsou jen obrázky k příběhům a v galerii být nemají.
   Klik na fotku otevře prohlížeč celé galerie s popiskem a údaji o snímku: na počítači šipky a ←/→, Esc zavře,
   na mobilu fotky pod sebou od vybrané; Zpět prohlížeč zavře. Bez JavaScriptu odkaz otevře obrázek jako dřív.
 - `pojmy`: jak se říká místu webu, když to není obec – `misto` (1. pád: osada, enkláva, čtvrť) a `misto_2` (2. pád),
@@ -75,12 +76,17 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
 - `poznamky_udalosti: true`: `note` u událostí domu a obce se ukáže na časové ose pod rozbalovacím „Víc“. Bez něj na web nejde.
   Než ho zapneš, všechny poznámky přečti: pracovní věty a údaje o žijících lidech oprav nebo vyřaď.
 - `nejstarsi_zminka`: rok první písemné zmínky pro úvod (`1351`). Bez něj nejmenší letopočet ze všech událostí, a to může být
-  i odhad vzniku vsi („nejspíš před rokem 1250“). Pak ho vyplň.
+  i odhad vzniku vsi („nejspíš před rokem 1250“). Pak ho vyplň. Týká-li se jen domu (dům ve městě), změň popisek:
+  `texty.nejstarsi_zminka`, např. „Nejstarší zmínka o místě“.
+- `udalosti_na_uvodu`: události hlavního domu (pole rok), které úvod ukáže sbalené v kartě domu. Bez něj je jen popis domu.
 - `menu.popisky`: jiný popisek stávající položky menu podle adresy stránky. Má přednost před popiskem odvozeným
   z `pojmy.misto` i před `pribeh.menu`. Popisek `/mapy/` (třeba „Dům na mapách“) je i nadpisem té stránky.
 - `mapa_v_obci: true`: mapa domů a míst je na stránce obce (nad časovou osou), položka Mapa z menu zmizí a `/mapa/`
   tam přesměruje. Hodí se, když je bodů málo a map na webu moc. Pravidlo pro hosta: ves v Obci, dům na mapách domu.
-- `texty`: vlastní úvodní věta stránek Domy, Příběhy a Staré mapy (`mapy`, začátek věty před „ – od vojenských…“), když výchozí nesedí (čísla domů se neměnila, jiné prameny).
+- `texty`: vlastní úvodní věta, když výchozí nesedí: `domy`, `pribehy`, `prameny`, `zajimavosti` (dokončení věty „Co nás … překvapilo – “)
+  a `mapy` (s tečkou na konci celá věta, bez ní začátek a roky map web doplní). Popisky: `nadpis_obce` místo jména obce
+  (dům ve městě: „Čtvrť Na Kopečku“), `drive_tez` místo „Dříve též“.
+- `hlavicka`: `"tmava"` = tmavě hnědá hlavička webu, jinak světlá.
 - `nahled`: port náhledu (víc projektů na jednom počítači) a jména, pod kterými ho smí otevřít ostatní v domácí síti
   (`astro preview --host`). Na nasazený web vliv nemá. Upravuj tady, ne v `astro.config.mjs`, ať aktualizace nemá konflikt.
 - `lide`: stránky Jména a Statistiky, viz `lide.md`.
@@ -89,6 +95,9 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
 - `weby`: víc webů jedné rodiny (třeba dva domy) propojí rozbalovací seznam pod názvem webu. Stejný seznam dej do
   `web.json` všech projektů: `nazev` přesně jako `nazev` toho webu (podle něj se vlastní web pozná), `popis`, `adresa`.
   Nespuštěný web nech bez `adresa`, zatím se neukáže. Heslo má každý web svoje.
+- `znak`: číslo domu (`"12"`, nejvýš 4 znaky) = místo domku je v hlavičce a na kartě prohlížeče cedulka s číslem. Má-li projekt
+  `weby`, patří ke každému webu v seznamu, ukáže se i v přepínači. Bez něj domek.
+- `nazev_kratky`: název do hlavičky na mobilu, když se `nazev` láme na dva řádky.
 - `indexovat`: `true` = vyhledávače smí web najít. Bez něj má každá stránka `noindex` (výchozí, chrání soukromí
   lidí z domu). Zapni jen u otevřeného webu, který uživatel výslovně chce mít ve vyhledávání.
 - **Otevřený web a podmínky archivů:** obrázek, který archiv bez souhlasu nedovoluje zveřejnit (`podminky.md`),

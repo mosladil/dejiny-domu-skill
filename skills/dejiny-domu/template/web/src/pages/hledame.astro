@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import TextSOdkazy from '../components/TextSOdkazy.astro';
-import { issues, config } from '../lib/data.js';
+import { issues, config, velke } from '../lib/data.js';
 import { Content as Dotazy, getHeadings } from '../generated/dotazy.md';
 const lide = getHeadings().find((h) => /^Otázky na (sousedy|pamětníky)$/.test(h.text));   // oddíl v archivni_dotazy.md
 const otazky = issues.filter((i) => !i.text.startsWith('Vyřešeno'));
@@ -12,12 +12,12 @@ const otazky = issues.filter((i) => !i.text.startsWith('Vyřešeno'));
   {lide && <p><a class="btn" href={`#${lide.slug}`}>{lide.text === 'Otázky na sousedy' ? 'Na co se zeptat sousedů ↓' : 'Na co se zeptat pamětníků ↓'}</a></p>}
   {otazky.length > 0 && (<>
     <h2>Otevřené otázky</h2>
-    <div class="grid2">
+    <div class="otazky">
       {otazky.map((i) => (
         <div class="card">
           <span class={`chip status-chip ${i.text.startsWith('Hypotéza') ? 'st-prob' : 'st-unk'}`}>{i.text.split(':')[0]}</span>
           <h3>{i.title}</h3>
-          <p class="small"><TextSOdkazy text={i.text.slice(i.text.indexOf(':') + 1).trim()} /></p>
+          <p class="small"><TextSOdkazy text={velke(i.text.slice(i.text.indexOf(':') + 1).trim())} /></p>
         </div>
       ))}
     </div>

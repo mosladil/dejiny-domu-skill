@@ -1,0 +1,90 @@
+[
+ {
+  "klic": "lhota_krest_novak_1772",
+  "svazek": "ukazka",
+  "snimek": 1,
+  "druh": "N",
+  "datum": "3. 2. 1772",
+  "nazev": "Křest Jana Nováka",
+  "shrnuti": "Jan, syn tkalce Matěje Nováka z čísla 7. Vymyšlený zápis ukázky.",
+  "odkaz": "",
+  "bez_obrazku": "vymyšlený zápis ukázky"
+ },
+ {
+  "klic": "lhota_umrti_novak_1838",
+  "svazek": "ukazka",
+  "snimek": 2,
+  "druh": "Z",
+  "datum": "9. 9. 1838",
+  "nazev": "Úmrtí Jana Nováka",
+  "shrnuti": "Jan Novák, chalupník a tkadlec v čísle 7, 66 let. Vymyšlený zápis ukázky.",
+  "odkaz": "",
+  "bez_obrazku": "vymyšlený zápis ukázky"
+ },
+ {
+  "klic": "lhota_snatek_dvorak_1840",
+  "svazek": "ukazka",
+  "snimek": 3,
+  "druh": "O",
+  "datum": "26. 1. 1840",
+  "nazev": "Svatba Františka Dvořáka",
+  "shrnuti": "Kovář František Dvořák z Horní Vsi a Kateřina Malá. Vymyšlený zápis ukázky.",
+  "odkaz": "",
+  "bez_obrazku": "vymyšlený zápis ukázky"
+ },
+ {
+  "klic": "lhota_krest_dvorakova_1864",
+  "svazek": "ukazka",
+  "snimek": 4,
+  "druh": "N",
+  "datum": "12. 8. 1864",
+  "nazev": "Křest Marie Dvořákové",
+  "shrnuti": "Marie, dcera kováře Františka Dvořáka z čísla 7. Vymyšlený zápis ukázky.",
+  "odkaz": "",
+  "bez_obrazku": "vymyšlený zápis ukázky"
+ },
+ {
+  "klic": "lhota_umrti_dvorak_1879",
+  "svazek": "ukazka",
+  "snimek": 5,
+  "druh": "Z",
+  "datum": "17. 2. 1879",
+  "nazev": "Úmrtí Františka Dvořáka",
+  "shrnuti": "Kovář František Dvořák z čísla 7, 67 let, sešlost věkem. Vymyšlený zápis ukázky.",
+  "odkaz": "",
+  "bez_obrazku": "vymyšlený zápis ukázky"
+ },
+ {
+  "klic": "lhota_scitani_cp7_1880",
+  "svazek": "ukazka",
+  "snimek": 6,
+  "druh": "S",
+  "datum": "1880",
+  "nazev": "Sčítání lidu 1880, čp. 7",
+  "shrnuti": "V domě žije pět lidí, mezi nimi kovářský učeň. Vymyšlený zápis ukázky.",
+  "odkaz": "",
+  "bez_obrazku": "vymyšlený zápis ukázky"
+ },
+ {
+  "klic": "lhota_snatek_svoboda_1886",
+  "svazek": "ukazka",
+  "snimek": 7,
+  "druh": "O",
+  "datum": "14. 2. 1886",
+  "nazev": "Svatba Marie Dvořákové",
+  "shrnuti": "Kovář Josef Svoboda z Horní Vsi a Marie Dvořáková z čísla 7. Vymyšlený zápis ukázky.",
+  "odkaz": "",
+  "bez_obrazku": "vymyšlený zápis ukázky"
+ },
+ {
+  "klic": "lhota_umrti_svoboda_1921",
+  "svazek": "ukazka",
+  "snimek": 8,
+  "druh": "Z",
+  "datum": "30. 6. 1921",
+  "nazev": "Úmrtí Josefa Svobody",
+  "shrnuti": "Kovář a rolník Josef Svoboda z čísla 7. Vymyšlený zápis ukázky.",
+  "odkaz": "",
+  "bez_obrazku": "vymyšlený zápis ukázky"
+ }
+]

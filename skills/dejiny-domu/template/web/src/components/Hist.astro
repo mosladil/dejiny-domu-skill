@@ -1,38 +1,51 @@
 ---
-// Sloupcový graf bez knihoven, klepnutí na řádek ukáže, o koho jde. Podle Hist.astro ze skillu rodokmen (Jindřich Šaršon, MIT).
-// rows: [{ label, vals: [číslo, …], kdo?: [id z lide.json] }], series: [{ name, color }]
+// Podle Hist.astro ze skillu rodokmen (Jindřich Šaršon, MIT).
+// Vodorovný graf bez knihoven. rows: [{ label, vals: [číslo, …], kdo?: [id z lide.json] }], series: [{ name, color }]
+// Víc řad = dílky jednoho pruhu; `podSebou` = každá řada má v řádku vlastní pruh a číslo (muži nad ženami).
+// Klepnutím na řádek (pokud má kdo) se zobrazí, o koho jde.
 import Osoba from './Osoba.astro';
-const { rows, series = [{ name: '', color: '#8a6d52' }], labelW = '6rem' } = Astro.props;
-const max = Math.max(1, ...rows.flatMap((r) => r.vals));
+const { rows, series = [{ name: '', color: '#8a6d52' }], labelW = '5.5rem', podSebou = false, max: spolecne, legenda = true } = Astro.props;   // max = společné měřítko pro víc grafů
+const soucet = (r) => r.vals.reduce((a, b) => a + b, 0);
+const max = spolecne ?? Math.max(1, ...rows.map((r) => (podSebou ? Math.max(...r.vals) : soucet(r))));
+const popis = (r) => (series.length > 1 ? series.map((s, i) => (r.vals[i] ? `${s.name} ${r.vals[i]}` : '')).filter(Boolean).join(', ') : null);
 ---
-<div class="hs-hist" style={`--lw:${labelW}`}>
-  {series.length > 1 && <div class="hs-legend">{series.map((s) => <span><i style={`background:${s.color}`}></i>{s.name}</span>)}</div>}
+<div class:list={['hs-hist', { podSebou }]}>
+  {legenda && series.length > 1 && (
+    <div class="hs-legend">{series.map((s) => <span><i style={`background:${s.color}`}></i>{s.name}</span>)}</div>
+  )}
   {rows.map((r) => {
-    const n = r.vals.reduce((a, b) => a + b, 0);
-    const radek = (
-      <>
-        <span class="hs-l">{r.label}</span>
-        <span class="hs-b">{r.vals.map((v, i) => v > 0 && <span class="hs-bar" style={`width:${(v / max) * 100}%;background:${series[i].color}`} title={`${series[i].name} ${v}`.trim()}></span>)}</span>
-        <span class="hs-n">{n === 0 ? '–' : series.length > 1 ? r.vals.join(' / ') : n}</span>
-      </>
+    const Radek = r.kdo?.length ? 'details' : 'div', Hlava = r.kdo?.length ? 'summary' : 'div';
+    return (
+    <Radek class="hs-row" style={`--lw:${labelW}`}>
+      <Hlava class="hs-hlava" title={popis(r)}>
+        {podSebou ? <>
+          <span class="hs-l">{r.label}</span>
+          <span>{r.vals.map((v, i) => <span class="hs-b"><span class="hs-bar" hidden={!v} style={`width:${(v / max) * 100}%;background:${series[i].color}`}></span><span class="hs-n">{v}</span></span>)}</span>
+        </> : <>
+          <span class="hs-l">{r.label}</span>
+          <span class="hs-b">{r.vals.map((v, i) => v > 0 && <span class="hs-bar" style={`width:${(v / max) * 100}%;background:${series[i].color}`}></span>)}<span class="hs-n">{soucet(r)}</span></span>
+        </>}
+      </Hlava>
+      {r.kdo?.length > 0 && <div class="small hs-kdo">{r.kdo.map((s, i) => <>{i > 0 && ', '}<Osoba id={s} /></>)}</div>}
+    </Radek>
     );
-    return r.kdo?.length
-      ? <details class="hs-row"><summary>{radek}</summary><div class="small hs-kdo">{r.kdo.map((id, i) => <>{i > 0 && ', '}<Osoba id={id} /></>)}</div></details>
-      : <div class="hs-row hs-prazdny">{radek}</div>;
   })}
 </div>
 <style>
-  .hs-hist { margin: 0.8rem 0 1.4rem; max-width: 46rem; }
-  .hs-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; font-size: 0.85rem; margin-bottom: 0.4rem; }
-  .hs-legend i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.3rem; }
-  .hs-row > summary, .hs-prazdny { display: grid; grid-template-columns: var(--lw) 1fr 4rem; gap: 0.6rem; align-items: center; padding: 0.18rem 0; min-height: 1.7rem; }
-  .hs-row > summary { cursor: pointer; list-style: none; border-radius: 4px; }
-  .hs-row > summary:hover { background: var(--accent-soft); }
-  .hs-row > summary::-webkit-details-marker { display: none; }
-  .hs-prazdny { color: var(--muted); }
-  .hs-l { font-size: 0.9rem; line-height: 1.25; }
-  .hs-b { display: flex; flex-direction: column; gap: 2px; }
-  .hs-bar { display: block; height: 0.6rem; border-radius: 0 3px 3px 0; min-width: 2px; }
-  .hs-n { font-size: 0.85rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
-  .hs-kdo { padding: 0.3rem 0 0.7rem 1rem; }
+  .hs-hist { margin: .8rem 0 1rem; }
+  .hs-legend { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .85rem; margin-bottom: .5rem; color: var(--muted); }
+  .hs-legend i { display: inline-block; width: .75rem; height: .75rem; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+  .hs-hlava { display: grid; grid-template-columns: var(--lw, 5.5rem) 1fr; gap: .7rem; align-items: center; list-style: none; padding: .28rem .3rem; border-radius: 6px; }
+  .hs-hlava::-webkit-details-marker { display: none; }
+  summary.hs-hlava { cursor: pointer; }
+  summary.hs-hlava:hover { background: var(--accent-soft); }
+  .hs-l { font-size: .92rem; line-height: 1.25; }
+  .hs-b { display: flex; align-items: center; gap: 2px; padding-right: 2.2rem; }
+  .hs-bar { flex: none; height: 1.05rem; min-width: 2px; }
+  .hs-bar:last-of-type, .hs-bar:nth-last-child(2) { border-radius: 0 4px 4px 0; }
+  .hs-n { margin-left: .35rem; margin-right: -2.2rem; font-size: .88rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hs-kdo { padding: .3rem .3rem .7rem 1rem; }
+  .podSebou .hs-bar { height: .8rem; border-radius: 0 4px 4px 0; }
+  .podSebou .hs-n { font-size: .82rem; line-height: 1.05rem; }
+  .podSebou .hs-l { font-variant-numeric: tabular-nums; }
 </style>

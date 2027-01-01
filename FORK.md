@@ -8,7 +8,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Zdroj | Co přináší |
 |---|---|
-| [PR #237 a #243](https://github.com/sarsonj/rodokmen-skill/pulls) skillu rodokmen (arcao, MIT) | předloha stránek **Jména** (`/jmena/`) a **Statistiky** (`/statistiky/`) a grafu `Hist.astro`. Výpočty jsou napsané znovu (`tools/lide.py`, `data/lide.json`, `data/pocty.json`, návod `reference/lide.md`), protože dějiny domu nemají strom předků, ale lidi, kteří v domě žili |
+| [PR #237 a #243](https://github.com/sarsonj/rodokmen-skill/pulls) skillu rodokmen (arcao, MIT) | předloha stránek **Jména** (`/jmena/`) a **Statistiky** (`/statistiky/`) a grafů `Hist.astro` a `Sloupce.astro`, od 0.23.0+mos.2 i jejich uspořádání (`lib/pocty.js`, sjednocení podob jmen v `lide.py`). Výpočty jsou napsané znovu (`tools/lide.py`, `data/lide.json`, `data/pocty.json`, návod `reference/lide.md`), protože dějiny domu nemají strom předků, ale lidi, kteří v domě žili |
 | mosladil (vlastní) | **výklad ke statistikám** (`web.json → lide.poznamky`) a volba `lide.zijici` pro neveřejný web |
 | mosladil (vlastní) | Jména a Statistiky pro každý dům zvlášť (`web.json → lide.podle_domu`), pro domy, jejichž číslo se přestěhovalo na jiný pozemek |
 | mosladil (vlastní) | texty stránek Domy a Příběhy (`web.json → texty`), port a povolená jména náhledu (`web.json → nahled`). Aktualizace projektu tak nemá konflikty v šabloně |
@@ -35,7 +35,10 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | [PR #354](https://github.com/sarsonj/rodokmen-skill/pull/354) skillu rodokmen (KSonny4, MIT) | hledání půlením v knihách bez rejstříku (`reference/matriky.md`), zkráceno |
 | skill rodokmen (0.13.1+mos.28, mosladil) | **vzhled webu**: hlavička, písmo, barvy a tlačítka (`hlavicka.css`, `Base.astro`, `znak.js`, `ikony.js`), lišta částí stránky (`ListaSekci.astro`), hledání odkudkoli se skokem na místo výskytu (`Hledani.astro`, `hledani.*`, `nalez.*`). Písma Fraunces a Source Sans 3 z originálu a balíčky pro ně jsou pryč |
 | mosladil (vlastní) | stránka domu a obce: karta s údaji, časová osa po stoletích, obyvatelé jako seznam (`KartaMista`, `Timeline`, `Obyvatele`) |
-| skill rodokmen (mosladil) | **přepínač webů** v hlavičce (`web.json → weby`) |
+| skill rodokmen (mosladil) | příběhy podle doby s kresbou, kapitolami a přechodem na další (`pribehy.js`, `PribehNav`, `KartaPribehu`, `tools/kresba.py`), zajímavosti v kartách s prameny (`zajimavosti.js`), hledání v pramenech (`zapisy.astro`), náhled člověka po najetí na jméno (`NahledOsoby`) |
+| mosladil (vlastní) | čitelnost a ovládání (`vylepseni.css`: délka řádku, deník na mobilu jako karty, plochy pro prst, kontrast štítků), světlá hlavička jako výchozí (`hlavicka_svetla.css`, tmavá přes `hlavicka`), rozměry obrázků po sestavení (`rozmery.mjs`), posazení kreslených map podle dnešních parcel (`posad_mapu.py`), události „př. n. l.“, další klíče `texty` a `galerie.skryte`; stránka Domy se u jediného domu nenabízí |
+| mosladil (vlastní) | život člověka na ose s věkem (`zivot.js`), kratší úvod, popisek `texty.nejstarsi_zminka` a `nazev_kratky` |
+| skill rodokmen (mosladil) | **přepínač webů** v hlavičce (`web.json → weby`), naše je ikona webu s číslem domu (`znak`) |
 
 ## V čem se fork liší od originálu
 
@@ -49,6 +52,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.23.0+mos.2 | 1. 1. 2027 | příběhy podle doby s vlastní kresbou, život člověka na ose, zajímavosti v kartách, hledání v pramenech, kratší úvod; osa domu otevře století s nejvíc událostmi, popisek nejstarší zmínky, krátký název na mobil; světlá hlavička, čitelnost a větší plochy pro prst, `posad_mapu.py`; Jména a Statistiky uspořádané jako v rodokmenu; ikona webu s číslem domu (`znak`) |
 | 0.23.0+mos.1 | 1. 1. 2027 | sloučený originál 0.23.0 a vývoj po něm (do `907b63a`); web vypadá jako web rodokmenu, hledání odkudkoli, přehlednější stránka domu a obce, přepínač webů (`web.json → weby`). Odkaz na zápis uprostřed věty je teď číslo za slovem jako v originálu |
 | 0.22.0+mos.15 | 31. 12. 2026 | větší písmo a tisk v patičce; Otázky na sousedy; Jména a Statistiky jen pro vybrané domy (`podle_domu` jako seznam); 3D model jako stránka webu (`sestav.py --web`), zvýraznění kopců (`prevyseni`), jméno domu v nadpisu karty, odkaz na skupinu domů, tlačítko 3D na stránkách domů. Kdo má model jako samostatnou stránku, nic měnit nemusí |
 | 0.22.0+mos.14 | 28. 12. 2026 | nástroje z rodokmenu: Berní rula (`bernirula.py`), co je z knihy přečtené (`precteno.py`), mapa svazku a přepočet folia na snímek. Hřbitovní pasporty už neukazují dopravní značky, padlí bez obce se vypíšou zvlášť |

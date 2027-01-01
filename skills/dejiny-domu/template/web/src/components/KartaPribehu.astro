@@ -1,0 +1,30 @@
+---
+// Karta příběhu (klikací celá) na rozcestníku a na úvodu.
+import ObrazekPribehu from './ObrazekPribehu.astro';
+const { p, nadpis: Nadpis = 'h3' } = Astro.props;   // h2, když nad kartami není nadpis oddílu
+---
+<a class="story-card" id={`p-${p.slug}`} href={`/pribehy/${p.slug}/`}>
+  <ObrazekPribehu p={p} />
+  <div class="story-body">
+    {p.obdobi && <span class="story-meta">{p.obdobi}</span>}
+    <Nadpis class="story-nadpis">{p.title}</Nadpis>
+    {p.lead && <p>{p.lead}</p>}
+    <span class="story-more">Číst příběh <span class="arr" aria-hidden="true"></span></span>
+  </div>
+</a>
+
+<style is:global>
+  .story-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; margin: 1.2rem 0 2.5rem; }
+  .story-cards.po-trech { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(17rem, 30%)), 1fr)); }
+  .story-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: inherit; background: var(--paper); transition: transform .15s ease, box-shadow .15s ease; }
+  @media (hover: hover) { .story-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); } .story-card:hover .story-nadpis { color: var(--accent); } }
+  .story-card:target { border-color: #d3b48c; box-shadow: 0 0 0 4px var(--accent-soft); }   /* návrat z příběhu na jeho kartu */
+  .story-img { aspect-ratio: 5 / 2; overflow: hidden; background: #efe8dc; }
+  .story-img img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.04); }   /* rámeček kresby zmizí */
+  .story-body { display: flex; flex-direction: column; gap: .4rem; padding: 1rem 1.15rem 1.15rem; flex: 1; }
+  .story-meta { font-size: .85rem; color: var(--muted); }
+  .story-body .story-nadpis { margin: 0; padding: 0; border: 0; font-size: 1.3rem; line-height: 1.25; }
+  .story-body p { margin: 0; font-size: .95rem; line-height: 1.55; }
+  .story-more { display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; padding-top: .5rem; color: var(--accent); font-weight: 600; }
+  @media (max-width: 520px) { .story-body p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
+</style>

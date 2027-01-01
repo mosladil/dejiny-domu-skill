@@ -6,7 +6,7 @@
   "scripts": {
     "data": "node scripts/data.mjs",
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist --exclude-selectors \".footnotes, .next-step, .lista-sekci, .karta-mista\"",
+    "build": "astro build && pagefind --site dist --exclude-selectors \".footnotes, .next-step, .lista-sekci, .karta-mista, .doklady\"",
     "preview": "astro preview",
     "uklid": "node scripts/uklid.mjs",
     "nahled": "npm run data && npm run build && astro preview",

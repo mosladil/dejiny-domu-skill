@@ -1,25 +1,64 @@
 ---
+// Zajímavosti po kartách ve skupinách; prameny má každá karta pod „Odkud to víme“ (lib/zajimavosti.js).
 import Base from '../layouts/Base.astro';
-import { pojmy, velke, popiskyMenu } from '../lib/data.js';
-import { Content, getHeadings } from '../generated/zajimavosti.md';
-
-// seskupená stránka (## skupina, ### položky, reference/data.md): nahoře rozcestník skupin
-const nadpisy = getHeadings();
-const skupiny = nadpisy.filter((h) => h.depth === 2 && h.slug !== 'footnote-label');   // bez „Zdroje“ (poznámky pod čarou)
-const rozcestnik = skupiny.length >= 2 && nadpisy.some((h) => h.depth === 3) ? skupiny : [];
+import ListaSekci from '../components/ListaSekci.astro';
+import { config, houseList, pojmy, velke, popiskyMenu } from '../lib/data.js';
+import { rozeber, doSloupcu } from '../lib/zajimavosti.js';
+import { compiledContent } from '../generated/zajimavosti.md';
+const { uvod, skupiny } = rozeber(await compiledContent());
+const pojmenovane = skupiny.filter((s) => s.nazev);
 ---
 <Base title="Zajímavosti">
   <h1>Zajímavosti</h1>
-  <p class="lead">Co nás při hledání nejvíc překvapilo – nejstarší zmínky, požáry, řemesla a osudy lidí, kteří tu žili.</p>
-  {rozcestnik.length > 0 && (
-    <nav class="group-nav" aria-label="Skupiny zajímavostí">
-      {rozcestnik.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
-    </nav>
-  )}
-  <div class="prose prose-story prose-groups"><Content /></div>
+  <p class="lead">Co nás při hledání nejvíc překvapilo{config.texty?.zajimavosti ? ` – ${config.texty.zajimavosti}` : '.'}</p>
+  {uvod && <div class="prose"><Fragment set:html={uvod} /></div>}
+  {pojmenovane.length > 1 && <ListaSekci nazev="Skupiny zajímavostí" sekce={pojmenovane.map((s) => ({ id: s.id, text: s.nazev }))} />}
+  {skupiny.map((s) => {
+    const sloupce = doSloupcu(s.karty);
+    return (
+      <section>
+        {s.nazev && <h2 id={s.id}>{s.nazev}</h2>}
+        {s.uvod && <div class="prose muted"><Fragment set:html={s.uvod} /></div>}
+        <div class={`zaj-karty po-${sloupce.length}`}>
+          {sloupce.map((karty) => <div class="zaj-sloupec">{karty.map(({ k, poradi }) => (
+            <article class="zaj-karta" style={`order:${poradi}`}>
+              <h3 id={k.id}>{k.nazev}</h3>
+              <div class="prose"><Fragment set:html={k.html} /></div>
+              {k.prameny.length > 0 && (
+                <details class="doklady">
+                  <summary>Odkud to víme{k.prameny.length > 1 && ` (${k.prameny.length})`}</summary>
+                  <ul>{k.prameny.map((p) => <li><Fragment set:html={p} /></li>)}</ul>
+                </details>
+              )}
+            </article>
+          ))}</div>)}
+        </div>
+        {s.dalsi && <Fragment set:html={s.dalsi} />}
+      </section>
+    );
+  })}
 
   <div class="next-step">
-    <p><strong>Ponořte se hlouběji:</strong> projděte dějiny {pojmy.misto_2}, jednotlivé domy nebo staré mapy.</p>
-    <p><a class="btn" href="/obec/">{velke(pojmy.misto)} →</a> <a class="btn btn-ghost" href="/domy/">Domy →</a> <a class="btn btn-ghost" href="/mapy/">{popiskyMenu['/mapy/'] || 'Staré mapy'} →</a></p>
+    <p><strong>Ponořte se hlouběji:</strong> projděte dějiny {pojmy.misto_2}{houseList.length > 1 && ', jednotlivé domy'} nebo staré mapy.</p>
+    <p><a class="btn" href="/obec/">{velke(pojmy.misto)} →</a> {houseList.length > 1 && <a class="btn btn-ghost" href="/domy/">Domy →</a>} <a class="btn btn-ghost" href="/mapy/">{popiskyMenu['/mapy/'] || 'Staré mapy'} →</a></p>
   </div>
 </Base>
+
+<style is:global>
+  .zaj-karty { display: grid; gap: 1rem; align-items: start; margin: 1rem 0; }
+  .zaj-karty.po-1 { max-width: 42rem; }
+  .zaj-karty.po-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zaj-karty.po-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .zaj-sloupec { display: grid; gap: 1rem; min-width: 0; }
+  @media (max-width: 1000px) { .zaj-sloupec { display: contents; } .zaj-karty.po-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .zaj-karty.zaj-karty { grid-template-columns: minmax(0, 1fr); } }
+  .zaj-karta { min-width: 0; padding: 1.3rem 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); break-inside: avoid; }
+  .zaj-karta:has(h3:target) { border-color: #d3b48c; box-shadow: 0 0 0 4px var(--accent-soft); }
+  .zaj-karta h3 { margin: 0 0 .35rem; font-size: 1.35rem; text-wrap: balance; }
+  .zaj-karta .prose > :last-child { margin-bottom: 0; }
+  .zaj-karta img { max-width: 100%; height: auto; }
+  .doklady { margin: .7rem 0 0; }
+  .doklady summary { width: fit-content; padding: .2rem 0; cursor: pointer; color: var(--muted); font-size: .9rem; }
+  .doklady summary:hover { color: var(--accent); }
+  .doklady ul { margin: .4rem 0; padding-left: 1.2rem; font-size: .92rem; overflow-wrap: anywhere; }
+</style>

@@ -4,6 +4,13 @@
 
 Tohle dělá asistent při hledání, na webu se ukážou až výsledky.
 
+## Hledání v pramenech
+
+Seznam všech pramenů se zužuje při psaní podle jména, domu nebo roku a výběrem druhu a století.
+
+- **Na webu:** Prameny → Zápisy.
+- **Potřebuje:** nic.
+
 ## Berní rula
 
 Vyhledá hospodáře vsi z roku 1654 v edici Berní ruly v Krameriu. Vrací krátké úryvky, celé stránky bez přihlášení číst nejdou.

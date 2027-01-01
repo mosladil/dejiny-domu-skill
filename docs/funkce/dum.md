@@ -28,10 +28,10 @@ dům držel, kdo v něm žil a kolik mu bylo, sčítání lidu, události a nejb
 
 ## Stránka každého člověka
 
-Každý, kdo v domě žil, má vlastní stránku: krátké vyprávění, údaje ze zápisů, rodiče, sourozence, manžela a děti s odkazy a prameny.
-Jména na celém webu na ni vedou. Stránka domu je díky tomu kratší a dlouhé seznamy pramenů jsou sbalené.
+Kdo to byl, celý život na ose s věkem (svatby, děti, úmrtí v rodině), rodina v kartách a prameny. Jména na celém webu na ni
+vedou a na počítači po najetí myší ukážou, o koho jde. Dlouhé údaje ze zápisů jsou sbalené.
 
-<img src="../fork_clovek.jpg" alt="Stránka Marie Svobodové: kdo to byla, údaje ze zápisů a tabulka rodiny s odkazy">
+<img src="../fork_clovek.jpg" alt="Stránka Marie Svobodové: kdo to byla a život na ose s věkem">
 
 - **Na webu:** klepnutím na jméno člověka.
 - **Řekněte asistentovi:** „Zapiš obyvatele domu, ať má každý svou stránku.“
@@ -42,22 +42,23 @@ Jména na celém webu na ni vedou. Stránka domu je díky tomu kratší a dlouh�
 Na stránce domu má obyvatel krátké vyprávění bez řady přesných dat, údaje jsou na jeho vlastní stránce. V textech jde zvýraznit
 **důležité** místo. Kontrola upozorní na odstavec, kde je přesných dat moc.
 
-<img src="../fork_obyvatele.jpg" alt="Obyvatelé domu: seznam jmen s roky, jedna karta otevřená s krátkým vyprávěním">
+<img src="../fork_obyvatele.jpg" alt="Obyvatelé domu: karty jmen s roky, po otevření s krátkým vyprávěním">
 
 - **Na webu:** stránka domu, oddíl s obyvateli.
 - **Potřebuje:** obyvatele v `domy.py`. Pravidla pro texty jsou v `reference/texty.md`.
 
 ## Jména a Statistiky
 
-Jaká jména se v domě dávala dětem, kolik se jich narodilo, kolik žen tu rodilo, v kolika letech lidé umírali a čím se živili. Ke
+Která jména se v domě nosila, ve kterém století a jak se dědila. Kolik se tu narodilo dětí, v kolika letech se lidé brali,
+čeho se dožili a čím se živili. Nadpis každé části řekne, co z čísel vychází, a klepnutím na graf zjistíte, o koho jde. Ke
 každé části může být výklad, co čísla znamenají. Když se číslo domu přestěhovalo na jiný pozemek, může mít každý dům vlastní stránky
 s přepínačem.
 
 <table><tr>
-<td><img src="../fork_jmena.jpg" alt="Stránka Jména: nejčastější mužská a ženská jména s počty a barvou rodiny"></td>
-<td><img src="../fork_statistiky.jpg" alt="Stránka Statistiky: počty lidí, narozených dětí, matek a úmrtí, tabulka rodin"></td>
+<td><img src="../fork_jmena.jpg" alt="Stránka Jména: karty jmen s počtem, sloupci podle století a rodinami"></td>
+<td><img src="../fork_statistiky.jpg" alt="Stránka Statistiky: velká čísla, lišta částí a karty s grafy"></td>
 </tr><tr>
-<td>Jména podle rodin, s výkladem</td>
+<td>Jména podle století a rodin</td>
 <td>Statistiky domu, přepínač mezi starým a novým domem</td>
 </tr></table>
 
@@ -71,7 +72,7 @@ Předlohou jsou stránky skillu rodokmen ([PR #237 a #243](https://github.com/sa
 
 Úvod připomene, co se v domě nebo ve vsi stalo v tyto dny. Vybírá jen doložené události s celým datem.
 
-<img src="../fork_dnes.jpg" alt="Úvod webu s blokem Dnes před 125 lety: živý betlém v kovárně" width="620">
+<img src="../fork_dnes.jpg" alt="Úvod webu s blokem výročí: události z domu a vsi, které připadají na tyto dny" width="620">
 
 - **Na webu:** úvodní stránka.
 - **Potřebuje:** aspoň 20 událostí s celým datem, objeví se sám. Vypne ho `"vyroci": false` ve `web.json`.

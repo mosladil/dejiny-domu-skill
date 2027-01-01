@@ -1,0 +1,73 @@
+/* Čitelnost a ovládání: délka řádku, tabulky na mobilu jako karty, plochy pro prst. Načítá se poslední. */
+:where(a, button, summary, input, select):focus-visible { outline: 3px solid #8a5a2b; outline-offset: 2px; border-radius: 4px; }
+.preskocit { position: absolute; left: 1rem; top: -4rem; z-index: 3000; padding: 0.7rem 1rem; background: var(--brown); color: #fff; border-radius: 0 0 8px 8px; }
+.preskocit:focus { top: 0; color: #fff; }
+main:focus { outline: 0; }
+.btn[hidden] { display: none; }
+
+.leaflet-container .leaflet-control-attribution a { color: #0b5f86; }
+
+/* nic menšího než 13 px */
+.site-header .brand small, .nav-weby summary small, .kind, .status-chip, .house-label, .house-cp small, .tl-meta .chip, .src-line .chip, .src-card, .filter span { font-size: 0.82rem; }
+.status-chip { letter-spacing: 0.04em; }
+
+/* délka řádku kolem 75 znaků */
+.lead { max-width: 44rem; }
+.prose p, .prose li, .timeline .tl-body > p:not(.tl-meta), main > p, .timeline .tl-meta { max-width: 46rem; }
+.prose.small p, .prose.small li { max-width: 44rem; }
+h1, h2, h3 { text-wrap: balance; }
+.prose-story p { font-size: 1.1rem; }
+.prose-story img { display: block; width: 100%; border: 1px solid var(--line); border-radius: var(--radius); }
+/* popisek pod obrázkem v příběhu: kurzíva na řádku hned pod ním */
+.prose-story p:has(> img) { line-height: 1.5; }
+.prose-story img + em, .prose-story img + br + em { display: block; margin-top: 0.5rem; font-size: 0.9rem; color: var(--muted); }
+
+/* Co hledáme: nejvýš dva sloupce, ať otázky nejsou úzké proužky */
+.otazky { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1rem; align-items: start; }
+.otazky .small { font-size: 0.97rem; }
+
+main p.small.muted, main ul:not([class]) > li, .table-box > p { max-width: 50rem; }
+.crumbs { align-items: center; }
+
+/* deník */
+.table-box > p { margin: 0; padding: 0.8rem 1rem; }
+
+@media (max-width: 640px) {
+  /* Deník hledání: karta pod kartou místo sloupců uříznutých za okrajem */
+  .karty table, .karty tbody { display: block; }
+  .karty thead { display: none; }
+  .karty tr:not([hidden]) { display: block; padding: 0.8rem 0.9rem; border-bottom: 1px solid var(--line); }
+  .karty td { display: block; border: 0; padding: 0.1rem 0; white-space: normal !important; overflow-wrap: anywhere; }
+  .karty tr:last-child { border-bottom: 0; }
+  .karty-denik td:first-child { float: left; margin-right: 0.5rem; color: var(--muted); }
+  .karty-denik td:first-child::after { content: '.'; }
+  .karty-denik td:nth-child(2) { color: var(--muted); }
+  .karty-denik td:nth-child(3) { font-weight: 600; font-size: 0.97rem; }
+  .karty-denik td:nth-child(n + 4)::before { color: var(--muted); }
+  .karty-denik td:nth-child(4)::before { content: 'Rozsah: '; }
+  .karty-denik td:nth-child(5)::before { content: 'Hledáno: '; }
+  .karty-denik td:nth-child(6)::before { content: 'Výsledek: '; }
+  .karty-denik td:nth-child(7)::before { content: 'Citace: '; }
+  .drzitele td:first-child:empty + td::before { content: none; }
+  .prose-story p { font-size: 1.06rem; }
+}
+
+/* dotyk: větší plochy pro prst */
+@media (pointer: coarse), (max-width: 640px) {
+  .tl-vic summary { padding: 0.65rem 1rem 0.65rem 0; }
+  .prose .prameny summary { padding: 0.75rem 0; }
+  .src-card { min-height: 2.4rem; padding-inline: 0.75rem; }
+  .filter, .cas-filtr button, .cas-roky button, .cas-ctl button { min-height: 2.6rem; }
+  .cas-ctl button { width: 2.6rem; height: 2.6rem; }
+  .cas-roky { gap: 0.5rem; }
+  .cas-roky button { min-width: 3.4rem; }
+  .cas-volby label { min-height: 2.6rem; }
+  .cas-volby input[type=checkbox] { width: 1.3rem; height: 1.3rem; }
+  select { min-height: 2.75rem; }
+  .crumbs a, .map-links a, .head-link, .map-card-links a { display: inline-flex; align-items: center; min-height: 2.6rem; }
+  .leaflet-container.leaflet-container .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; }
+  input[type=range]::-webkit-slider-thumb { width: 30px; height: 30px; }
+  input[type=range]::-moz-range-thumb { width: 26px; height: 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }

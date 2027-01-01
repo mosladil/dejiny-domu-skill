@@ -20,6 +20,7 @@ MIN_LIDI = 10     # méně zaznamenaných lidí = stránky se nevytvoří
 MIN_UDAJU = 5     # část stránky Statistiky s méně údaji se neukáže
 MOZNA_ZIJE = 110  # kdo se narodil (nebo je doložen) později než před tolika lety a nemá úmrtí, může žít
 MESICE = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"]
+DNY = ["pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota", "neděle"]
 VEK_UMRTI = [("do 1 roku", 0, 1), ("1–4 roky", 1, 5), ("5–14 let", 5, 15), ("15–39 let", 15, 40), ("40–59 let", 40, 60),
              ("60–79 let", 60, 80), ("80 a víc", 80, 200)]
 ZVIRATA = ["skot", "ovce", "kozy", "prasata", "koně", "slepice", "ostatní drůbež", "úly"]
@@ -104,10 +105,36 @@ def cele_jmeno(p):
     return s + (f", roz. {p['rodne']}" if p.get("rodne") else "")
 
 
-def hlavni_jmeno(p):
-    """Jméno pro počítání: první slovo („Jan Evangelista“ → Jan, „Marie Anna“ → Marie); celé jméno zůstane u osoby."""
+# Starší, jinak psané, německé a latinské podoby téhož jména (stejný seznam má skill rodokmen v lib/jmena.js). Domácké podoby,
+# které mohou patřit víc jménům (Mařena), se nesjednocují.
+PODOBY = {
+    "Jiří": ["Jiřík", "Jíra", "Georg", "Georgius"], "Matouš": ["Mathauš", "Matouž"], "Josef": ["Jozef", "Joseph"], "Tomáš": ["Thomáš", "Thomas"],
+    "Jan": ["Johann", "Johannes", "Joannes"], "Vilém": ["Wilhelm"], "Šebestián": ["Sebastian", "Sebastián"], "Jindřich": ["Hendrich", "Heinrich"], "Fridrich": ["Friedrich"], "Fridricha": ["Friedricha"],
+    "František": ["Franz"], "Václav": ["Wenzel"], "Pavel": ["Paul"], "Petr": ["Peter"], "Jakub": ["Jakob", "Jacob"], "Ondřej": ["Andreas"], "Vavřinec": ["Lorenz"],
+    "Ludmila": ["Lidmila", "Lydmila", "Ludmilla"], "Magdalena": ["Magdaléna", "Majdalena", "Majdaléna", "Mandelena", "Mandalena"], "Marianna": ["Mariana", "Mariána"],
+    "Kateřina": ["Kateřyna", "Katharina"], "Terezie": ["Terezia", "Teresie", "Theresia"], "Johana": ["Johanna"], "Juliana": ["Juliána", "Julianna"], "Rozálie": ["Rosalie", "Rozalie"],
+    "Rozina": ["Rosina"], "Markéta": ["Margaretha", "Margarethe"], "Alžběta": ["Elisabeth"], "Barbora": ["Barbara"], "Marie": ["Maria"],
+}
+ZAKLAD = {x: z for z, podoby in PODOBY.items() for x in podoby}
+SVETCI = {"Evangelista", "Křtitel", "Baptista", "Nepomuk", "Nepomucký", "Xaver", "Xaverský", "Paduánský", "Romana", "Boromejský"}   # druhé jméno jen upřesňuje světce
+
+
+def krestni_jmena(p):
+    """Jména, jak jsou psaná: „Marie Anna“ → [Marie, Anna], „Jan Evangelista“ → [Jan]."""
     j = re.sub(r"\([^)]*\)", " ", p.get("jmeno") or "").split()
-    return j[0] if j else ""
+    return [x for n, x in enumerate(j) if not n or x not in SVETCI]
+
+
+def hlavni_jmeno(p):
+    """První jméno v podobě, pod kterou se počítá („Lidmila“ → Ludmila); podle něj se pozná jméno po rodiči a po sourozenci."""
+    j = krestni_jmena(p)
+    return ZAKLAD.get(j[0], j[0]) if j else ""
+
+
+def rok_cloveka(p):
+    """Rok na ose: narození, jinak kdy byl v domě nebo kdy zemřel."""
+    d = narozen(p) or datum(dolozen(p)) or zemrel(p) or next((x for s in p.get("svatby", []) if (x := datum(s.get("datum")))), None)
+    return d["y"] if d else None
 
 
 def kontrola(lide, pocty, domy, zapisy):
@@ -244,27 +271,50 @@ def spocti(lide, pocty, zijici=False, letos=None, dum=None):
     nar.sort(key=lambda x: (lambda d: (d["y"], d["m"] or 0, d["d"] or 0) if d else (9999, 0, 0))(narozen(x[1])))
     nar_doc = [x for x in nar if x[1]["narozeni"].get("st", "doc") == "doc"]
     umr = [(i, p) for i, p in L.items() if udalost(p, "umrti").get("dum")]
-    svatby = {}   # klíč (dvojice, rok) → svatba; pár se počítá jednou, i když svatbu mají zapsanou oba
+    svatby, kdo_svatba = {}, {}   # klíč (dvojice, rok) → svatba; pár se počítá jednou, i když svatbu mají zapsanou oba
     for i, p in L.items():
         for s in p.get("svatby", []):
-            svatby.setdefault(frozenset((i, s.get("s") or i, str((datum(s.get("datum")) or {}).get("y")))), s)
+            klic = frozenset((i, s.get("s") or i, str((datum(s.get("datum")) or {}).get("y"))))
+            svatby.setdefault(klic, s)
+            kdo_svatba.setdefault(klic, []).append(i)
+    sv_mesice, sv_dny = [[] for _ in MESICE], [[] for _ in range(7)]
+    for klic, s in svatby.items():
+        d = datum(s.get("datum"))
+        if d and d["presne"] and d["d"]:
+            sv_mesice[d["m"] - 1].append(kdo_svatba[klic][0])
+            sv_dny[datetime.date(d["y"], d["m"], d["d"]).weekday()].append(kdo_svatba[klic][0])
+    rozdily = []   # věk muže − věk ženy, jen u párů, kde známe narození obou
+    for klic, s in svatby.items():
+        i, j = kdo_svatba[klic][0], s.get("s")
+        a, b = (i, j) if L[i].get("pohlavi") == "M" else (j, i)
+        if j in vse and {vse[a].get("pohlavi"), vse[b].get("pohlavi")} == {"M", "Z"} and (na := narozen(vse[a])) and (nb := narozen(vse[b])):
+            rozdily.append((int(rozdil(na, nb)), i))
 
     # matky, které v domě rodily
     deti_matek = {}
     for i, p in nar:
         if p.get("matka") in L:
             deti_matek.setdefault(p["matka"], []).append((i, p))
-    matky, vek_matek = [], []
+    matky = []
     for m, deti in deti_matek.items():
         mn = narozen(L[m])
         veky = [rozdil(mn, narozen(p)) for _, p in deti if mn and narozen(p)]
-        vek_matek += [(v, i) for v, (i, _) in zip(veky, [x for x in deti if narozen(x[1])])] if mn else []
         roky = [narozen(p)["y"] for _, p in deti if narozen(p)]
         matky.append(dict(id=m, deti=len(deti), kdo=[i for i, _ in deti], od=min(roky, default=None), do=max(roky, default=None),
                           vek_od=int(min(veky)) if veky else None, vek_do=int(max(veky)) if veky else None,
                           asi=bool(mn and not mn["presne"]),
                           zemrelo=sum(1 for _, p in deti if (v := vek_umrti(p)) is not None and v < 1)))
     matky.sort(key=lambda x: (-x["deti"], x["od"] or 9999))
+
+    # kolik bylo rodičům, když se v domě narodilo dítě
+    vek_rodicu = {"otec": [], "matka": []}
+    for i, p in nar:
+        for kdo, seznam in vek_rodicu.items():
+            if (r := vse.get(p.get(kdo))) and (rn := narozen(r)) and narozen(p):
+                seznam.append((rozdil(rn, narozen(p)), i))
+    def rodice_ve_veku(a):
+        k = [[i for v, i in s if a <= v < a + 5] for s in vek_rodicu.values()]
+        return dict(label=f"{a}–{a + 4}", vals=[len(x) for x in k], kdo=list(dict.fromkeys(k[0] + k[1])))
 
     # osud dětí narozených v domě
     osud = {k: [] for k in ("do 1 roku", "1–14 let", "dospělost", "nevíme")}
@@ -276,6 +326,7 @@ def spocti(lide, pocty, zijici=False, letos=None, dum=None):
 
     veky_u = [(i, p, vek_umrti(p)) for i, p in umr if vek_umrti(p) is not None]
     dospeli = [(p, vek_umrti(p)) for p in L.values() if zemrel(p) and (vek_umrti(p) or 0) >= 15]
+    nejdele = sorted(((int(v), i) for i, p in L.items() if zemrel(p) and (v := vek_umrti(p)) and v >= 15), key=lambda x: (-x[0], x[1]))[:3]
     pricina, povolani, odkud = {}, {}, {}
     for i, p in umr:
         if x := p["umrti"].get("pricina"):
@@ -316,12 +367,35 @@ def spocti(lide, pocty, zijici=False, letos=None, dum=None):
                 break
 
     nar_id = {i for i, _ in nar}
-    jmena = {}
+    jmena, podoby = {}, {}   # „Marie Anna“ je u obou jmen; jinak psané podoby jsou pohromadě
     for i, p in L.items():
-        if j := hlavni_jmeno(p):
-            jmena.setdefault((_pohlavi(p), j), []).append(i)
+        for n in dict.fromkeys(krestni_jmena(p)):
+            k = (_pohlavi(p), ZAKLAD.get(n, n))
+            if i not in jmena.setdefault(k, []):
+                jmena[k].append(i)
+            if n in ZAKLAD:
+                podoby.setdefault(k, {}).setdefault(n, []).append(i)
+    def rada(ids, pohl):
+        """Nejdelší řada z otce na syna (z matky na dceru), kde jméno přecházelo, od nejstaršího; a kolik lidí ho má po rodiči."""
+        rodic = {0: "otec", 1: "matka"}.get(pohl)
+        po = {i: L[i].get(rodic) for i in ids if L[i].get(rodic) in ids}
+        nej = []
+        for i in ids:
+            r = [i]
+            while (x := po.get(r[0])) and x not in r:
+                r.insert(0, x)
+            nej = max(nej, r, key=len)
+        return nej if len(nej) > 1 else [], len(po)
     def radky_jmen(pohl):
-        out = [dict(jmeno=j, pocet=len(ids), narozeno=sum(i in nar_id for i in ids), kdo=ids) for (x, j), ids in jmena.items() if x == pohl]
+        out = []
+        for (x, j), ids in jmena.items():
+            if x == pohl:
+                r, po = rada(ids, pohl)
+                pod = podoby.get((x, j), {})
+                if len(pod) == 1 and len(ids) == len(*pod.values()):   # všichni se píšou stejně: jméno zůstane jako v zápisech
+                    j, pod = next(iter(pod)), {}
+                out.append(dict(jmeno=j, pocet=len(ids), narozeno=sum(i in nar_id for i in ids), kdo=ids, rada=r, po_rodici=po,
+                                podoby=[[n, len(k)] for n, k in sorted(pod.items(), key=lambda kv: -len(kv[1]))]))
         return sorted(out, key=lambda r: (-r["pocet"], r["jmeno"]))
     rodiny = {}
     for i, p in L.items():
@@ -344,7 +418,7 @@ def spocti(lide, pocty, zijici=False, letos=None, dum=None):
     radky_pocty = sorted((dict(x, id=i, rok=str(x["rok"])) for i, x in pocty.items()), key=lambda x: datum(x["rok"])["y"])
     return dict(
         osoby={i: dict(jmeno=cele_jmeno(p), pohlavi=p.get("pohlavi"), rodina=p.get("rodina") or "ostatní", r=p.get("r", []),
-                       let=_roky(p)) for i, p in L.items()},
+                       let=_roky(p), rok=rok_cloveka(p)) for i, p in L.items()},
         domy=domy, skryto=len(skryto), min=MIN_UDAJU,
         rodiny=[dict(nazev=k, kdo=v, od=v_dome(v)[0] if v_dome(v)[1] else None, do=v_dome(v)[1], narozeno=sum((rod(i, "narozeni") or "ostatní") == k for i in nar_id),
                      zemrelo=sum(bool(udalost(L[i], "umrti").get("dum")) for i in v))
@@ -355,14 +429,17 @@ def spocti(lide, pocty, zijici=False, letos=None, dum=None):
                    bez_matky=sum(p.get("matka") not in L for _, p in nar)),
         narozeni=dict(desetileti=_desetileti([x for x in nar if narozen(x[1])], lambda p: narozen(p)["y"]), mesice=po_mesicich(nar, "narozeni")),
         matky=matky,
-        vek_matek=_orez([dict(label=f"{a}–{a + 4} let", vals=[len(k)], kdo=k) for a in range(15, 50, 5)
-                   for k in [[i for v, i in vek_matek if a <= v < a + 5]]]) if len(vek_matek) >= MIN_UDAJU else [],
+        vek_rodicu=dict(radky=_orez([rodice_ve_veku(a) for a in range(10, 85, 5)]) if len(vek_rodicu["matka"]) >= MIN_UDAJU else [],
+                        otcove=_prumer([v for v, _ in vek_rodicu["otec"]]), matky=_prumer([v for v, _ in vek_rodicu["matka"]])),
         osud=[_radek(k, v) for k, v in osud.items()],
         umrti=dict(desetileti=_desetileti([x for x in umr if zemrel(x[1])], lambda p: zemrel(p)["y"]), mesice=po_mesicich(umr, "umrti"),
                    vek=[_radek(n, [(i, p) for i, p, v in veky_u if a <= v < b]) for n, a, b in VEK_UMRTI], s_vekem=len(veky_u),
                    priciny=_pocty(pricina)),
+        nejdele=[dict(id=i, vek=v) for v, i in nejdele],
         delka=dict(muzi=_prumer(M), zeny=_prumer(Z), n_muzi=len(M), n_zeny=len(Z)),
-        svatby=dict(vek=_orez([_radek(f"{a}–{a + 4} let", [(i, p) for v, i, p in vek_svatby if a <= v < a + 5]) for a in range(15, 80, 5)])
+        svatby=dict(mesice=[dict(label=m, vals=[len(k)], kdo=k) for m, k in zip(MESICE, sv_mesice)], dny=[dict(label=d, vals=[len(k)], kdo=k) for d, k in zip(DNY, sv_dny)],
+                    rozdily=[dict(vek=v, id=i) for v, i in rozdily],
+                    vek=_orez([_radek(f"{a}–{a + 4} let", [(i, p) for v, i, p in vek_svatby if a <= v < a + 5]) for a in range(15, 80, 5)])
                     if len(vek_svatby) >= MIN_UDAJU else [],
                     muzi=_prumer([v for v, _, p in vek_svatby if p["pohlavi"] == "M"]), zeny=_prumer([v for v, _, p in vek_svatby if p["pohlavi"] == "Z"])),
         povolani=_pocty(povolani), odkud=_pocty(odkud), zvirata=ZVIRATA,

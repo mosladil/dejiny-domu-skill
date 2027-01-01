@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Doplnky from '../../components/Doplnky.astro';
+import PribehNav from '../../components/PribehNav.astro';
+import ListaSekci from '../../components/ListaSekci.astro';
 import { config, mainHouse, houseList, href, pojmy } from '../../lib/data.js';
 
 // Další příběhy: data/pribeh_<slug>.md (export_web.py je kopíruje do src/generated/pribehy/).
@@ -14,28 +16,84 @@ export function getStaticPaths() {
 const { mod } = Astro.props;
 const { Content, frontmatter } = mod;
 const { slug } = Astro.params;
-const ostatni = (config.dalsiPribehy ?? []).filter((p) => p.slug !== slug)
-  .map((p) => ({ href: `/pribehy/${p.slug}/`, title: p.title, lead: p.lead }));
+const p = (config.dalsiPribehy ?? []).find((x) => x.slug === slug) ?? {};
+const kapitoly = mod.getHeadings().filter((h) => h.depth === 2 && h.slug !== 'footnote-label');
 // Protějšek tlačítka „Přečíst příběh domu/obce“ na stránce domu a obce. Příběh domu = slug cp<adresa domu> (ev. 3 → cpev-3).
 const dum = slug === config.pribeh?.hlavni && mainHouse ? mainHouse : houseList.find((h) => slug === `cp${h.slug}`);
 const zpet = slug === 'obec' ? { href: '/obec/', text: `Dějiny ${pojmy.misto_2}` } : dum ? { href: href.house(dum.slug), text: 'Dějiny domu' } : null;
 ---
 <Base title={frontmatter.title}>
-  <p class="crumbs"><a href="/pribehy/">Příběhy</a></p>
-  <h1>{frontmatter.title}</h1>
-  {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
-  <div class="prose prose-story"><Content /></div>
-  <Doplnky misto="pribeh" slug={slug} />
-
-  {(ostatni.length > 0 || zpet) && (
-    <div class="next-step">
-      {ostatni.length > 0 && <>
-        <p><strong>Další příběhy</strong></p>
-        <ul class="story-list">
-          {ostatni.map((p) => <li><a href={p.href}>{p.title}</a>{p.lead && <> – {p.lead}</>}</li>)}
-        </ul>
-      </>}
-      <p>{zpet && <a class="btn" href={zpet.href}>{zpet.text} →</a>} <a class="btn btn-ghost" href="/zajimavosti/">Zajímavosti →</a></p>
+  <header class="pribeh-hlava">
+    <PribehNav slug={slug} obdobi={p.obdobi} />
+    <h1>{frontmatter.title}</h1>
+    {frontmatter.lead && <p class="lead">{frontmatter.lead}</p>}
+  </header>
+  <div class="pribeh">
+    <aside class="pribeh-bok">
+      <div class="pribeh-kde" data-pagefind-ignore><PribehNav slug={slug} obdobi={p.obdobi} nazev={frontmatter.title} vPanelu /></div>
+      {kapitoly.length > 1 && <ListaSekci nazev="Kapitoly" sekce={kapitoly.map((h) => ({ id: h.slug, text: h.text }))} />}
+    </aside>
+    <div class="pribeh-telo">
+      {p.kresba && (
+        <figure class="pribeh-kresba">
+          <img src={`/img/ilustrace/${p.kresba}`} alt={p.kresba_popis} width="900" height="360" />
+          {p.kresba_popis && <figcaption>{p.kresba_popis}</figcaption>}
+        </figure>
+      )}
+      <div class="prose prose-story"><Content /></div>
+      <Doplnky misto="pribeh" slug={slug} />
+      <PribehNav slug={slug} dole />
+      <p class="tlacitka">{zpet && <a class="btn" href={zpet.href}>{zpet.text} →</a>}<a class="btn btn-ghost" href={`/pribehy/#p-${slug}`}>Všechny příběhy</a><a class="btn btn-ghost" href="/zajimavosti/">Zajímavosti →</a></p>
     </div>
-  )}
+  </div>
 </Base>
+
+<script>
+  // Když hlavička příběhu odjede, ukáže se nad kapitolami název a přechod mezi příběhy.
+  const hlava = document.querySelector('.pribeh-hlava'), pribeh = document.querySelector<HTMLElement>('.pribeh'), kde = document.querySelector<HTMLElement>('.pribeh-kde');
+  const lista = document.querySelector('.site-header');
+  if (hlava && pribeh && kde) {
+    const zmer = () => {
+      const vyska = lista?.getBoundingClientRect().height ?? 0;
+      pribeh.style.setProperty('--kde-vyska', `${kde.offsetHeight}px`);
+      pribeh.classList.toggle('hlava-pryc', hlava.getBoundingClientRect().bottom < vyska + 8);
+    };
+    addEventListener('scroll', zmer, { passive: true });
+    addEventListener('resize', zmer);
+    zmer();
+  }
+</script>
+
+<style>
+  .pribeh-hlava { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .6rem 1rem; }
+  .pribeh-hlava h1 { grid-column: 1 / -1; margin: 0; text-wrap: balance; }
+  .pribeh-hlava .lead { grid-column: 1 / -1; max-width: none; margin: 0; font-size: 1.2rem; line-height: 1.5; text-wrap: pretty; }
+  .pribeh { margin-top: 1.4rem; }
+  .pribeh-bok { display: contents; }   /* na mobilu drží lišta kapitol po celém příběhu */
+  .pribeh-kde { display: none; }
+  .pribeh-kresba { margin: 0 0 1.8rem; }
+  .pribeh-kresba img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+  .pribeh-kresba figcaption { margin-top: .5rem; font-size: .85rem; color: var(--muted); }
+  .pribeh-telo :global(:is(.prose, .prose p, .prose li)) { max-width: none; }
+  .pribeh-telo :global(.prose-story p) { font-size: 1.15rem; line-height: 1.7; }
+  .pribeh-telo :global(.prose-story > :is(h2, p):first-child) { margin-top: .4rem; }
+  .pribeh-telo :global(.prose-story > p:first-child:has(> img)) { margin-top: 0; }
+  /* Počítač: stejné rozvržení jako příběhy ve skillu rodokmen, v panelu vpravo jsou kapitoly. */
+  @media (min-width: 1100px) {
+    .pribeh-hlava, .pribeh { display: grid; grid-template-columns: minmax(0, 52rem) 19rem; justify-content: space-between; align-items: start; column-gap: 3rem; }
+    .pribeh-hlava :is(h1, .lead) { grid-column: 1; }
+    .pribeh-hlava :global(.pn-uvod) { display: contents; }
+    .pribeh-hlava :global(.pn-doba) { grid-column: 1; }
+    .pribeh-hlava :global(.pn-cislo) { grid-column: 2; grid-row: 1; align-self: end; }
+    .pribeh-hlava :global(.pn-rada) { grid-column: 2; grid-row: 2; }   /* v řádku s názvem, šířka panelu pod ním */
+    .pribeh-telo { grid-area: 1 / 1; min-width: 0; }
+    /* panel se zastaví níž, takže nad ním plynule vznikne místo pro název a šipky a nic neposkočí */
+    .pribeh-bok { --bok-vrch: calc(var(--lista-vrch, 4.6rem) + var(--kde-vyska, 7rem) + 2.4rem); display: block; grid-area: 1 / 2; position: sticky; top: var(--bok-vrch); }
+    .pribeh-kde { display: block; position: absolute; left: 0; right: 0; bottom: calc(100% + 1rem); visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s; }
+    .hlava-pryc .pribeh-kde { visibility: visible; opacity: 1; }
+    .pribeh :global(.lista-sekci) { position: static; flex-direction: column; max-height: calc(100vh - var(--bok-vrch) - 1.5rem); overflow: hidden auto; margin: 0; padding: .4rem 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+    .pribeh :global(.lista-sekci)::before, .pribeh :global(.lista-sekci)::after { display: none; }
+    .pribeh :global(.lista-sekci a) { flex: none; align-items: flex-start; padding: .6rem 1.2rem; border: 0; border-left: 3px solid transparent; line-height: 1.4; white-space: normal; }
+    .pribeh :global(.lista-sekci a[aria-current]) { border-left-color: #e0952f; }
+  }
+</style>

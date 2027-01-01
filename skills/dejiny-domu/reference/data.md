@@ -162,6 +162,9 @@ U gruntovních knih vysvětli staré pojmy
   4. `dum_v_case.py zarovnej` → `vyrezy/cas_<img>.jpg` a `pracovni/cas_kontrola_<img>.jpg`: prohlédni, jestli čáry
      a budovy sedí na referenci. Chyba bodů do ~2 m dobrá; ruční náčrt i 3 m. Natočení starého katastru proti
      S-JTSK bývá 5–9° (jiný souřadnicový systém), natočení 0° u něj znamená chybu.
+  5. Státní mapa a katastrální mapa: `posad_mapu.py <img>` (chce opencv-python a numpy) najde, o kolik sedí vedle hranic
+     všech dnešních parcel, a vypíše dvojice bodů na opravu. Ověř `pracovni/posad_<img>.jpg`, pak body přepiš a zarovnej
+     znovu. Na letecké snímky a mapy, kde se parcely od té doby přeměřily, ho nepoužívej.
   Mapy jen se vsí (vojenská mapování, mapy Čech) nezarovnávej: zůstanou jen v seznamu. Automatické hledání
   (OpenCV ECC, SIFT) u starých map a náčrtů ujíždí o celou parcelu; použitelné nanejvýš u leteckých snímků
   stejné řady, a i tam výsledek ověř na kontrolním obrázku. Proč: mapy s různým měřítkem a výřezem nejde
@@ -241,7 +244,7 @@ je v `pracovni/`, „na web ne“) dej v markdownu do `<!-- … -->`, v `domy.py
   ve skupině podle času. Odkaz hned pod `## Skupinou` na samostatném řádku (`[Celý příběh domu →](/pribehy/cp12/)`) web
   ukáže jako tlačítko na konci skupiny.
 - `pribeh.md` – „Příběh domu“: frontmatter `title`, `lead` + kapitoly `##` (`pribehy.md`).
-- `pribeh_<slug>.md` – další příběhy → `/pribehy/<slug>/`; frontmatter navíc `poradi`, `obdobi`, `obrazek` (`pribehy.md`).
+- `pribeh_<slug>.md` – další příběhy → `/pribehy/<slug>/`; frontmatter navíc `poradi`, `obdobi`, `kresba`, `obrazek` (`pribehy.md`).
 - `pametnici.md` (na web nejde), `archivni_dotazy.md` – volný text.
 - `novinky.md` – „Co je nového“ (jen na přání, `web.md` → Novinky): nejnovější nahoře, nadpis `## 12. 3. 2026`
   (datum nasazení) a pod ním odrážky s odkazy na nový obsah (`[Příběh mlýna](/pribehy/mlyn/)`). Nadpis, který není

@@ -56,8 +56,29 @@ class Pocty(unittest.TestCase):
 
     def test_jmena(self):
         j = lide.spocti(RODINA, {}, letos=2026)["jmena"]
-        self.assertEqual(j["muzi"][0], dict(jmeno="Jan", pocet=3, narozeno=2, kdo=["jan", "d1", "d2"]))
+        self.assertEqual(j["muzi"][0], dict(jmeno="Jan", pocet=3, narozeno=2, kdo=["jan", "d1", "d2"], rada=["jan", "d1"], po_rodici=2, podoby=[]))
         self.assertEqual(j["dedeni"], dict(synove=3, po_otci=2, dcery=3, po_matce=1, po_sourozenci=["d2"]))
+
+    def test_dvojite_jmeno_a_starsi_podoby(self):
+        lidi = dict(RODINA, d7=o("Marie Anna", "Z", "1. 2. 1822", matka="anna", otec="jan"), lida=o("Lidmila", "Z", "1850"), lida2=o("Ludmila", "Z", "1852"))
+        j = {x["jmeno"]: x for x in lide.spocti(lidi, {}, letos=2026)["jmena"]["zeny"]}
+        self.assertEqual((j["Marie"]["pocet"], j["Anna"]["pocet"]), (2, 3))   # Marie Anna je u obou
+        self.assertEqual((j["Anna"]["po_rodici"], j["Anna"]["rada"]), (2, ["anna", "d4"]))
+        self.assertEqual((j["Ludmila"]["pocet"], j["Ludmila"]["podoby"]), (2, [["Lidmila", 1]]))
+
+    def test_jedina_podoba_zustane_jako_v_zapisu(self):
+        j = lide.spocti(dict(RODINA, m=o("Mariana", "Z", "1850")), {}, letos=2026)["jmena"]["zeny"]
+        self.assertEqual([(x["jmeno"], x["podoby"]) for x in j if x["jmeno"].startswith("Marian")], [("Mariana", [])])
+
+    def test_svatby_vek_rodicu_a_nejdelsi_zivot(self):
+        s = lide.spocti(RODINA, {}, letos=2026)
+        self.assertEqual([m["label"] for m in s["svatby"]["mesice"] if m["vals"] != [0]], ["červen"])   # jen svatba s přesným datem
+        self.assertEqual([d["label"] for d in s["svatby"]["dny"] if d["vals"] != [0]], ["středa"])
+        self.assertEqual(s["svatby"]["rozdily"], [])   # narození Jana neznáme
+        self.assertTrue(23 < s["vek_rodicu"]["matky"] < 30)
+        self.assertIsNone(s["vek_rodicu"]["otcove"])
+        self.assertEqual(sum(r["vals"][1] for r in s["vek_rodicu"]["radky"]), 6)
+        self.assertEqual(s["nejdele"], [dict(id="jan", vek=60)])
 
     def test_desetileti_i_prazdna(self):
         r = lide.spocti(RODINA, {}, letos=2026)["narozeni"]["desetileti"]

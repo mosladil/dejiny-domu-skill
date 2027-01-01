@@ -8,7 +8,7 @@ export function getStaticPaths() {
 }
 const { s } = Astro.props;
 ---
-<Base title="Ves ve 3D">
+<Base title={s.nazev}>
 <div class="m3d">
 <div class="m3d-hlava">
 <h1>{s.nazev}</h1>
@@ -35,11 +35,11 @@ const { s } = Astro.props;
 </Base>
 <style is:global>
 main:has(.m3d) { max-width: none; padding: 0; }
-.m3d { --papir: #f3ecdf; --inkoust: #3d3226; --tise: #6d5d4a; --cara: #cdbfa6; --karta: #fbf7eee8; --nase: #a4511f; color: var(--inkoust); }
+.m3d { display: flex; flex-direction: column; height: calc(100dvh - 4.6rem); min-height: 38rem; --papir: #f3ecdf; --inkoust: #3d3226; --tise: #6d5d4a; --cara: #cdbfa6; --karta: #fbf7eee8; --nase: #a4511f; color: var(--inkoust); }
 .m3d-hlava { padding: 12px 20px 10px; }
 .m3d-hlava h1 { font-size: 1.7rem; margin: 0; }
 .m3d-hlava p { margin: 3px 0 0; color: var(--tise); font-size: .95rem; }
-.m3d .scena { position: relative; height: calc(100dvh - 235px); min-height: 380px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #f8f2e6, #eadfcb); }
+.m3d .scena { position: relative; flex: 1 1 380px; min-height: 380px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #f8f2e6, #eadfcb); }
 .m3d canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 .m3d canvas:active {cursor:grabbing}
 .m3d canvas:focus-visible, .m3d button:focus-visible, .m3d summary:focus-visible {outline:3px solid var(--nase);outline-offset:-3px}
@@ -63,6 +63,7 @@ main:has(.m3d) { max-width: none; padding: 0; }
 .m3d summary {cursor:pointer;padding:6px 0;width:max-content;max-width:100%}
 .m3d details p {margin:0 0 6px;max-width:80ch}
 @media(max-width:600px){.m3d .ovl {padding:8px 14px;gap:8px} .m3d .ovl div {display:grid;grid-template-columns:1fr 1fr;width:100%} .m3d button {padding:6px 8px;font-size:.9rem} .m3d details {padding:0 14px 6px;max-height:40dvh;overflow:auto} }
+.m3d:has(details[open]) {height:auto} .m3d:has(details[open]) .scena {flex:none;height:65dvh}
 .m3d [hidden] {display:none!important}
 .m3d #krajina {position:absolute;left:14px;top:12px;max-width:min(330px,calc(100% - 28px))}
 .m3d #vrstvy {display:flex;width:max-content;max-width:100%;border:1px solid var(--cara);border-radius:6px;overflow:hidden;background:#fbf7ee}
@@ -70,7 +71,7 @@ main:has(.m3d) { max-width: none; padding: 0; }
 .m3d #vrstvy button:first-child {border-left:0}
 .m3d #prolnuti {margin-top:8px;padding:6px 12px 8px;background:var(--karta);border:1px solid var(--cara);border-radius:6px;font-size:.85rem}
 .m3d #prolnuti label {display:flex;align-items:center;gap:10px}
-.m3d #prolnuti input {flex:1;min-width:0;height:32px;accent-color:var(--nase)}
+.m3d #prolnuti input {flex:1;min-width:0;height:32px;accent-color:var(--nase);background:linear-gradient(var(--cara),var(--cara)) center/100% 6px no-repeat}
 .m3d #prolnuti p {margin:0;color:var(--tise)}
 .m3d #karta {position:absolute;right:14px;top:12px;width:min(320px,calc(100% - 28px));padding:12px 16px;background:#fbf7eef5;border:1px solid var(--cara);border-radius:6px;font-size:.95rem}
 .m3d #karta h2 {font:600 1.15rem/1.25 Georgia,"Times New Roman",serif;margin:0 40px 6px 0}
@@ -79,5 +80,5 @@ main:has(.m3d) { max-width: none; padding: 0; }
 .m3d #karta a {color:var(--nase)}
 .m3d #karta .zavrit {position:absolute;right:4px;top:4px;width:44px;padding:0;border:0;background:none;font-size:1.4rem;line-height:1}
 @media(max-width:600px){.m3d #karta {top:auto;bottom:10px;right:10px;width:calc(100% - 20px);font-size:.9rem} .m3d #krajina {left:10px;top:10px;max-width:calc(100% - 20px)} }
-@media (max-width: 600px) { .m3d-hlava { padding: 10px 14px 6px; } .m3d-hlava h1 { font-size: 1.3rem; } .m3d .scena { height: calc(100dvh - 300px); } }
+@media (max-width: 600px) { .m3d-hlava { padding: 10px 14px 6px; } .m3d-hlava h1 { font-size: 1.3rem; } }
 </style>

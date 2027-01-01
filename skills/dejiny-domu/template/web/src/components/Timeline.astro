@@ -1,23 +1,24 @@
 ---
-// Časová osa domu a obce. Do KRATKA událostí celá; delší po stoletích, každé jde sbalit a rozbalit (první je otevřené).
+// Časová osa domu a obce. Do KRATKA událostí celá; delší po stoletích, každé jde sbalit a rozbalit (otevřené je to s nejvíc událostmi).
 // Proč: dům se sto událostmi by jinak byl dlouhý desítky obrazovek telefonu.
 import Udalosti from './Udalosti.astro';
 const { events = [] } = Astro.props;
 const KRATKA = 12;
-const stoleti = (rok) => { const r = /\d{4}/.exec(rok)?.[0]; return r ? Math.floor((r - 1) / 100) + 1 : Number(/(\d{1,2})\.\s*stol/.exec(rok)?.[1]) || null; };
+const stoleti = (rok) => { if (/př\.\s*n\.\s*l/.test(rok)) return 0; const r = /\d{4}/.exec(rok)?.[0]; return r ? Math.floor((r - 1) / 100) + 1 : Number(/(\d{1,2})\.\s*stol/.exec(rok)?.[1]) || null; };
 const skupiny = [];
 if (events.length > KRATKA) for (const e of events) {
   const s = stoleti(e.year) ?? skupiny.at(-1)?.s ?? null;   // událost bez letopočtu zůstane u předchozí
   const g = skupiny.find((x) => x.s === s);
   if (g) g.events.push(e); else skupiny.push({ s, events: [e] });
 }
+const nejvic = skupiny.reduce((n, g, i) => (g.events.length > skupiny[n].events.length ? i : n), 0);   // otevřené je století, kde se toho stalo nejvíc
 const tvar = (n) => `${n} ${n === 1 ? 'událost' : n < 5 ? 'události' : 'událostí'}`;
 const legend = [...new Map(events.map((e) => [e.st, e.status])).entries()];
 ---
 {skupiny.length > 1
   ? <div class="osa-stoleti">{skupiny.map((g, i) => (
-    <details class="podklad" open={i === 0}>
-      <summary><h3>{g.s ? `${g.s}. století` : 'Bez roku'} <span class="muted small">{tvar(g.events.length)}</span></h3></summary>
+    <details class="podklad" open={i === nejvic}>
+      <summary><h3>{g.s ? `${g.s}. století` : g.s === 0 ? 'Před naším letopočtem' : 'Bez roku'} <span class="muted small">{tvar(g.events.length)}</span></h3></summary>
       <Udalosti events={g.events} />
     </details>
   ))}</div>

@@ -20,6 +20,14 @@ snímky, nebo jen mapy a plány. Dvě mapy jdou porovnat vedle sebe s posuvnou h
 - **Řekněte asistentovi:** „Zarovnej staré mapy do Domu v čase.“
 - **Potřebuje:** číslo dnešní parcely a mapy zarovnané nástrojem `dum_v_case.py`. Postup je v `reference/data.md`.
 
+## Přesnější posazení mapy
+
+Státní mapa posazená podle rohů listu sedí i o několik metrů vedle. Nástroj ji porovná s hranicemi všech dnešních parcel
+v okolí, řekne, o kolik je vedle, a nakreslí kontrolní obrázek.
+
+- **Řekněte asistentovi:** „Zkontroluj, jestli mapy v Domě v čase sedí.“
+- **Potřebuje:** mapy v Domě v čase a knihovny opencv-python a numpy. Jen kreslené mapy, ne letecké snímky.
+
 ## Ves ve 3D
 
 Model celé vsi podle císařského otisku stabilního katastru, kterým jde v prohlížeči otáčet. Přepíná se mezi vsí v daném roce, starou
@@ -53,4 +61,4 @@ Návod, jak získat černobílé měřické snímky z těchto let. Od roku 2021 
 
 Mapy a letecké snímky z ukázkového projektu ukazují Holašovice, kapli na návsi. Pozemkový katastr – Ústřední archiv zeměměřictví
 a katastru; snímek 1952 – Historická ortofotomapa © CENIA 2010 a © GEODIS BRNO, spol. s r.o. 2010, Podkladové letecké snímky poskytl
-VGHMÚř Dobruška, © MO ČR 2009; ortofota 2000–2023 – ČÚZK, rok snímku, licence CC BY 4.0. Obrázky jsou oříznuté a zmenšené.
+VGHMÚř Dobruška, © MO ČR 2009; ortofoto 2023 – ČÚZK, licence CC BY 4.0. Obrázky jsou oříznuté a zmenšené.

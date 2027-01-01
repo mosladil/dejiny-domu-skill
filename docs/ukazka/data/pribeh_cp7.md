@@ -3,6 +3,8 @@ title: Kovárna na návsi
 lead: Osmdesát let se tu kovalo. Pak kladivo utichlo a do kovárny se nastěhoval kolář.
 poradi: 1
 obdobi: 1840–1974
+kresba: kovarna.svg
+kresba_popis: Kovadlina ve světle výhně. Volná kresba.
 ---
 ## Tovaryš z Horní Vsi (1840)
 

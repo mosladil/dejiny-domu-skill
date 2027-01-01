@@ -17,6 +17,7 @@ Nabídni je, když je v domě ~15 doložených křtů a úmrtí. Pak zapisuj **s
  "r": ["lhota_krest_cp12_novak_1828", "lhota_umrti_cp12_novak_1834"]}
 ```
 - `id`: `prijmeni_jmeno_rok` bez diakritiky; jméno jen jednou za člověka (i když je v `domy.py` dvakrát).
+- `jmeno` piš jako v zápisu: starší podoby (Lidmila, Johann) se počítají u Ludmily a Jana, dvojité jméno u obou.
 - `pohlavi`: `M`, `Z`, `?`. Dítě bez jména: `jmeno` vynech. Vdané ženě `rodne`.
 - `narozeni.dum` a `umrti.dum` = klíč domu z `domy.py`, **jen když se to stalo v domě**. Jinde = bez `dum`.
   `narozeni.st`: `doc` = zápis jmenuje dům, `prob` = dům plyne ze souvislostí (rodiče tu tehdy žili). Na webu se odliší.
@@ -46,7 +47,7 @@ ke kartě v `domy.py` `osoba="<id>"`. Kdo může žít a `zijici` není zapnuté
 ## Nastavení (`web.json` → `lide`)
 - `poznamky`: výklad k částem stránek, `{"matky": "…"}`; klíče `jmena`, `rodiny`, `narozeni`, `matky`, `deti`, `umrti`,
   `svatby`, `povolani`, `domacnosti`, `obec`. Piš, **co čísla znamenají** (mezera v matrikách, epidemie, výměna rodiny),
-  ne co je v grafu vidět. Bez něj stránka ukáže jen čísla a krátké věty, které si složí sama.
+  ne co je v grafu vidět. Nadpisy (nejvíc dětí, průměrný věk, nejčastější povolání) si stránka složí z čísel sama, neopakuj je.
 - `podle_domu`: `true` = každý dům má vlastní Jména a Statistiky (`/statistiky/` je `hlavni_dum`, další
   `/statistiky/<slug>/`, nahoře přepínač). Výklad k dalším domům: `poznamky_domu: {"<klíč domu>": {"matky": "…"}}`.
   Seznam čísel (`["12", "7"]`) = vlastní stránky jen pro tyhle domy, ostatní se nepočítají (web s víc domy, kde je hlavní jeden).

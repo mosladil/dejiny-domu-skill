@@ -1,80 +1,108 @@
 ---
-// Jména lidí z domu. Rozložení karet podle stránky Jména ze skillu rodokmen (PR #237, arcao, MIT).
+// Jména lidí z domu. Uspořádání podle stránky Jména ze skillu rodokmen (PR #237, arcao, MIT); počítá tools/lide.py.
 import Base from '../../layouts/Base.astro';
 import Osoba from '../../components/Osoba.astro';
 import Prepinac from '../../components/Prepinac.astro';
 import { stranky, vDome as kde, pocet } from '../../lib/lide.js';
+import { href, people } from '../../lib/data.js';
+import { sklon, poPulstoletich, barvaStoleti } from '../../lib/pocty.js';
 
 export function getStaticPaths() {
   return stranky();   // bez dat se stránka nevytvoří
 }
 const { lide } = Astro.props;
 const { osoby } = lide;
+const SEDA = '#9aa3ad';
 const BARVY = ['#9a5b22', '#4f7aa8', '#4f8f5a', '#bf6a5d', '#8e6ab5', '#b58a1b', '#3f8c8c', '#a34f7d'];
-const rodiny = lide.rodiny.filter((r) => r.nazev !== 'ostatní');
-const velke = [...rodiny].sort((a, b) => b.kdo.length - a.kdo.length).slice(0, BARVY.length).map((r) => r.nazev);
-const barva = (nazev) => BARVY[rodiny.filter((r) => velke.includes(r.nazev)).findIndex((r) => r.nazev === nazev)] ?? '#a39a8d';
-const skupina = (id) => (velke.includes(osoby[id].rodina) ? osoby[id].rodina : 'ostatní');
-const rozpis = (kdo) => [...velke.filter((n) => rodiny.some((r) => r.nazev === n)), 'ostatní']
-  .map((nazev) => ({ nazev, kdo: kdo.filter((id) => skupina(id) === nazev) })).filter((r) => r.kdo.length).sort((a, b) => b.kdo.length - a.kdo.length);
-const maOstatni = Object.keys(osoby).some((id) => skupina(id) === 'ostatní');
+const velke = lide.rodiny.filter((r) => r.nazev !== 'ostatní').sort((a, b) => b.kdo.length - a.kdo.length).slice(0, BARVY.length).map((r) => r.nazev);
+const barva = (nazev) => BARVY[velke.indexOf(nazev)] ?? SEDA;
+const skupina = (id) => osoby[id].rodina || 'ostatní';
+const rozpis = (kdo) => [...new Set(kdo.map(skupina))].map((nazev) => ({ nazev, kdo: kdo.filter((id) => skupina(id) === nazev) }))
+  .sort((a, b) => (a.nazev === 'ostatní') - (b.nazev === 'ostatní') || b.kdo.length - a.kdo.length);
+// osa: kolik nositelů se narodilo v každém půlstoletí
+const roky = Object.values(osoby).map((o) => o.rok).filter((r) => r != null).sort((a, b) => a - b);
+const [osaOd, osaDo] = roky.length ? [roky[0], roky.at(-1)] : [0, 0];
+const stoleti = [...new Set(poPulstoletich([], osaOd, osaDo).map((s) => s.stoleti))];
+const sloupce = (kdo) => (kdo.some((id) => osoby[id].rok != null) ? poPulstoletich(kdo.map((id) => osoby[id].rok), osaOd, osaDo) : null);
+const generace = (n) => `${['', '', 'dvě', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět'][n] ?? n} ${sklon(n, 'generaci', 'generace', 'generací')}`;
+const oddily = [['Mužská jména', lide.jmena.muzi], ['Ženská jména', lide.jmena.zeny]].filter(([, j]) => j.length)
+  .map(([nadpis, jmena]) => ({
+    nadpis, zeny: nadpis.startsWith('Žen'), jmena, lidi: new Set(jmena.flatMap((x) => x.kdo)).size, jednou: jmena.filter((x) => x.pocet === 1),
+    casta: jmena.filter((x) => x.pocet > 1).map((x) => { const s = sloupce(x.kdo); return { ...x, rozpis: rozpis(x.kdo), sloupce: s, nejvic: Math.max(4, ...(s ?? []).map((y) => y.pocet)) }; }),
+  }));
 const { dedeni: d } = lide.jmena;
 const vDome = kde(lide);
-const oddily = [['Mužská jména', lide.jmena.muzi], ['Ženská jména', lide.jmena.zeny]].filter(([, j]) => j.length);
 const nejDeti = (j) => { const m = Math.max(0, ...j.map((x) => x.narozeno)); return m > 1 ? j.filter((x) => x.narozeno === m) : []; };
-const veta = (j) => `${j.map((x) => x.jmeno).join(' a ')} (${j[0].narozeno}×)`;
+const veta = (j) => `${j.map((x) => x.jmeno).join(', ').replace(/, ([^,]*)$/, ' a $1')} (${j[0].narozeno}×)`;
 const [chl, div] = [nejDeti(lide.jmena.muzi), nejDeti(lide.jmena.zeny)];
 ---
 <Base title="Jména">
   <h1>Jména</h1>
   <Prepinac stranka="jmena" dum={lide.dum} />
-  <p class="lead">Jak se jmenovali lidé, kteří {vDome} žili, a jaká jména tu dostávaly děti. Klepnutím na jméno uvidíte, kdo ho nosil.</p>
+  <p class="lead">Křestní jména lidí, kteří {vDome} žili. Klepnutím na jméno uvidíte, kdo ho nosil.</p>
   {lide.poznamky.jmena && <p>{lide.poznamky.jmena}</p>}
-  {(chl.length > 0 || div.length > 0) && (
-    <p>Dětem narozeným {vDome} rodiče nejčastěji dávali {[chl.length && `chlapcům jméno ${veta(chl)}`, div.length && `dívkám ${chl.length ? '' : 'jméno '}${veta(div)}`].filter(Boolean).join(' a ')}.
-    {d.synove > 0 && ` Po otci se jmenuje ${d.po_otci} z ${d.synove} synů`}{d.synove > 0 && d.dcery > 0 && `, po matce ${d.po_matce} z ${d.dcery} dcer`}{(d.synove > 0 || d.dcery > 0) && '.'}</p>
-  )}
+  {(chl.length > 0 || div.length > 0) && <p>Dětem narozeným {vDome} rodiče nejčastěji dávali {[chl.length && `chlapcům jméno ${veta(chl)}`, div.length && `dívkám ${chl.length ? '' : 'jméno '}${veta(div)}`].filter(Boolean).join(' a ')}.</p>}
   {d.po_sourozenci.length > 0 && (
-    <p>{pocet(d.po_sourozenci.length, 'dítě dostalo', 'děti dostaly', 'dětí dostalo')} jméno po sourozenci, který zemřel dřív: {d.po_sourozenci.map((id, i) => <>{i > 0 && ', '}<Osoba id={id} /></>)}.</p>
+    <details class="jak"><summary>{pocet(d.po_sourozenci.length, 'dítě dostalo', 'děti dostaly', 'dětí dostalo')} jméno po sourozenci, který zemřel dřív</summary>
+      <p>{d.po_sourozenci.map((id, i) => <>{i > 0 && ', '}<Osoba id={id} /></>)}</p></details>
   )}
-  <div class="jm-legenda small">
-    {rodiny.filter((r) => velke.includes(r.nazev)).map((r) => <span><i style={`background:${barva(r.nazev)}`}></i>{r.nazev}</span>)}
-    {maOstatni && <span><i style="background:#a39a8d"></i>ostatní</span>}
-  </div>
-  {oddily.map(([nadpis, jmena]) => (
+  <p><a href={`${Astro.url.pathname.replace(/\/jmena\/?/, '/statistiky/')}`}>Kolik se tu narodilo dětí, kdy se lidé brali a čeho se dožili →</a></p>
+  {oddily.map((o) => (
     <section>
-      <h2>{nadpis} <span class="muted small">({jmena.length})</span></h2>
+      <h2>{o.nadpis} <span class="muted small">{o.jmena.length} {sklon(o.jmena.length, 'jméno', 'jména', 'jmen')}, {o.lidi} {o.zeny ? sklon(o.lidi, 'žena', 'ženy', 'žen') : sklon(o.lidi, 'muž', 'muži', 'mužů')}</span></h2>
       <div class="jm-karty">
-        {jmena.map((j) => (
+        {o.casta.map((g) => (
           <details class="card jm-karta">
             <summary>
-              <span class="jm-radek"><strong>{j.jmeno}</strong><span class="jm-pocet">{j.pocet}×</span></span>
-              <span class="jm-pruh" aria-hidden="true">{rozpis(j.kdo).map((r) => <span style={`flex:${r.kdo.length};background:${barva(r.nazev)}`}></span>)}</span>
-              <span class="small muted">{j.narozeno > 0 ? `z toho ${pocet(j.narozeno, 'dítě narozené', 'děti narozené', 'dětí narozených')} v domě` : 'v domě se nenarodil nikdo'}</span>
+              <span class="jm-radek"><strong>{g.jmeno}</strong><span class="jm-pocet">{g.pocet}×</span></span>
+              {g.sloupce && <span class="jm-kdy" title={g.sloupce.filter((s) => s.pocet).map((s) => `${s.od}–${s.od + 49}: ${s.pocet}`).join(', ')} aria-hidden="true">
+                {stoleti.map((c) => { const pul = g.sloupce.filter((s) => s.stoleti === c); return (
+                  <span class="jm-stol" style={`flex:${pul.length};--stol:${barvaStoleti(c)}`}><span class="jm-pul">{pul.map((s) => <span style={`height:${s.pocet ? Math.max(12, Math.round(100 * s.pocet / g.nejvic)) : 0}%`}></span>)}</span><span class="jm-cislo">{c}.</span></span>
+                ); })}
+              </span>}
+              {(g.rada.length > 2 || g.po_rodici > 1) && <span class="jm-dedeni">{g.rada.length > 2 ? `${o.zeny ? 'Z matky na dceru' : 'Z otce na syna'} ${generace(g.rada.length)} po sobě` : `Po ${o.zeny ? 'matce' : 'otci'} ho ${sklon(g.po_rodici, 'má', 'mají', 'má')} ${pocet(g.po_rodici, 'člověk', 'lidé', 'lidí')}`}</span>}
+              <span class="jm-rody small">{g.rozpis.slice(0, 3).map((r) => <span><i style={`background:${barva(r.nazev)}`}></i>{r.nazev} {r.kdo.length}</span>)}{g.rozpis.length > 3 && <span>+ {g.rozpis.length - 3} {sklon(g.rozpis.length - 3, 'další', 'další', 'dalších')}</span>}</span>
+              {g.podoby.length > 0 && <span class="small muted">z toho psáno {g.podoby.map(([n, k]) => `${n} ${k}×`).join(', ')}</span>}
             </summary>
-            <div class="jm-lide small">
-              {rozpis(j.kdo).map((r) => <><p class="muted">{r.nazev}</p><ul>{r.kdo.map((id) => <li><Osoba id={id} /></li>)}</ul></>)}
+            <div class="jm-lide">
+              {g.rada.length > 2 && <div><p class="small muted">{o.zeny ? 'Z matky na dceru' : 'Z otce na syna'}</p><ol>{g.rada.map((id) => <li><Osoba id={id} /></li>)}</ol></div>}
+              {g.rozpis.map((r) => <div><p class="small muted">{r.nazev} ({r.kdo.length})</p><ul>{r.kdo.map((id) => <li><Osoba id={id} /></li>)}</ul></div>)}
+              {g.narozeno > 0 && <p class="small muted">{vDome.replace(/^v/, 'V')} se {sklon(g.narozeno, 'narodil', 'narodili', 'narodilo')} {g.narozeno} z {g.pocet}.</p>}
             </div>
           </details>
         ))}
       </div>
+      {o.jednou.length > 0 && <p class="jm-jednou"><strong>Jen jednou ({o.jednou.length}):</strong> {o.jednou.map((g, n) => <>{n > 0 && ', '}{people[g.kdo[0]] ? <a href={href.person(g.kdo[0])}>{g.jmeno}</a> : g.jmeno}</>)}</p>}
     </section>
   ))}
-  <p class="small muted">Započteno {pocet(lide.cisla.lidi, 'člověk', 'lidé', 'lidí')}{lide.skryto > 0 && `, lidi, kteří mohou žít, nepočítáme (${lide.skryto})`}. U dvojitého jména se počítá první: Marie Anna je u jména Marie, Jan Evangelista u jména Jan. Čísla jsou na stránce <a href="/statistiky/">Statistiky</a>.</p>
+  <details class="jak"><summary>Jak se to počítá</summary><p class="small muted">{pocet(lide.cisla.lidi, 'člověk', 'lidé', 'lidí')}{lide.skryto > 0 && `, lidi, kteří mohou žít, nepočítáme (${lide.skryto})`}. Dvojité jméno se počítá u obou jmen, jméno světce jako jedno (Jan Evangelista u Jana). Starší podoby jsou pohromadě (Lidmila u Ludmily, Johann u Jana). Sloupce ukazují, kolik nositelů se narodilo v každém půlstoletí, čísla pod nimi jsou století; kde narození neznáme, bere se rok, kdy člověk v domě žil nebo zemřel.</p></details>
 </Base>
 <style>
-  .jm-legenda { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 1.2rem 0 0; }
-  .jm-legenda i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.35rem; }
+  .jak summary { width: fit-content; cursor: pointer; color: var(--accent); padding: 0.3rem 0; }
   section h2 { margin-top: 2rem; }
-  .jm-karty { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); align-items: start; gap: 0.8rem; margin-bottom: 1.5rem; }
-  .jm-karta { padding: 0.8rem 1rem; }
-  .jm-karta summary { cursor: pointer; list-style: none; display: grid; gap: 0.4rem; }
+  .jm-karty { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 0.8rem; margin-bottom: 1.5rem; }
+  .jm-karta { padding: 0.7rem 0.9rem; }
+  .jm-karta summary { cursor: pointer; list-style: none; display: grid; gap: 0.35rem; }
   .jm-karta summary::-webkit-details-marker { display: none; }
   .jm-radek { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
-  .jm-radek strong { font: 600 1.2rem var(--serif); color: var(--brown); }
+  .jm-radek strong { font-size: 1.15rem; }
   .jm-pocet { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
-  .jm-pruh { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; }
-  .jm-lide { margin-top: 0.6rem; }
-  .jm-lide p { margin: 0.4rem 0 0; }
-  .jm-lide ul { margin: 0.1rem 0 0; padding-left: 1.1rem; }
+  .jm-kdy { display: flex; gap: 4px; }
+  .jm-stol { min-width: 0; }
+  .jm-pul { display: flex; align-items: flex-end; gap: 2px; height: 2rem; border-bottom: 1px solid var(--line); }
+  .jm-pul span { flex: 1; background: var(--stol); border-radius: 2px 2px 0 0; }
+  .jm-cislo { display: flex; justify-content: center; white-space: nowrap; font-size: 0.75rem; color: var(--muted); }
+  .jm-dedeni { font-size: 0.95rem; }
+  .jm-rody { display: flex; flex-wrap: wrap; gap: 0.15rem 0.7rem; color: var(--muted); }
+  .jm-rody i { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.3rem; }
+  .jm-karta[open] { grid-column: 1 / -1; }
+  .jm-karta[open] .jm-kdy { max-width: 18rem; }
+  .jm-lide { margin-top: 0.8rem; columns: 15rem; column-gap: 1.5rem; }
+  .jm-lide > div { margin-bottom: 0.8rem; }
+  .jm-lide p { margin: 0; break-after: avoid; }
+  .jm-lide li { break-inside: avoid; }
+  .jm-lide :is(ul, ol) { margin: 0.2rem 0 0; padding-left: 1.3rem; }
+  .jm-jednou { max-width: none; margin: 0 0 1.5rem; line-height: 1.9; }
+  @media (max-width: 1000px) { .jm-karty { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .jm-karty { gap: 0.6rem; } .jm-karta { padding: 0.6rem 0.7rem; } .jm-karta:not([open]) .jm-rody { display: none; } }
 </style>

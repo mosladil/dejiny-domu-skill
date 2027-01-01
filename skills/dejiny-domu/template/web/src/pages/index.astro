@@ -2,20 +2,24 @@
 import Base from '../layouts/Base.astro';
 import HouseMap from '../components/HouseMap.astro';
 import Doplnky from '../components/Doplnky.astro';
-import Timeline from '../components/Timeline.astro';
+import Udalosti from '../components/Udalosti.astro';
 import Vyroci from '../components/Vyroci.astro';
 import TextSOdkazy from '../components/TextSOdkazy.astro';
-import { stats, config, village, mainHouse, houseList, href, houseAddress, houseFullTitle, pojmy, velke, odkazyVTextu, textBezOdkazu, popiskyMenu } from '../lib/data.js';
+import Cisla from '../components/Cisla.astro';
+import { stats, config, village, mainHouse, houseList, href, houseFullTitle, pojmy, velke, odkazyVTextu, textBezOdkazu, popiskyMenu } from '../lib/data.js';
+import KartaPribehu from '../components/KartaPribehu.astro';
 import { frontmatter as pribeh } from '../generated/pribeh.md';
 import { getHeadings } from '../generated/zajimavosti.md';
 import { Content as Novinky } from '../generated/novinky_nove.md';
 const uvod = config.uvod ?? {};
+const tvar = (n, jeden, par, mnoho) => (n === 1 ? jeden : n > 1 && n < 5 ? par : mnoho);
 const cards = config.zajimavosti_na_uvodu ?? [];
 // karta vede na svou zajímavost, když má stejný nadpis
 const kotva = (nadpis) => { const n = getHeadings().find((x) => x.text === nadpis); return `/zajimavosti/${n ? `#${n.slug}` : ''}`; };
-// web.json → udalosti_na_uvodu: které události domu (podle pole rok) ukázat na úvodu, jinak prvních šest
-const vybrane = (mainHouse?.events ?? []).filter((e) => (config.udalosti_na_uvodu ?? []).includes(e.year));
-const udalosti = vybrane.length ? vybrane : (mainHouse?.events ?? []).slice(0, 6);
+// web.json → udalosti_na_uvodu: události domu (podle pole rok), které úvod ukáže sbalené u domu
+const udalosti = (mainHouse?.events ?? []).filter((e) => (config.udalosti_na_uvodu ?? []).includes(e.year));
+// první tři příběhy v pořadí z dat (poradi), ty s obrázkem; celý seznam je na /pribehy/
+const pribehy = (config.dalsiPribehy ?? []).slice(0, 3);
 const hasMap = houseList.some((h) => h.lat != null) || village.lat != null;
 const heroTitle = uvod.nadpis || config.nazev || (mainHouse ? houseFullTitle(mainHouse) : village.name) || 'Dějiny domu';
 const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribeh.lead] : []);
@@ -42,38 +46,23 @@ const zminka = config.nejstarsi_zminka || stats.oldest;
     )}
   </section>
 
-  <div class="stats">
-    {zminka && <div><strong>{zminka}</strong>nejstarší zmínka</div>}
-    <div><strong>{stats.owners}</strong>známých držitelů</div>
-    <div><strong>{stats.people}</strong>obyvatel</div>
-    <div><strong>{stats.records}</strong>zápisů z pramenů</div>
-    {stats.maps > 0 && <div><strong>{stats.maps}</strong>starých map</div>}
-  </div>
+  <Cisla rady={[
+    zminka && { n: String(zminka), co: (config.texty?.nejstarsi_zminka || 'nejstarší zmínka').replace(/^./, (p) => p.toLowerCase()) },
+    { n: stats.owners, co: tvar(stats.owners, 'známý držitel', 'známí držitelé', 'známých držitelů') },
+    { n: stats.people, co: tvar(stats.people, 'obyvatel', 'obyvatelé', 'obyvatel') },
+    { n: stats.records, co: `${tvar(stats.records, 'zápis', 'zápisy', 'zápisů')} z pramenů`, kam: stats.records > 0 && '/zapisy/' },
+    stats.maps > 0 && { n: stats.maps, co: tvar(stats.maps, 'mapa nebo snímek', 'mapy a snímky', 'map a snímků'), kam: '/mapy/' },
+  ].filter(Boolean)} />
   <Vyroci />
   <Doplnky misto="uvod" />
 
-  {mainHouse && (
+  {pribehy.length > 0 && (
     <>
       <div class="section-head">
-        <div>
-          <p class="eyebrow">{mainHouse.name ? houseAddress(mainHouse) : mainHouse.part || village.name}</p>
-          <h2><a href={href.house(mainHouse.slug)}>{mainHouse.name || `čp. ${mainHouse.cp}`}</a></h2>
-        </div>
+        <h2>Příběhy</h2>
+        {config.dalsiPribehy.length > pribehy.length && <a class="head-link" href="/pribehy/">Všechny příběhy ({config.dalsiPribehy.length}) <span class="arr" aria-hidden="true"></span></a>}
       </div>
-      {mainHouse.desc && <p class="lead"><TextSOdkazy text={mainHouse.desc} /></p>}
-      {udalosti.length > 0 && <Timeline events={udalosti} />}
-      <p><a class="btn" href={href.house(mainHouse.slug)}>Celé dějiny domu →</a></p>
-      <Doplnky misto="uvod-dum" />
-    </>
-  )}
-
-  {config.noveNovinky > 0 && (
-    <>
-      <div class="section-head">
-        <h2>Co je nového</h2>
-        <a class="head-link" href="/novinky/">Všechny novinky <span class="arr" aria-hidden="true"></span></a>
-      </div>
-      <div class="prose"><Novinky /></div>
+      <div class="story-cards po-trech">{pribehy.map((p) => <KartaPribehu p={p} />)}</div>
     </>
   )}
 
@@ -93,18 +82,36 @@ const zminka = config.nejstarsi_zminka || stats.oldest;
     </>
   )}
 
-  {village.name && (
+  {config.noveNovinky > 0 && (
     <>
       <div class="section-head">
-        <div>
-          <p class="eyebrow">{velke(pojmy.misto)}</p>
-          <h2><a href="/obec/">{village.name}</a></h2>
-        </div>
+        <h2>Co je nového</h2>
+        <a class="head-link" href="/novinky/">Všechny novinky <span class="arr" aria-hidden="true"></span></a>
       </div>
-      {village.desc && <p class="lead"><TextSOdkazy text={village.desc} /></p>}
-      <p><a class="btn" href="/obec/">Dějiny {pojmy.misto_2} →</a></p>
+      <div class="prose"><Novinky /></div>
     </>
   )}
+
+  <div class="dum-a-obec">
+    {mainHouse && (
+      <section class="card">
+        <p class="eyebrow">Dům</p>
+        <h2><a href={href.house(mainHouse.slug)}>{houseFullTitle(mainHouse)}</a></h2>
+        {mainHouse.desc && <p class="uvod-popis"><TextSOdkazy text={mainHouse.desc} /></p>}
+        {udalosti.length > 0 && <details class="podklad"><summary>Hlavní události</summary><Udalosti events={udalosti} /></details>}
+        <p><a class="btn" href={href.house(mainHouse.slug)}>Celé dějiny domu →</a></p>
+      </section>
+    )}
+    {village.name && (
+      <section class="card">
+        <p class="eyebrow">{velke(pojmy.misto)}</p>
+        <h2><a href="/obec/">{config.texty?.nadpis_obce || village.name}</a></h2>
+        {village.desc && <p class="uvod-popis"><TextSOdkazy text={village.desc} /></p>}
+        <p><a class="btn btn-ghost" href="/obec/">Dějiny {pojmy.misto_2} →</a></p>
+      </section>
+    )}
+  </div>
+  {mainHouse && <Doplnky misto="uvod-dum" />}
 
   {hasMap && (
     <div class="map-card">
@@ -119,3 +126,9 @@ const zminka = config.nejstarsi_zminka || stats.oldest;
     </div>
   )}
 </Base>
+
+<style>
+  .dum-a-obec { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; align-items: start; margin: 2.5rem 0 1.5rem; }
+  .dum-a-obec h2 { margin: 0 0 .5rem; font-size: 1.5rem; }
+  .uvod-popis { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+</style>

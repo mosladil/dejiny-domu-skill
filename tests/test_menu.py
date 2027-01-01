@@ -53,6 +53,14 @@ class PrepinacWebu(Projekt):
         self.assertEqual([(x["nazev"], x["adresa"], x["tady"]) for x in w], [("Lhota čp. 7", "/", True), ("Mlýn", "https://mlyn.example.cz", False)])
         self.assertEqual(self.weby([tady])[1], [])   # sám se sebou přepínač nemá smysl
 
+    def test_znak_s_cislem_domu(self):
+        _, w = self.weby([{"nazev": "Lhota čp. 7", "znak": "7"}, {"nazev": "Mlýn", "adresa": "https://mlyn.example.cz"}])
+        self.assertEqual([x["znak"] for x in w], ["7", ""])
+        self.assertEqual(json.loads(self.text("web", "src", "data", "site.json"))["config"]["znak"], "7")
+        p, _ = self.weby([{"nazev": "Lhota čp. 7", "znak": "<b>"}])
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("znak", p.stdout + p.stderr)
+
     def test_spatna_adresa_zastavi_export(self):
         p, _ = self.weby([{"nazev": "Mlýn", "adresa": "javascript:alert(1)"}])
         self.assertNotEqual(p.returncode, 0)

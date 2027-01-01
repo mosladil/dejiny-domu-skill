@@ -20,20 +20,20 @@ const sekce = [
   fotky.length > 0 && { id: 'fotky', text: 'Fotografie', ikona: 'fotka' },
 ].filter(Boolean);
 ---
-<Base title={`${velke(pojmy.misto)} ${village.name}`}>
+<Base title={config.texty?.nadpis_obce || `${velke(pojmy.misto)} ${village.name}`}>
   <div class="misto-hlava">
     <div>
-      <h1>{village.name || velke(pojmy.misto)}</h1>
+      <h1>{config.texty?.nadpis_obce || village.name || velke(pojmy.misto)}</h1>
       {village.desc && <p class="lead"><TextSOdkazy text={village.desc} /></p>}
-      <p class="tlacitka">{pribeh && <a class="btn" href="/pribehy/obec/">Přečíst příběh {pojmy.misto_2} →</a>}<a class="btn btn-ghost" href="/domy/">Domy</a></p>
+      <p class="tlacitka">{pribeh && <a class="btn" href="/pribehy/obec/">Přečíst příběh {pojmy.misto_2} →</a>}{houseList.length > 1 && <a class="btn btn-ghost" href="/domy/">Domy</a>}</p>
     </div>
     <KartaMista img={fotky[0]?.img} radky={[
-      ['Nejstarší zmínka', config.nejstarsi_zminka || stats.oldest],
-      ['Dříve též', village.otherNames],
+      [config.texty?.nejstarsi_zminka || 'Nejstarší zmínka', config.nejstarsi_zminka || stats.oldest],
+      [config.texty?.drive_tez || 'Dříve též', village.otherNames],
       ['Dnes', village.municipality],
       ['Farnost', village.parish],
       ['Panství do 1848', village.estate],
-      ['Domů tu máme', houseList.length],
+      ['Domů tu máme', houseList.length > 1 && houseList.length],
     ]} />
   </div>
   {sekce.length > 1 && <ListaSekci sekce={sekce} nazev="Části stránky" />}
