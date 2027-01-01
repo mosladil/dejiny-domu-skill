@@ -1,5 +1,5 @@
 """Úrovně Zoomify v soal_zoomify.py: zmenšení na dlaždice bez sítě."""
-import os, sys, unittest, urllib.error
+import os, sys, time, unittest, urllib.error
 from unittest import mock
 
 TOOLS = os.path.join(os.path.dirname(__file__), "..", "skills", "dejiny-domu", "tools")
@@ -39,6 +39,7 @@ class Chyby(unittest.TestCase):
 
         def dlazdice(n):
             zkousene.append(n)
+            time.sleep(0.01)   # okamžitě hotové dlaždice by vlákno stihlo všechny dřív, než se zbytek zruší
             raise ValueError(n)
         with self.assertRaises(ValueError):
             sz.stahni_dlazdice(dlazdice, range(500), vlaken=1)
