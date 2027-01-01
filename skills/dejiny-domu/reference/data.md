@@ -7,6 +7,10 @@ Co `zapis.py` neumí (soubor, který nezná, třeba `podminky_projekt.json`; sma
 a markdown uprav nástrojem pro úpravu souborů, vždy jen dotčené místo. Proč: přepsání celého souboru smaže, co mezitím
 zapsala jiná session nebo uživatel, a může rozbít formát.
 
+**Po opravě** jména, čísla nebo roku vyhledej starou hodnotu v celém `data/` (i v textech a `STAV.md`) a oprav ji. Zopakuj
+hledání, která na ní stála, hlavně ta bez výsledku, a projdi čtení s „(?)“, jestli nejde o totéž jméno. Do deníku přidej
+řádek „opravuje ř. N“, starý nemaž. Proč: stará hodnota jinak přežije a čerpá se z ní dál.
+
 ## Stavy doložení (`st`)
 | stav | význam |
 |---|---|
