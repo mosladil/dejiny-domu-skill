@@ -21,6 +21,9 @@ zapsala jiná session nebo uživatel, a může rozbít formát.
 - `dum="nejiste"` – zápis se k domu váže jen odhadem (sedí jméno a doba, ne číslo domu); vždy s `note` proč.
 
 `doc` tedy znamená „čteno ze snímku“, ne „pravda“: písař se mohl splést a údaj může mít výhradu.
+**Čtení a výklad zvlášť:** v překladu, poznámkách i deníku odděl, co v prameni stojí, od výkladu („čteno: Jan ze
+Lniště; výklad: asi bratr držitele“). Příbuzenství, totožnost osoby a komu patří přípisek jsou výklad, pokud je zápis
+neříká. Proč: neoznačená domněnka se po čase čte jako doklad.
 **Rodinný dokument** (kupní smlouva, stavební povolení, fotka s datem) naskenuj do `dokumenty/`, zapiš jako zápis
 druhu `J` se svazkem `{"archiv": "u rodiny Novákových", "svazek": "Kupní smlouva 1923", "soukrome": true}`
 (`soukrome` = žádný portál, kontrola nechce odkaz). Údaj z něj je `doc` s `r` – ne `fam`.

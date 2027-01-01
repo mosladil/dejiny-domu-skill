@@ -15,6 +15,9 @@ podruhé přečíst pomocníka jen ze snímku. Zadání „přepiš celý zápis
 z nálezů; porovnej až potom a neshodu rozhodni podle stejného znaku jinde v téže ruce. **Proč:** kontrola, která výsledek
 zná, potvrdí i chybu. Ani shoda dvou čtení není důkaz: podobné číslice (1 a 7) spletou všichni stejně.
 
+**Z přepisu, ne ze shrnutí:** v zadání chtěj čtení a výklad zvlášť (`data.md` → Čtení a výklad) a do deníku a `domy.py`
+piš z přepisu pomocníka. **Proč:** shrnutí zkracuje vztahy a čísla, z „manželky“ je pak „vdova“.
+
 **Jeden pomocník na portál v jednom prohlížeči:** záložky jednoho prohlížeče sdílejí relaci portálu (přihlášení,
 poslední hledání, otevřený svazek). Hledání jednoho pomocníka pak druhému přesměruje detail nebo výsledky na jinou knihu
 (pozorováno v badatelnách SOA Litoměřice a ZA Opava). Další pomocníci proto na tom portálu pracují jen s uloženými
