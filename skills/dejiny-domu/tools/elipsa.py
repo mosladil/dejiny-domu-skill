@@ -267,7 +267,8 @@ def main(a):
     try:
         from PIL import Image
     except ImportError:
-        sys.exit("Chybí Pillow: python3 -m pip install pillow")
+        import slusne
+        sys.exit(slusne.RADA_PILLOW)
     a = list(a)
     popisek, text, velikost = volba(a, "--popisek") or "", volba(a, "--text"), volba(a, "--pismo")
     uvnitr, venku = volba(a, "--uvnitr"), volba(a, "--venku")

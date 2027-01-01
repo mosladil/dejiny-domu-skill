@@ -48,7 +48,7 @@ Použití (z kořene projektu):
       přeskočí. Soubor snímku je placený a jen pro vlastní potřebu: náhled do PDF ani na web ne (podminky.md).
 Ber ohled na server: stahuj jen listy a výřezy, které čteš. Výsledek ulož do dokumentů a dál vyrez.py + mapy.json.
 """
-import glob, json, math, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request
+import functools, glob, json, math, os, re, shutil, subprocess, sys, time, urllib.parse, urllib.request
 for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -240,12 +240,19 @@ BILA = 245         # jas, od kterého je pixel „bílý“
 PRAZDNY_PODIL = .98   # podíl bílých pixelů, od kterého je obrázek prázdný (vrstva místo nepokrývá)
 
 
+@functools.cache
+def _bez_pillow():   # jednou za běh
+    print(f"POZOR: {slusne.RADA_PILLOW} Bez ní nástroj nepozná prázdnou mapu ani okraj filmu: každý obrázek prohlédni.",
+          file=sys.stderr)
+
+
 def podil_jasu(img, od, do=256, jen_stred=False):
     """Podíl pixelů JPEGu (nebo jeho prostřední čtvrtiny) s jasem od–do (0–255). Bez knihovny Pillow nebo u ne-obrázku vrátí 0."""
     try:
         import io
         from PIL import Image
     except ImportError:
+        _bez_pillow()
         return 0
     try:
         sedy = Image.open(io.BytesIO(img)).convert("L")

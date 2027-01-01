@@ -141,11 +141,13 @@ jednoznačně určuje. Údaj z cizího stromu na internetu (MyHeritage, Geni) je
   font“; totéž `montage` s popisky) – pořadí výřezů raději vypiš zvlášť.
 - Ověření čtení: `python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over [v]` (zlomky 0–1, ne pixely) – zápis rozdělený na dvě poloviny
   zmenšené na 1900 px (dvoustrana je jinak nečitelná).
+- Knihovnu Pillow potřebují `geolab.py`, `elipsa.py` a pro rozpoznání prázdných map `cuzk_archiv.py`: `python3 -m pip
+  install pillow`, bez `--user` (nástroje běží s `-I` a balíčky uživatele nevidí), na Linuxu balíček `python3-pil`.
 - Výřez pro web (`vyrez.py`) dělej jen na **čtený zápis** (případně s hlavičkou sloupců), ne na celou dvoustranu –
   na webu by byl nečitelně malý. Celá stránka je v `zdroje/` a na portálu přes odkaz.
 
 ## Technické pasti (Windows) – napiš je i pomocníkům do zadání
-(Nahrazují první dva body macOS sekce; body o `overit.py` a výřezu platí i tady.)
+(Nahrazují první dva body macOS sekce; body o `overit.py`, výřezu a Pillow platí i tady.)
 - Python: `python -I -X utf8 tools/<nástroj>.py` (ne `python3` – bývá to nefunkční alias z Microsoft Store). Bez `-X utf8`
   je výstup do roury v cp1250: čeština se rozbije a skripty spadnou na „≈“ a „→“ (nástroje skillu si výstup přepnou
   do UTF-8 samy, vlastní jednorázové skripty ne – `-X utf8` proto používej vždy). Totéž platí při

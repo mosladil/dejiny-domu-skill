@@ -403,6 +403,11 @@ RADA_CERTIFIKAT = ("slusne.py: certifikát webu nejde ověřit. Jde-li web v pro
                    "ověří certifikát systémem jako prohlížeč. Ověřování certifikátu nikdy nevypínej.")
 
 
+RADA_PILLOW = ("Chybí knihovna Pillow. Nainstaluj ji: `python3 -m pip install pillow` (Windows `python -m pip …`, Linux "
+               "s chybou externally-managed: balíček systému python3-pil). Bez --user: nástroje běží s -I a balíčky "
+               "uživatele nevidí.")
+
+
 def _napoveda():
     """Bez toho by nástroj „--help“ hledal jako název obce. Jen u nástroje vedle slusne.py: cizí program,
     který nástroj importuje (unittest -h), si nápovědu vypíše sám."""
