@@ -246,6 +246,16 @@ class TestPrejmenovatSmazat(Projekt):
             self.assertTrue(os.path.exists(self.path("pracovni", "smazane", d, jmeno.format(self.STARY))))
         self.assertEqual(self.nastroj("kontrola.py").returncode, 0)
 
+    def test_kdyz_zaloha_selze_zapis_v_datech_zustane(self):   # #131
+        os.remove(self.path("data", "pribeh_dum.md"))
+        with open(self.path("data", "domy.py"), "w", encoding="utf-8") as f:
+            f.write(DOMY.replace(self.STARY, "lhota_scitani_cp12_1890_2"))
+        os.makedirs(self.path("pracovni", "smazane", self.STARY + ".json"))   # na místě zálohy je složka: zápis selže
+        pred = [self.text("data", n + ".json") for n in ("zaznamy", "prepisy", "zvyrazneni")]
+        self.assertNotEqual(self.nastroj("zapis.py", "--smazat", self.STARY).returncode, 0)
+        self.assertEqual([self.text("data", n + ".json") for n in ("zaznamy", "prepisy", "zvyrazneni")], pred)
+        self.assertTrue(os.path.exists(self.path("vyrezy", self.STARY + ".jpg")))
+
     def test_smaze_prvni_polozku_slovniku_beze_zmeny_formatu(self):
         self.zapis("prepisy", "lhota_scitani_cp12_1890_2", {"orig": "b", "cs": "b"})
         pred = self.text("data", "prepisy.json")
@@ -926,6 +936,54 @@ class TestExport(Projekt):
         self.assertTrue(os.path.exists(self.path("web", "public", "img", ZAZNAM["klic"] + ".jpg")))
         self.assertTrue(os.path.exists(self.path("web", "public", "zdroje", ZAZNAM["klic"] + ".jpg")))
 
+    def test_odhad_ze_stoleti_radi_ale_neni_nejstarsi_zminka(self):   # #111
+        self.napln()
+        with open(self.path("data", "domy.py"), "w", encoding="utf-8") as f:
+            f.write(DOMY.replace('dict(rok="1352"', 'dict(rok="13. století", text="Osídlení.", st="lit", zdroj="x"),\n    dict(rok="1352"'))
+        rc, out = self.export()
+        self.assertEqual(rc, 0, out)
+        s = self.site()
+        self.assertEqual(s["village"]["events"][0]["year"], "13. století")
+        self.assertEqual(s["stats"]["oldest"], 1352)
+        self.assertEqual(s["records"][0]["sort"], 18900000)
+
+    def test_prekresli_jen_obrazek_se_zmenenymi_ramecky(self):   # #114
+        self.napln()
+        druhy = "lhota_scitani_cp12_1890_2"
+        for soubor, obj in (("zaznamy", {**ZAZNAM, "klic": druhy}), ("zvyrazneni", {"boxes": [[0.2, 0.2, 0.3, 0.3]]})):
+            self.assertEqual(self.zapis(soubor, druhy, obj).returncode, 0)
+        for d in ("vyrezy", "zdroje"):
+            shutil.copy(self.path(d, ZAZNAM["klic"] + ".jpg"), self.path(d, druhy + ".jpg"))
+
+        def nakresli():
+            """Export s podvrženým kreslením (bez ImageMagicku); vrací nakreslené klíče."""
+            p = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", """
+import os, sys; sys.path.insert(0, 'tools'); import export_web as e
+def kresli(src, dst, boxes, small):
+    print('KRESLI', os.path.basename(src)[:-4])
+    open(dst, 'wb').write(b'ramecek')
+    return True
+e.draw_boxes = kresli
+e.main()
+"""], cwd=self.root, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            return re.findall(r"KRESLI (\S+)", p.stdout)
+
+        def ramecky(klic, boxes):
+            z = self.data("zvyrazneni")
+            z[klic]["boxes"] = boxes
+            with open(self.path("data", "zvyrazneni.json"), "w", encoding="utf-8") as f:
+                json.dump(z, f)
+
+        self.assertEqual(sorted(nakresli()), sorted([ZAZNAM["klic"], druhy]))
+        self.assertEqual(nakresli(), [])
+        ramecky(druhy, [[0.4, 0.4, 0.5, 0.5]])
+        self.assertEqual(nakresli(), [druhy])
+        ramecky(druhy, [])   # smazaný rámeček z obrázku na webu zmizí
+        self.assertEqual(nakresli(), [])
+        with open(self.path("web", "public", "zdroje", druhy + ".jpg"), "rb") as f:
+            self.assertEqual(f.read(), JPEG)
+
     def test_skryty_a_smazany_obrazek_zmizi_z_webu(self):
         self.napln()
         with open(self.path("vyrezy", "lhota_foto.jpg"), "wb") as f:
@@ -1395,6 +1453,23 @@ dnnt.hledej(["text_ocr:Saubernitz", "--od", "1920", "--do", "1945"])
         self.assertIn("teď neodpovídá (prázdná nebo jiná než JSON odpověď)", p.stderr)
         self.assertNotIn("Traceback", p.stderr)
 
+    def test_prectene_stranky_zmizi_z_cteciho_listu(self):   # #112
+        kod = """
+def st(n):
+    return dict(pid=f"uuid:{n}", datum="1932", strana=n, pristup="DNNT", titul="Adresář", verejne="", knihovna="", uryvky=["<a>\\nb"])
+"""
+        self.py(kod + "dnnt.uloz('dl14', [st('a'), st('b'), st('c')])")
+        poznamky = self.path("pracovni", "dnnt", "dl14_poznamky (1).tsv")
+        with open(poznamky, "w", encoding="utf-8") as f:
+            f.write("pid\tdatum\tstrana\ttitul\tpoznamka\nuuid:b\t1932\tb\tAdresář\tnic\n")
+        self.assertIn("odebráno 1 přečtených stránek, zbývá 2", self.py("dnnt.precteno('dl14')"))
+        lst = self.text("pracovni", "dnnt", "dl14.html")
+        self.assertEqual(re.findall(r'data-pid="([^"]+)"', lst), ["uuid:a", "uuid:c"])
+        self.assertIn("function stahni()", lst)
+        os.remove(poznamky)   # další vrácený soubor starý přepíše, přečtené stránky zůstanou zapamatované
+        self.assertIn("nedávám 1 stránek", self.py(kod + "dnnt.uloz('dl14', [st('b'), st('d')])"))
+        self.assertEqual(re.findall(r'data-pid="([^"]+)"', self.text("pracovni", "dnnt", "dl14.html")), ["uuid:d"])
+
     def test_bez_neverejnych_stranek_smaze_stary_cteci_list(self):
         os.makedirs(self.path("pracovni", "dnnt"), exist_ok=True)
         with open(self.path("pracovni", "dnnt", "dl14.html"), "w", encoding="utf-8") as f:
@@ -1693,14 +1768,14 @@ c.spojena({vrstva!r}, (0, 0, 1, 1), 100)
         return r.stdout.splitlines()
 
     def test_pk_vezme_prvni_mozaiku_s_kresbou(self):
-        self.assertEqual(self.stazene_vrstvy("pk", ["show:12", "show:8"]), ["archiv_spojene_pk show:12"])
-        self.assertEqual(self.stazene_vrstvy("pk", ["show:8"]), ["archiv_spojene_pk show:12", "archiv_spojene_pk show:8"])
+        self.assertEqual(self.stazene_vrstvy("pk", ["show:15", "show:11"]), ["archiv_spojene_pk show:15"])
+        self.assertEqual(self.stazene_vrstvy("pk", ["show:11"]), ["archiv_spojene_pk show:15", "archiv_spojene_pk show:11"])
 
     def test_pk_bez_kresby_uprostred_vezme_vsechny_mozaiky_bez_gpp(self):
-        self.assertEqual(self.stazene_vrstvy("pk", [])[-1], "archiv_spojene_pk show:12,8,4")
+        self.assertEqual(self.stazene_vrstvy("pk", [])[-1], "archiv_spojene_pk show:15,11,7")
 
     def test_gpp_a_ostatni_vrstvy_jednim_dotazem(self):
-        self.assertEqual(self.stazene_vrstvy("gpp", []), ["archiv_spojene_pk show:0"])
+        self.assertEqual(self.stazene_vrstvy("gpp", []), ["archiv_spojene_pk show:3"])
         self.assertEqual(self.stazene_vrstvy("originalni_mapy", []), ["archiv_spojene_originalni_mapy None"])
 
 
@@ -1727,12 +1802,14 @@ def archiv(cesta, params, binary=False):
     print("export", oid)
     return jpeg(0 if oid in CERNY else 128)
 cuzk_archiv.archiv = archiv
-cuzk_archiv.lms("x", nahled=True)
+cuzk_archiv.lms("Horní Lhota 12", nahled=True)
+cuzk_archiv.lms("Horní Lhota 14", nahled=True, polomer=150)
 """], cwd=self.root, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(re.findall(r"export (\d)", p.stdout), ["1", "2", "3", "4"])   # 1952: nejdřív bližší 2, pak 3
+        self.assertEqual(re.findall(r"export (\d)", p.stdout), ["1", "2", "3", "4"] * 2)   # 1952: nejdřív bližší 2, pak 3
         ulozene = sorted(os.listdir(os.path.join(self.root, "pracovni", "lms")))
-        self.assertEqual(ulozene, ["lms_1949_M.1949.R.1.jpg", "lms_1952_M.1952.R.3.jpg", "lms_1966_M.1966.R.4.jpg"])
+        self.assertEqual(ulozene, [f"lms_{s}_{misto}.jpg" for s in ("1949_M.1949.R.1", "1952_M.1952.R.3", "1966_M.1966.R.4")
+                                   for misto in ("horni-lhota-12", "horni-lhota-14_150m")])   # #110: domy se nepřepíšou
         self.assertIn("do PDF ani na web ne", p.stdout)
 
 

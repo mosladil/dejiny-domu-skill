@@ -689,6 +689,8 @@ Databáze míst, kde se točily filmy a seriály, často až na adresu s čísle
   `window` nebo `localStorage` a vyzvedávej po částech (nástroj pro JavaScript má limit asi 45 s). Pomocníkům to napiš do zadání.
 
 ## MZA Brno (jižní Morava, Acta Publica) – `tools/mza.py`, bez prohlížeče
+- **Od 26. 12. 2026 vrací www.mza.cz nástrojům HTTP 403** (i `mza.py`), v prohlížeči hledání jede (ověřeno 1. 1. 2027).
+  Hlásí-li to nástroj, neobcházej to: knihy a sčítání obce najde uživatel v prohlížeči a pošle ti výpis.
 - `mza.py hledat "Obec"` → obec_id | název s německým názvem a okresem (bez diakritiky i podle začátku názvu).
   Stejnojmenných obcí bývá víc (Pohořelice u Brna × u Zlína) – vyber podle okresu.
 - **Sčítání lidu (MZA):** `mza.py scitani "Obec"` → roky, rozsah čísel popisných, fond a odkaz na portál sčítacích
@@ -884,7 +886,9 @@ u venkovského domu okresní vlastivědy, noviny a místopisné slovníky po roc
   Kde je stejný titul, rok a strana veřejně (třeba v MZK nebo VKOL), přečte ji `ocr` sám; přidá i veřejné nálezy, které NK nemá.
 - **Čtecí list:** zbylé neveřejné stránky dá `hledej --ulozit dl14` do `pracovni/dnnt/dl14.html`. Pošli ho uživateli:
   u každé stránky odkaz na ndk.cz, úryvek a políčko, kam vlastními slovy zapíše fakta. Tlačítkem stáhne `dl14_poznamky.tsv`,
-  uloží ho do `pracovni/dnnt/` a ty ho přečteš. Poznámka uživatele je `lit` s citací stránky, ne `doc`. Snímky obrazovky
+  uloží ho do `pracovni/dnnt/` a ty ho přečteš. Hned po zápisu nálezů pusť `dnnt.py precteno`: přečtené stránky z listu
+  odebere (v souboru jinak zůstanou a uživatel by je četl znovu). Poznámka uživatele je `lit` s citací stránky, ne `doc`.
+  Snímky obrazovky
   ani zkopírovaný text z DNNT nechtěj, podmínky kopírování zakazují.
 - **Bez přihlášení** je vyhledávání veřejné i pro DNNT stránky (úryvky, test výskytu slova na stránce). OCR text
   neveřejných stran bez přihlášení vrátí 403. Úryvek z vyhledávání je `lit` (čteno z OCR), ne `doc`, a nemusí být

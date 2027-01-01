@@ -93,6 +93,15 @@ def uroven(dims, red):
     return max(0, len(dims) - 1 - red)
 
 
+def ohlas(host, dlazdic):
+    """Počet dlaždic a čekání na rozpočet webu předem, s radou, jak stáhnout míň."""
+    text, cekani = f"{dlazdic} dlaždic", slusne.odhad_cekani(host, dlazdic)
+    if cekani > 30:
+        text += (f", čekání na rozpočet webu aspoň {math.ceil(cekani / 60)} min. Míň dlaždic: --oblast x0,y0,x1,y1 nebo větší "
+                 "zmenšení. Jinak pusť na pozadí, ať příkaz neskončí na časovém limitu.")
+    return text
+
+
 def main():
     volby = {}   # --rozmer ŠxV (ZAO pozemkové knihy: ImageProperties.xml chybí), --oblast x0,y0,x1,y1 (jen dlaždice výřezu)
     for k in ("--rozmer", "--oblast"):
@@ -123,6 +132,7 @@ def main():
     tx = range(int(x0 * w) // T, min(nx, math.ceil(x1 * w / T)))
     ty = range(int(y0 * h) // T, min(ny, math.ceil(y1 * h / T)))
     slusne.strop_dlazdic(len(tx) * len(ty), base)
+    print(ohlas(urllib.parse.urlsplit(base).hostname, len(tx) * len(ty)), flush=True)
     d = tempfile.mkdtemp(dir=os.path.dirname(os.path.abspath(out)))
     try:   # dočasnou složku uklidit i při výpadku sítě nebo chybě ImageMagicku
         def tile(yx):

@@ -19,7 +19,7 @@ OBEC = dict(
 )
 
 # Časová osa obce: dict(rok="1352", text="…", st="lit", r=[klíče], zdroj="vlastivěda okresu, s. 389")
-# rok jako text („1352“, „22. 7. 1352“, „asi 1600“, „1618–1620“) – web podle prvního čtyřčíslí řadí.
+# rok jako text („1352“, „22. 7. 1352“, „asi 1600“, „1618–1620“) – web řadí podle prvního čtyřčíslí, bez něj podle století.
 OBEC_UDALOSTI = [
 ]
 
@@ -27,7 +27,7 @@ OBEC_UDALOSTI = [
 # dům na místě starého: jiný klíč („lhota-12“) a cp="12", cast="Horní Lhota" (reference/data.md).
 # Pozor na přečíslování: čísla se zaváděla 1770–71, města se pak přečíslovávala (1804–15, kolem sčítání 1869–1910, 1960–80), vsi méně (reference/prameny.md → Čísla domů).
 # dict(
-#   nazev="U Nováků",                   # jméno statku / chalupy (po domácku), může být prázdné
+#   nazev="U Nováků",                   # jedno jméno statku / chalupy (po domácku), může být prázdné; další jména do popis
 #   druh="selský dvůr",                 # selský dvůr / chalupa / domek / mlýn / hospoda / kovárna / škola…
 #   st="doc",
 #   popis="2–4 věty: co to je za dům dnes a čím je zajímavý",

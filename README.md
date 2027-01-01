@@ -5,7 +5,7 @@ AI asistent hledá v archivech dějiny domu a staví z nich web. Tady je popsan�
 Co skill umí, co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/vzoha/dejiny-domu-skill#readme).
 
-**Aktuální verze: 0.22.0+mos.15 (prosinec 2026; fork nad 0.22.0, viz [FORK.md](FORK.md)).** Změny po verzích jsou ve
+**Aktuální verze: 0.23.0+mos.1 (leden 2027; fork nad 0.23.0, viz [FORK.md](FORK.md)).** Změny po verzích jsou ve
 [vydáních](https://github.com/mosladil/dejiny-domu-skill/releases), původ každé změny ve [FORK.md](FORK.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)

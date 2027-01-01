@@ -45,9 +45,13 @@ Nejlepší 2–4 dej na úvod webu (`web.json` → `zajimavosti_na_uvodu`).
 2. Napiš **koncept do chatu** rovnou s poznámkami pod čarou (`[^1]` za tvrzením, `[^1]: …` pod textem), ať se dá
    každá věta ověřit proti prameni. Přesná data, kmotry a svědky dej do poznámek, text drž čtivý
    (`texty.md` → Příběh a fakta). Poznámka = odkaz `[Druh pramene, rok](/zdroj/<klic>/)` a za ním případný komentář
-   (`– příjmení čtené nejistě.`; web kreslí odkaz jako štítek, dlouhý text v něm je nečitelný), u literatury citace se stranou, u
+   (`– příjmení čtené nejistě.`), u literatury citace se stranou, u
    pamětníka kdo a kdy. Obecné tvrzení o kraji nebo době označ v poznámce jako obecné, ne jako doklad pro dům; co
    doklad nemá, napiš jako domněnku. Uložíš ho až po schválení.
+   **Číslo = odkud to víme, podtržený odkaz = věc, o které věta mluví a čtenář si ji může otevřít** (dům, jiný příběh,
+   kresba, fotka, mapa). Doklad dej za větu nebo do poznámky, web z něj udělá číslo. Věc k prohlédnutí odkaž přímo na
+   slově, které ji jmenuje („zachytil na [kresbě](/zdroj/…) malíř“), ne za větou. **Proč:** čtenář jinak nepozná, co
+   je důkaz a co stojí za kliknutí, a stejná věc vypadá na každé stránce jinak.
 3. `data/pribeh.md`:
    ```markdown
    ---

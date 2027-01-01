@@ -10,7 +10,7 @@ import Doplnky from '../../components/Doplnky.astro';
 import Gallery from '../../components/Gallery.astro';
 import { strankyDomu } from '../../lib/lide.js';
 import TextSOdkazy from '../../components/TextSOdkazy.astro';
-import { docs, houses, records, dateKey, village, houseAddress, houseFullTitle, statusClass, config, mainHouse, textBezOdkazu, href } from '../../lib/data.js';
+import { docs, houses, records, podleData, village, houseAddress, houseFullTitle, statusClass, config, mainHouse, textBezOdkazu, href } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return Object.keys(houses).map((slug) => ({ params: { slug } }));
@@ -18,7 +18,7 @@ export function getStaticPaths() {
 const h = houses[Astro.params.slug];
 const fotky = docs.filter((d) => d.houses.includes(h.slug));
 const [jmena, statistiky] = strankyDomu(h.key);
-const recs = h.records.filter((r) => records[r]).sort((a, b) => dateKey(records[a].date) - dateKey(records[b].date));
+const recs = h.records.filter((r) => records[r]).sort((a, b) => podleData(records[a], records[b]));
 ---
 <Base title={houseFullTitle(h)} description={textBezOdkazu(h.desc)}>
   <p class="crumbs"><a href="/domy/">Domy</a> · <span>{h.part || village.name}</span></p>

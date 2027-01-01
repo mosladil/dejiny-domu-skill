@@ -75,19 +75,6 @@ class SablonaOdkazyVTextu(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         return json.loads(p.stdout)
 
-    def test_stoleti_bez_roku_se_radi_do_sve_doby(self):
-        data = {"16. století": 15010000, "konec 13. stol.": 12900000, "2. polovina 19. století": 18510000,
-                "první polovina 18. stol.": 17010000, "polovina 16. stol.": 15500000, "13.–14. století": 12010000,
-                "1797": 17970000, "12. 5. 1811": 18110512, "3/1867": 18670300, "neznámo": 99990000}
-        kod = ("import { dateKey } from './data.mjs';\n"
-               f"process.stdout.write(JSON.stringify({json.dumps(list(data))}.map(dateKey)));")
-        with open(os.path.join(self.tmp, "razeni.mjs"), "w", encoding="utf-8") as f:
-            f.write(kod)
-        p = subprocess.run(["node", os.path.join(self.tmp, "razeni.mjs")], capture_output=True, text=True,
-                           encoding="utf-8", timeout=60)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(json.loads(p.stdout), list(data.values()))
-
     def test_odkaz_na_stranku_webu_a_ven(self):
         (kusy, prosty), = self.kusy(["1899 vyhořela [kaple](/zajimavosti/#kaple), viz [Wiki](https://example.org/k)."])
         self.assertEqual(kusy, [{"text": "1899 vyhořela "}, {"text": "kaple", "href": "/zajimavosti/#kaple", "ven": False},

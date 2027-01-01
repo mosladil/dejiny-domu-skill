@@ -21,6 +21,10 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
         _s.reconfigure(encoding="utf-8", errors="replace")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I nepřidá složku skriptu sama
 import slusne; slusne.instaluj()   # společný limit rychlosti (slusne.py)
+try:
+    from PIL import Image, UnidentifiedImageError
+except ImportError:   # příkaz listy ji nepotřebuje
+    Image = None
 
 WEB = "https://geolab.cz"
 DILA = {"1vm-ce": "I. vojenské mapování, Čechy", "1vm-mo": "I. vojenské mapování, Morava", "1vm-sl": "I. vojenské mapování, Slezsko",
@@ -89,7 +93,6 @@ def export(dilo, base, listy, a):
     """a = <list> <výstup.jpg> [x0,y0,x1,y1] [--redukce N]; celý list bez výřezu je náhled."""
     if len(a) < 2 or a[0] not in listy:
         sys.exit(f"export: neznámý list {a[0] if a else ''} (geolab.py listy {dilo})")
-    from PIL import Image, UnidentifiedImageError
     list_, vystup, zbytek = a[0], a[1], a[2:]
     ramec = next((x for x in zbytek if re.fullmatch(r"[\d.]+,[\d.]+,[\d.]+,[\d.]+", x)), "0,0,1,1")
     if "--redukce" in zbytek:
@@ -125,6 +128,8 @@ def main(a):
     if len(a) < 2 or a[0] not in ("listy", "klad", "export") or a[1] not in DILA:
         sys.exit(__doc__)
     prikaz, dilo = a[0], a[1]
+    if prikaz != "listy" and not Image:   # dřív než dotaz na server
+        sys.exit(slusne.RADA_PILLOW)
     base, klad, listy = nacti_dilo(stahni(f"{WEB}/stare-mapy/{dilo}").decode("utf-8", "replace"))
     if prikaz == "listy":
         for k, (w, h, _, _) in listy.items():
@@ -133,7 +138,6 @@ def main(a):
     elif prikaz == "klad":
         if not klad or len(a) < 3:
             sys.exit("klad: chybí výstupní soubor (nebo dílo klad nemá)")
-        from PIL import Image
         Image.open(io.BytesIO(stahni(WEB + klad))).convert("RGB").save(a[2], quality=90)
         print(a[2])
     else:

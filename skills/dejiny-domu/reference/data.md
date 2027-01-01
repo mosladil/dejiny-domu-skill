@@ -7,6 +7,10 @@ Co `zapis.py` neumí (soubor, který nezná, třeba `podminky_projekt.json`; sma
 a markdown uprav nástrojem pro úpravu souborů, vždy jen dotčené místo. Proč: přepsání celého souboru smaže, co mezitím
 zapsala jiná session nebo uživatel, a může rozbít formát.
 
+**Po opravě** jména, čísla nebo roku vyhledej starou hodnotu v celém `data/` (i v textech a `STAV.md`) a oprav ji. Zopakuj
+hledání, která na ní stála, hlavně ta bez výsledku, a projdi čtení s „(?)“, jestli nejde o totéž jméno. Do deníku přidej
+řádek „opravuje ř. N“, starý nemaž. Proč: stará hodnota jinak přežije a čerpá se z ní dál.
+
 ## Stavy doložení (`st`)
 | stav | význam |
 |---|---|
@@ -21,6 +25,9 @@ zapsala jiná session nebo uživatel, a může rozbít formát.
 - `dum="nejiste"` – zápis se k domu váže jen odhadem (sedí jméno a doba, ne číslo domu); vždy s `note` proč.
 
 `doc` tedy znamená „čteno ze snímku“, ne „pravda“: písař se mohl splést a údaj může mít výhradu.
+**Čtení a výklad zvlášť:** v překladu, poznámkách i deníku odděl, co v prameni stojí, od výkladu („čteno: Jan ze
+Lniště; výklad: asi bratr držitele“). Příbuzenství, totožnost osoby a komu patří přípisek jsou výklad, pokud je zápis
+neříká. Proč: neoznačená domněnka se po čase čte jako doklad.
 **Rodinný dokument** (kupní smlouva, stavební povolení, fotka s datem) naskenuj do `dokumenty/`, zapiš jako zápis
 druhu `J` se svazkem `{"archiv": "u rodiny Novákových", "svazek": "Kupní smlouva 1923", "soukrome": true}`
 (`soukrome` = žádný portál, kontrola nechce odkaz). Údaj z něj je `doc` s `r` – ne `fam`.
@@ -59,7 +66,10 @@ ISSUES = [("Kdy dům dostal číslo 12?", "Otevřené: v matrice 1786 je Novák 
     `"12-stary"` s `cp="12"`, oba s obdobím v `cisla`. Stejné číslo ještě neznamená stejný dům a nové číslo nový dům
     – co je stejná stavba, rozhodni podle pramenů a napiš do `note`.
 - Kontrola upozorní na dva domy se stejným `cp` a `cast`, kterým chybí období v `cisla`.
-- `rok` / `od` / `do` jako text: „1352“, „22. 7. 1352“, „asi 1600“, „před 1654“. Web řadí podle prvního čtyřčíslí.
+- `nazev`: jedno krátké jméno („U Nováků“, „Stará hospoda“), nebo prázdné. Přezdívky po hospodářích, německá a starší
+  jména s obdobím patří do `popis`. Proč: `nazev` jde do nadpisu, seznamu domů i na mapu.
+- `rok` / `od` / `do` jako text: „1352“, „22. 7. 1352“, „asi 1600“, „před 1654“. Web řadí podle prvního čtyřčíslí,
+  bez něj přibližně podle století („konec 18. století“, „50. léta 20. století“); „80. léta“ bez století skončí na konci.
 - `udalosti`: stavba, požár, přestavba, dělení gruntu, prodej, sčítání (shrnutí domácnosti), válka, elektrifikace…
 - `drzitele`: jeden řádek = jeden držitel (u manželů „Jan a Marie Novákovi“), `jak` = koupě / dědictví / přiženění / dražba / přídělem.
   `rod` (nepovinné) = společné jméno rodiny, která dům držela přes víc držitelů, i po dceři (`"Novákovi a potomci"`): na webu
@@ -108,7 +118,13 @@ Obě adresy podle pravidla v oddílu „Adresy odkazů“.
 
 ## `prepisy.json`, `zvyrazneni.json`
 `{"<klic>": {"orig": "[Číslo domu] 30\n[Jméno] …", "cs": "Překlad celou větou…"}}`,
-`orig` po sloupcích s `[Názvem sloupce]`, nejisté „(?)“, nečitelné „[…]“. U gruntovních knih vysvětli staré pojmy
+`orig` po sloupcích s `[Názvem sloupce]`, nejisté „(?)“, nečitelné „[…]“.
+**Nečitelné nedoplňuj** obvyklou formulací ani tím, co víš odjinud. „(?)“, „[…]“ a obě možnosti čtení přenes i do `cs`,
+deníku, `domy.py` a textů; závěr, který na nich stojí, je nejvýš `prob`. Ověření platí jen pro údaje, které se znovu
+četly, ne pro celý zápis. Proč: bez značky bere další práce domněnku jako přečtenou.
+U smluv a předání hlavního domu je `orig` celý zápis i s okraji. Co jinde vynecháš, popiš („[vynecháno: roboty
+a dávky]“), „[…]“ je jen nečitelné. Proč: co je důležité, se ukáže až později a z teček nejde poznat, co chybí.
+U gruntovních knih vysvětli staré pojmy
 (kopa, vejrunk, výminek, závdavek) v `cs`. Rámečky zapisuje `ramecek.py`. Přepis s údaji, které na web nesmí
 (jména vězňů, nemoci), drž celý v `pracovni/`, do `prepisy.json` jen verzi pro web: vše odtud jde do exportu.
 
@@ -151,7 +167,7 @@ Obě adresy podle pravidla v oddílu „Adresy odkazů“.
   stejné řady, a i tam výsledek ověř na kontrolním obrázku. Proč: mapy s různým měřítkem a výřezem nejde
   porovnat ani vedle sebe, ani přes sebe, a změna domu v čase se na nich ztratí.
 - `zdroj` povinně (autorská práva). Je vidět na webu – žádné TODO ani pracovní poznámky; ty patří do `poznamka`
-  (na web nejde). `rok` musí obsahovat čtyřčíslí („1827“, „asi 1840“), jinak se mapa řadí na konec.
+  (na web nejde). `rok` piš s čtyřčíslím („1827“, „asi 1840“), jinak se mapa řadí jen odhadem nebo na konec.
 
 ## `mista.json` – další body na mapě
 ```json

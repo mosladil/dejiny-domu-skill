@@ -1,5 +1,6 @@
 """Testy geolab.py (staré mapy Geolab UJEP): seznam listů ze stránky díla a dlaždice Zoomify výřezu. Bez internetu."""
 import os, sys, unittest
+from unittest import mock
 
 TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "dejiny-domu", "tools")
 sys.path.insert(0, TOOLS)
@@ -38,6 +39,14 @@ class GeolabTest(unittest.TestCase):
         self.assertEqual(velikost, (1595, 830))   # stejně jako ruční stažení Hlíny 9. 11.
         self.assertTrue(all(c.startswith("TileGroup") for c, _, _ in seznam))
 
+
+    def test_bez_pillow_skonci_pred_dotazem_s_radou(self):   # #127
+        with mock.patch.object(geolab, "Image", None), mock.patch.object(geolab, "stahni") as stahni:
+            for prikaz in (["klad", "2vm-mo", "x.jpg"], ["export", "2vm-mo", "O_10_I", "x.jpg"]):
+                with self.assertRaises(SystemExit) as e:
+                    geolab.main(prikaz)
+                self.assertIn("--user", str(e.exception))
+            stahni.assert_not_called()
 
     def test_citace(self):
         self.assertIn("Kriegsarchiv", geolab.citace("2vm-mo", "O_10_I"))

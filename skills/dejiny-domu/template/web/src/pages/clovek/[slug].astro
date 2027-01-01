@@ -5,7 +5,7 @@ import Osoba from '../../components/Osoba.astro';
 import Record from '../../components/Record.astro';
 import Vyhrady from '../../components/Vyhrady.astro';
 import TextSOdkazy from '../../components/TextSOdkazy.astro';
-import { people, houses, houseList, records, dateKey, statusClass, houseTitle, href, textBezOdkazu } from '../../lib/data.js';
+import { people, houses, houseList, records, podleData, statusClass, houseTitle, href, textBezOdkazu } from '../../lib/data.js';
 
 export function getStaticPaths() {
   return Object.entries(people).map(([id, o]) => ({ params: { slug: o.slug }, props: { id } }));
@@ -28,7 +28,7 @@ const rodina = [
   ['Rodiče', o.rodice], ['Sourozenci', o.sourozenci], [zena ? 'Otec dětí' : 'Matka dětí', o.druzi_rodice], ['Děti', o.deti],
 ].filter(([, l]) => l.length);
 // zápisy člověka i jeho karet
-const zapisy = [...new Set([...o.r, ...karty.flatMap((k) => k.p.records)])].filter((r) => records[r]).sort((a, b) => dateKey(records[a].date) - dateKey(records[b].date));
+const zapisy = [...new Set([...o.r, ...karty.flatMap((k) => k.p.records)])].filter((r) => records[r]).sort((a, b) => podleData(records[a], records[b]));
 const roky = karty.length === 1 && karty[0].p.years ? karty[0].p.years : o.let;
 const rokDomu = (h) => h.rok?.lide.find((l) => l.id === id)?.od;
 ---

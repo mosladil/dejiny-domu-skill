@@ -34,6 +34,9 @@ domů a přečíslování), čtení matrik, lhůty v ČR a slovníček: `matriky
   v čase), Helységnévtár 1877/1913 (Uhry), místopisný slovník GenTeam (Předlitavsko s farní příslušností).
   Farní příslušnost ber podle roku události.
 - **Legitimace na okraji** („legitimiert durch nachfolgende Ehe am …“) určí otce – poznámka může být i v jiné knize.
+- **Dopsaná část zápisu** (jiná ruka nebo inkoust, i přímo ve sloupci) má vlastní dobu vzniku a nedokládá stav v roce
+  zápisu: otce nebo opravu mohl jiný farář doplnit o desítky let později. V přepisu ji označ „[jinou rukou, později: …]“,
+  dobu odhadni z data, podpisu nebo jiných zápisů téže ruky.
 - **Domovské právo (Heimatrecht)** z policejní přihlášky, kmenového listu nebo domovského listu → domovská obec.
   **Domovská obec ≠ místo narození ≠ dům**, kde člověk bydlel.
 
@@ -47,7 +50,10 @@ domů a přečíslování), čtení matrik, lhůty v ČR a slovníček: `matriky
 - **Bratranci stejného jména v jedné vsi:** dům sám nestačí (bydleli vedle sebe i v jednom domě) – žádej rodiče
   **a** manželku.
 - **Vdova znovu vdaná** vystupuje pod dvěma příjmeními po mužích – spojuj podle rodného příjmení a jména otce.
-- **Rozpor mezi prameny:** originál má přednost před opisem; váž, kdo údaj oznámil a jak dlouho po události (věk
+- **Rozpor mezi prameny:** odporují-li si údaje z rukopisu (i součet, který nevychází, nebo odkaz, který nevede
+  k zápisu), **nejdřív znovu přečti celé zápisy** bez pohledu na starý přepis, do té doby je údaj `prob`. Proč: chyba
+  bývá spíš v našem čtení než u písaře a kdo ví, co hledá, najde i to, co v zápisu není. Trvá-li rozpor, má originál
+  přednost před opisem (originál, ne naše čtení originálu); váž, kdo údaj oznámil a jak dlouho po události (věk
   v úmrtním zápisu, který hlásil soused, je slabší než křestní zápis). Druhopis a originál nejsou dva nezávislé
   prameny, stejně jako adresáře opisující tentýž zdroj.
 - Před zápisem „tentýž dům / tatáž osoba“ vyjmenuj **ostatní kandidáty** (stejné čp. v jiné vsi, jmenovce ve
@@ -67,8 +73,8 @@ domů a přečíslování), čtení matrik, lhůty v ČR a slovníček: `matriky
   jiné vsi. Piš „při čtení nenalezen“ s rozsahem, ne „není“ nebo „nenarodil se“, a závěr z toho je nejvýš `prob`.
   Když mu odporuje jiný pramen (gruntovní kniha, sňatek, věk), **nejdřív znovu přečti** pravděpodobné roky, i v oddílech
   okolních vsí a bez ohledu na dřívější poznámky, teprve pak rozpor vysvětluj. Přesné datum z indexu, Mapy matrik nebo
-  cizího rodokmenu zúží hledání na pár stran. Po nálezu oprav závěry, které na tom stály, a do deníku přidej nový
-  řádek, starý nemaž. Proč: další práce bere „není“ jako fakt a hledá složitá vysvětlení pro chybu ve čtení.
+  cizího rodokmenu zúží hledání na pár stran. Po nálezu oprav závěry, které na tom stály (`data.md` → Po
+  opravě). Proč: další práce bere „není“ jako fakt a hledá složitá vysvětlení pro chybu ve čtení.
 - **Přestěhování považované za přečíslování** (nebo naopak) – stejná rodina pod jiným čp. je jen vodítko.
 - **Dva muži stejného jména slití v jednoho** – poznáš podle dětí „téhož“ páru narozených 10 měsíců po sobě.
 - **Držitel ≠ obyvatel ≠ majitel podle dnešního katastru.** Ve statku mohl hospodařit nájemce, ve městském domě bydlí

@@ -242,6 +242,9 @@ majetek zkonfiskovaly a stát ho přidělil novým obyvatelům. Úřady se děli
    Obec, která v mapě chybí, neznamená, že kniha není.
 3. Zápis o gruntu: „grunt N. N. … prodán … za … kop / zlatých“, splátky (vejrunky, německy „Wehrung/Wöhrung“ – v kurentu se plete s „Wohnung“ i „Waisen“, rozhoduje „-ehr-/-öhr-“), výměnek pro rodiče, podíly
    sourozenců. Postupně ho čti od posledního držitele zpátky. U každé změny držitele vznikne řádek v `drzitele`.
+   **Co se převádí**, ber z textu (jméno nebo číslo gruntu, výměra, návaznost na předchozí převod), ne z čísla domu
+   v nadpisu. Proč: to může být jen bydliště kupce nebo dědice a hospodář mohl mít gruntů víc. **Částky sečti** (díly proti
+   celku, 1 kopa = 60 grošů). Když nesedí, přečti znovu všechny a pak hledej odečtený dluh, dobytek nebo výměnek.
 4. **Vrchnostenský dům** (myslivna, fara, dvůr, mlýn, hospoda, zámek) v poddanské gruntovní knize často není (kniha
    začne až čp. 2) a v tereziánském katastru chybí v rustikálu. Hledej ho pod vrchností: dominikál, fase vrchnosti
    a farářů, josefinský katastr „Der Obrigkeit“ (bez čísla domu), urbáře, účty velkostatku. Chybějící dům v poddanské
@@ -295,7 +298,7 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   (myslivna, kostel) i novostavby (Lniště 74, 75 na zahradě z roku 1827); šrafy přes budovu, která byla
   na otisku žlutá, = nejspíš dřevěná stavba nahrazená zděnou. **Rozhoduje jen srovnání se stejným výřezem císařského
   otisku** (`export stable <id> … x0,y0,x1,y1`): co je na otisku, stálo při mapování; co tam není, nepiš „dům tu stál
-  už v roce [mapování]“, ale „budova je do mapy dokreslená při opravě v roce [reambulace]“.
+  už v roce [mapování]“, ale „budova je do mapy dokreslená později“; rok jen podle data na listu, ne podle reambulace.
   **Kultury a značky** (louka, pastvina, zahrada, les, kaple, kříž, hřbitov, mlýn…): legenda `legenda-katastru.md`
   s obrázkem; barvu porovnej s obrázkem, neurčuj ji podle paměti.
 - **Císařský otisk** (cio, barevný, 1824–43) = podoba vsi při mapování. Budovy nespalné růžově, spalné žlutě,
@@ -325,7 +328,9 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   kolem domu s odstupem v metrech, podle jejich čísel dům na mapě najdeš. `mapa pk` navíc vypíše a zakreslí dnešní
   adresní body RÚIAN (`…_adresy.jpg`): na které staré stavební parcele dnešní čp. stojí. **Dům na staré mapě takhle
   vždy ztotožni, než napíšeš, kde stojí** – ne podle čísla parcely nalezeného na skice nebo otisku (stejné číslo může
-  mít pozemková parcela jinde ve vsi). Čísla stavebních parcel se často drží od stabilního katastru dodnes. Spojené
+  mít pozemková parcela jinde ve vsi). Číslo parcely přiřaď podle tvaru a čísel aspoň dvou sousedů, a to i znovu při
+  čtení ve vyšším rozlišení: chybné přiřazení samo neopraví, jen zpřesní.
+  Čísla stavebních parcel se často drží od stabilního katastru dodnes. Spojené
   vrstvy `originalni_mapy` a `cisarske_otisky` malé obce ani města (Olomouc) často nepokrývají: bílý obrázek nástroj
   neuloží, vypíše listy a postup `rastry` → `prehled` → `export`.
   Dům na mapě pro čtenáře označ elipsou, a to na všech mapách stejně: `elipsa.py <čistá mapa.jpg> <klíč> cx,cy,a,b,úhel`

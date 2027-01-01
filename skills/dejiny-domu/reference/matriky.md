@@ -99,6 +99,9 @@ do archivu kniha půjde až 2035. Dotaz na úřad zapiš do `archivni_dotazy.md`
 | *legitimus / ehelich*, *illegitimus / unehelich* | manželský, nemanželský |
 | *viduus, vidua / Witwer, Witwe* | vdovec, vdova |
 | *filius, filia / Sohn, Tochter* | syn, dcera |
+| *uxor / Eheweib, Weib*, *relicta* | manželka, pozůstalá (vdova) |
+| *levans, Lev.* | kmotr, který drží dítě při křtu |
+| *†*, *p. m.* u jména | zemřelý (křížek mohl být dopsán později) |
 | *patrini / Pathen*, *testes / Zeugen*, *obstetrix / Hebamme* | kmotři, svědci, porodní bába |
 | *agricola, rusticus / Bauer* | sedlák, rolník |
 | *Häusler*, *casarius* | domkář |
@@ -128,9 +131,13 @@ jednoznačně určuje. Údaj z cizího stromu na internetu (MyHeritage, Geni) je
 - Písař spletl jméno dědečka (Josef místo Václava) – rozhodne více zápisů téže rodiny.
 - Dítě zapsané pod jiným křestním jménem, než jakým ho volala rodina (Františka → v rodině Anna).
 - Sňatek pár měsíců před porodem nebo po něm – není chyba, jen „svatba na poslední chvíli“; zajímavost pro web.
-- Nemanželské dítě nese příjmení matky; otec chybí nebo je dopsán později (legitimace na okraji).
+- Nemanželské dítě nese příjmení matky; otec chybí nebo je dopsán později (legitimace na okraji i přímo
+  ve sloupci, `metodika.md` → Dopsaná část zápisu).
 - Stejné jméno ve dvou domech nebo dvou generacích (otec a syn, bratranci) – rozliš je podle věku, manželky a domu,
   než je spojíš v jednu osobu.
+- **Komu patří *filia*, *uxor*, *vidua*.** Řadu kmotrů a svědků čti celou, i přes konce řádků. Ke vztahovému slovu patří
+  jméno ve 2. pádě, zpravidla hned za ním (*filia Wenceslai*), může ale stát i před ním a *ejus / ejusdem* ukazuje na
+  předchozí osobu. Proč: špatné přiřazení vyrobí příbuzného, který nikdy nežil.
 - Index nenašel ≠ zápis neexistuje. Zapiš, co přesně jsi prošel.
 - Pomocníci (subagenti) a OCR/AI čtou historické písmo chybně – vždy ověř sám.
 - **Nenačtený snímek není „nenalezeno“.** Když konverzace narazí na limit obrázků, snímky se tiše zahodí („media removed“)
@@ -151,11 +158,13 @@ jednoznačně určuje. Údaj z cizího stromu na internetu (MyHeritage, Geni) je
   font“; totéž `montage` s popisky) – pořadí výřezů raději vypiš zvlášť.
 - Ověření čtení: `python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over [v]` (zlomky 0–1, ne pixely) – zápis rozdělený na dvě poloviny
   zmenšené na 1900 px (dvoustrana je jinak nečitelná).
+- Knihovnu Pillow potřebují `geolab.py`, `elipsa.py` a pro rozpoznání prázdných map `cuzk_archiv.py`: `python3 -m pip
+  install pillow`, bez `--user` (nástroje běží s `-I` a balíčky uživatele nevidí), na Linuxu balíček `python3-pil`.
 - Výřez pro web (`vyrez.py`) dělej jen na **čtený zápis** (případně s hlavičkou sloupců), ne na celou dvoustranu –
   na webu by byl nečitelně malý. Celá stránka je v `zdroje/` a na portálu přes odkaz.
 
 ## Technické pasti (Windows) – napiš je i pomocníkům do zadání
-(Nahrazují první dva body macOS sekce; body o `overit.py` a výřezu platí i tady.)
+(Nahrazují první dva body macOS sekce; body o `overit.py`, výřezu a Pillow platí i tady.)
 - Python: `python -I -X utf8 tools/<nástroj>.py` (ne `python3` – bývá to nefunkční alias z Microsoft Store). Bez `-X utf8`
   je výstup do roury v cp1250: čeština se rozbije a skripty spadnou na „≈“ a „→“ (nástroje skillu si výstup přepnou
   do UTF-8 samy, vlastní jednorázové skripty ne – `-X utf8` proto používej vždy). Totéž platí při

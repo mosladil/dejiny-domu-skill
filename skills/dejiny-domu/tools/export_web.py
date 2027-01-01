@@ -15,7 +15,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 from platnost import bez_brany, chyba_adresy_menu, chyba_odkazu, chyba_odpovedi, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, neverejne_fotky, otevreny_web, pristup_nerozhodnuty, rozmery_obrazku, norm_answer, proc_neprolinat, skupiny_map, slugify, vyhrady  # noqa: E402
-from platnost import DATUM, nacti_domy, nacti_json  # noqa: E402
+from platnost import DATUM, nacti_domy, nacti_json, odhad_roku  # noqa: E402
 ROOT = os.path.dirname(TOOLS)
 if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze složky skillu: data projektu tam nejsou, zápis by šel do skillu
     sys.exit(f"{os.path.basename(__file__)}: {ROOT} není složka projektu (chybí data/STAV.md). "
@@ -117,33 +117,57 @@ def strip_comments(md):
 
 
 ODKAZ_NA_PRAMEN = re.compile(r"(?<!!)\[([^\]\n]+)\]\(((?:https?://|/zdroj/)[^)\s]+)\)")
+K_PROHLEDNUTI = re.compile(r"kresb|fotk|fotograf|\bmap[aěouy]|sníme?k|skic", re.I)
 
 
-def prameny_do_poznamek(md):
-    """Odkaz na pramen (/zdroj/… nebo cizí web) za větou → číslo poznámky; prameny web sbalí na konec stránky.
+def prameny_do_poznamek(md, zapisy=None):
+    """Odkaz na pramen (/zdroj/… nebo cizí web) v textu → číslo poznámky; prameny web sbalí na konec stránky.
 
-    Jen odkaz za koncem věty nebo za jiným pramenem („… sousedů. [Zpravodaj](…)“, oddělovač „ · “ zmizí).
-    Odkaz uprostřed věty („podle [zápisu](…) z roku“) je součást textu a zůstane. Řádky poznámek ([^x]: …)
-    a nadpisy se nemění. **Proč:** zdroje stejně všude (příběhy, zajímavosti), text bez kartiček uprostřed řádku.
+    Číslo = odkud to víme, podtržený odkaz = věc, o které věta mluví a čtenář si ji může otevřít. Číslem se stane
+    odkaz za větou, odkaz sám v závorce („([zápis](…))“) a odkaz na zápis uprostřed věty („[vyhořela](/zdroj/…)“, slova
+    zůstanou). Odkazem uvnitř věty zůstane kresba, fotka nebo mapa („na [kresbě](/zdroj/…)“) a cizí web. Řádky
+    poznámek ([^x]: …) a nadpisy se nemění. V seznamu pramenů je název zápisu, `zapisy` = zápisy ze zaznamy.json.
+    **Proč:** doklad a věc k prohlédnutí musí čtenář poznat na pohled a na všech stránkách stejně.
     """
+    podle_klice = {z["klic"]: z for z in zapisy or []}
     fm = re.match(r"---\n.*?\n---\n", md, re.S)
     hlava, telo = (fm.group(0), md[fm.end():]) if fm else ("", md)
     poznamky = []
+
+    def zapis_odkazu(url):
+        return podle_klice.get(url.split("/")[2], {}) if url.startswith("/zdroj/") else {}
+
+    def poznamka(text, url):
+        nazev = zapis_odkazu(url).get("nazev") or text[:1].upper() + text[1:]
+        nazev = nazev.replace("[", "\\[").replace("]", "\\]")
+        poznamky.append(f"[^pramen-{len(poznamky) + 1}]: [{nazev}]({url})")
+        return f"[^pramen-{len(poznamky)}]"
+
+    def k_prohlednuti(text, url):
+        zapis = zapis_odkazu(url)
+        return zapis.get("druh") == "M" or bool(K_PROHLEDNUTI.search(f"{text} {zapis.get('nazev', '')}"))
 
     def radek(line):
         if re.match(r"\s*(#|\[\^|\|)", line):
             return line
         hotovo, pos = "", 0
         for m in ODKAZ_NA_PRAMEN.finditer(line):
-            pred = (hotovo + line[pos:m.start()]).rstrip(" ·")
-            if not re.search(r"[.!?“”\")\]:]$", pred):   # uprostřed věty nebo na začátku řádku: zůstane odkazem
+            text, url = m.groups()
+            pred, konec = hotovo + line[pos:m.start()], m.end()
+            if pred.endswith("(") and line[konec:konec + 1] == ")":
+                pred, konec = pred[:-1].rstrip(), konec + 1
+            # za větou nebo za jiným pramenem; malé písmeno za odkazem = odkaz svou větu teprve začíná
+            # a čárka nebo tečka za ním = slova patří do věty; číslo předchozího pramene konec věty není
+            elif (re.search(r"[.!?“”\")\]:]$", re.sub(r"(\[\^pramen-\d+\])+$", "", pred.rstrip(" ·")))
+                  and not line[konec:konec + 2].islower() and line[konec:konec + 1] not in tuple(".,;:")):
+                hotovo, pos = pred.rstrip(" ·") + poznamka(text, url), konec
                 continue
-            # Odkaz je součást věty, když za ním věta pokračuje („[Zemřel](…) v roce 1804“) nebo stojí hned za odkazem,
-            # který v textu zůstal („[narodila](…) [Marie](…), dcera“). Poznámka by jeho slova z textu smazala.
-            if re.match(r"\s+[a-záčďéěíňóřšťúůýž]|[.,;:]", line[m.end():]) or re.search(r"\]\([^)\s]+\)$", pred):
+            elif url.startswith("/zdroj/") and pred.strip() and not k_prohlednuti(text, url):
+                pred += text
+            else:
                 continue
-            poznamky.append(f"[^pramen-{len(poznamky) + 1}]: [{m.group(1)}]({m.group(2)})")
-            hotovo, pos = pred + f"[^pramen-{len(poznamky)}]", m.end()
+            znamenko = re.match(r"[.,;:]?", line[konec:]).group(0)   # číslo až za tečku nebo čárku
+            hotovo, pos = pred + znamenko + poznamka(text, url), konec + len(znamenko)
         return hotovo + line[pos:]
 
     telo = "\n".join(radek(l) for l in telo.split("\n"))
@@ -178,25 +202,13 @@ def odkazy_na_rok(md, slug, rok):
     return "".join(casti)
 
 
-def rok_stoleti(text):
-    """Rok pro řazení z údaje ve stoletích: „16. století“ → 1501, „polovina 16. stol.“ → 1550, „13.–14. století“ → 1201.
-    0 = století v textu není."""
-    m = re.search(r"(?<!\d)(\d{1,2})\.(?:\s*(?:[–-]|až|a)\s*\d{1,2}\.)?\s*stol", text.lower())
-    if not m:
-        return 0
-    pred = text.lower()[:m.start()]
-    posun = (90 if re.search(r"kon(ec|ce|cem)|závěr", pred) else 51 if re.search(r"(2\.|druh\w+) pol", pred)
-             else 1 if re.search(r"(1\.|prvn\w+) pol", pred) else 50 if re.search(r"polovin|střed", pred) else 1)
-    return (int(m.group(1)) - 1) * 100 + posun
-
-
 def year_key(text):
-    """Řadicí klíč z „1351“, „22. 7. 1351“, „asi 1600“, „1786–1820“ (první čtyřčíslí, pak den a měsíc).
-    Bez čtyřčíslí ze století („16. století“, „konec 13. stol.“), jinak až za všechny roky."""
+    """Řadicí klíč z „1351“, „22. 7. 1351“, „asi 1600“, „1786–1820“ (první čtyřčíslí, pak den a měsíc);
+    bez letopočtu přibližně podle století, neznámé datum na konec."""
     t = str(text or "")
     m = re.search(r"\d{4}", t)
     if not m:
-        return rok_stoleti(t) * 10000 or 99999999
+        return (odhad_roku(t) or 9999) * 10000
     parts = re.findall(r"\d+", t[:m.start()])
     d, mo = (parts + [0, 0])[:2] if len(parts) >= 2 else (0, (parts or [0])[0])
     return int(m.group(0)) * 10000 + int(mo) * 100 + int(d)
@@ -226,6 +238,16 @@ def draw_boxes(src, dst, boxes, small):
         cmd += ["-draw", f"rectangle {x0 * W:.0f},{y0 * H:.0f},{x1 * W:.0f},{y1 * H:.0f}"]
     subprocess.run(cmd + ["-quality", "90", dst], check=True)
     return True
+
+
+def nacti_nakreslene(cesta):
+    """Rámečky nakreslené minulým exportem; chybějící nebo poškozený soubor = {} (obrázky se udělají znovu)."""
+    try:
+        with open(cesta, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def _klonuj(src, dst):
@@ -460,6 +482,7 @@ def main():
         r["kindName"] = KINDS.get(r["kind"], r["kind"])
         r["houses"] = list(dict.fromkeys(refs.get(key, [])))
         r["village"] = key in village_refs
+        r["sort"] = year_key(r["date"])   # pořadí zápisů na webu
         records.append(r)
 
     maps = [dict(img=m["img"], year=str(m.get("rok", "")), title=m.get("nazev", ""), source=m.get("zdroj", ""),
@@ -479,10 +502,9 @@ def main():
                    link=e.get("odkaz", ""), linkText=e.get("odkaz_text", ""), approx=bool(e.get("priblizne")))
               for n, e in jload("mista.json", {}).items() if e.get("lat") is not None]
 
-    # nejstarší rok na úvod webu: století se do něj nepočítá, 1501 ze „16. století“ je jen pro řazení
-    roky = [e["year"] for e in village_events] + [e["year"] for h in houses.values() for e in h["events"]] + \
-           [owner_year(o) for h in houses.values() for o in h["owners"]]
-    years = [year_key(r) // 10000 for r in roky if re.search(r"\d{4}", str(r or ""))]
+    dates = [e["year"] for e in village_events] + [e["year"] for h in houses.values() for e in h["events"]] + \
+            [owner_year(o) for h in houses.values() for o in h["owners"]]
+    years = [int(m[0]) for t in dates if (m := re.search(r"\d{4}", t))]   # jen letopočty, odhad ze století ne
     stats = dict(houses=len(houses), records=len(records), maps=len(maps),
                  people=sum(len(h["people"]) for h in houses.values()),
                  owners=sum(1 for h in houses.values() for o in h["owners"] if o["st"] != "unk"), oldest=min(years) if years else None)
@@ -530,13 +552,14 @@ def main():
     vyroci.pridej(site, DATA)
     write(os.path.join(WEB, "src", "data", "site.json"), json.dumps(site, ensure_ascii=False, indent=1))
     gen_dir = os.path.join(WEB, "src", "generated")
+    zapisy = jload("zaznamy.json", [])
     for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md")):
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
         text = strip_comments(re.sub(r"^# .*\n", "", text, count=1))
-        write(os.path.join(gen_dir, dst), prameny_do_poznamek(group_buttons(text)) if src == "zajimavosti.md" else text)
+        write(os.path.join(gen_dir, dst), prameny_do_poznamek(group_buttons(text), zapisy) if src == "zajimavosti.md" else text)
     story = os.path.join(DATA, "pribeh.md")
-    write(os.path.join(gen_dir, "pribeh.md"), prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read())) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+    write(os.path.join(gen_dir, "pribeh.md"), prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read()), zapisy) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
     stories_dir = os.path.join(gen_dir, "pribehy")
     os.makedirs(stories_dir, exist_ok=True)
     for old in os.listdir(stories_dir):
@@ -544,7 +567,8 @@ def main():
             os.remove(os.path.join(stories_dir, old))
     for st in extra_stories:
         rok = houses.get(st["dum"], {}).get("rok")
-        write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(odkazy_na_rok(st["text"], st["dum"], rok) if rok else st["text"]))
+        text = odkazy_na_rok(st["text"], st["dum"], rok) if rok else st["text"]
+        write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(text, zapisy))
 
     # novinky: data/novinky.md → /novinky/ (archiv) a na úvod oddíly z posledních ~3 měsíců; "novinky": false = vypnuté
     write(os.path.join(gen_dir, "novinky.md"), vse)
@@ -555,8 +579,9 @@ def main():
     gated = login_files(cfg)
 
     copied = removed = 0
-    zv = os.path.join(DATA, "zvyrazneni.json")
-    hl_mtime = os.path.getmtime(zv) if os.path.exists(zv) else 0
+    # rámečky nakreslené v public/zdroje/ {klíč: boxes}: překreslí se jen obrázek, kterému se změnily (#114)
+    nakreslene_cesta = os.path.join(gen_dir, "ramecky.json")
+    nakreslene = nacti_nakreslene(nakreslene_cesta)
     images = list(recs) + [d["img"] for d in docs_cfg] + [m["img"] for m in maps_cfg] + \
         ["cas_" + m["img"] for m in maps_cfg if "zarovnani" in m] + \
         ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []) + \
@@ -574,19 +599,25 @@ def main():
             published.add(key + ".jpg")
             boxes = hl.get(key, {}).get("boxes", [])
             stale = not os.path.exists(dst) or os.path.getmtime(src) > os.path.getmtime(dst) \
-                or (sub == "zdroje" and boxes and hl_mtime > os.path.getmtime(dst))
+                or (sub == "zdroje" and nakreslene.get(key) != boxes)
             if not stale:
                 continue
-            if sub == "zdroje" and boxes and draw_boxes(src, dst, boxes, os.path.join(VYREZY, key + ".jpg")):
-                copied += 1
-                continue
-            kopiruj_obrazek(src, dst)
             copied += 1
+            if sub == "zdroje":
+                nakreslene.pop(key, None)
+                if boxes:   # uložit před kreslením: po přerušení příští export udělá znovu jen nedokončené
+                    write(nakreslene_cesta, json.dumps(nakreslene))
+                    if draw_boxes(src, dst, boxes, os.path.join(VYREZY, key + ".jpg")):
+                        nakreslene[key] = boxes
+                        continue
+                nakreslene[key] = []
+            kopiruj_obrazek(src, dst)
         # img/ a zdroje/ plní jen export: co už v datech není (skryté, smazané), z webu zmizí
         for name in os.listdir(dst_dir):
             if name.endswith(".jpg") and name not in published:
                 os.remove(os.path.join(dst_dir, name))
                 removed += 1
+    write(nakreslene_cesta, json.dumps(nakreslene))
     print(f"{len(houses)} domů, {stats['owners']} držitelů, {stats['people']} obyvatel, {len(records)} zápisů, "
           f"{len(maps)} map, {len(village_events)} událostí obce; zkopírováno {copied} obrázků, odebráno {removed}; "
           f"přihlášení {'zapnuté' if gated else 'VYPNUTÉ (web je otevřený)'}")

@@ -33,26 +33,8 @@ export const href = {
   person: (id) => `/clovek/${people[id].slug}/`,
 };
 
-/** Rok pro řazení ze století („16. století“ → 1501), 0 = století v textu není. Stejně počítá rok_stoleti v export_web.py. */
-function rokStoleti(text) {
-  const t = text.toLowerCase();
-  const m = t.match(/(?<!\d)(\d{1,2})\.(?:\s*(?:[–-]|až|a)\s*\d{1,2}\.)?\s*stol/);
-  if (!m) return 0;
-  const pred = t.slice(0, m.index);
-  const posun = /kon(ec|ce|cem)|závěr/.test(pred) ? 90 : /(2\.|druh\S+) pol/.test(pred) ? 51
-    : /(1\.|prvn\S+) pol/.test(pred) ? 1 : /polovin|střed/.test(pred) ? 50 : 1;
-  return (Number(m[1]) - 1) * 100 + posun;
-}
-
-/** Sortable number from dates like "12. 5. 1811", "3/1867", "12/1790", "1797", "asi 1600", "16. století". */
-export function dateKey(date) {
-  const text = String(date ?? '');
-  const y = text.match(/\d{4}/)?.[0];
-  if (!y) return (rokStoleti(text) || 9999) * 10000;
-  const parts = text.slice(0, text.indexOf(y)).match(/\d+/g) || [];
-  const [d, m] = parts.length >= 2 ? [parts[0], parts[1]] : [0, parts[0] || 0];
-  return Number(y) * 10000 + Number(m) * 100 + Number(d);
-}
+/** Porovnání dvou zápisů podle data; řadicí číslo `sort` počítá export_web.py (year_key). */
+export const podleData = (a, b) => a.sort - b.sort;
 
 // h.part = část obce (pole `cast`), když má obec víc částí se stejnými čísly
 export const houseTitle = (h) => `${h.part ? `${h.part} ` : ''}čp. ${h.cp}${h.name ? ` – ${h.name}` : ''}`;

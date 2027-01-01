@@ -14,6 +14,25 @@ def slugify(text):
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
 
 
+STOLETI = re.compile(r"(\d{1,2})\.\s*(?:(?:a|až|[–-])\s*(?:pol\w*\.?\s*)?\d{1,2}\.\s*)?stol", re.I)   # i „18. a 19. století“
+DESETILETI = re.compile(r"(\d)0\.\s*(?:[–-]\s*\d0\.\s*)?l[eé]t", re.I)   # „50. léta“, „40.–60. léta“, „polovina 70. let“
+CAST_STOLETI = ((r"přelom", 100), (r"začát|počát", 5), (r"kon(?:ec|c)", 95), (r"(?:1\.|první)\s*pol", 25),
+                (r"(?:2\.|druh\w+)\s*pol", 75), (r"pol", 50))
+
+
+def odhad_roku(text):
+    """Přibližný rok jen pro řazení z data bez letopočtu („18. století“ → 1750, „50. léta 20. století“ → 1955),
+    None, když v něm století není."""
+    t = str(text or "")
+    m = STOLETI.search(t)
+    if not m:
+        return None
+    zacatek, pred = (int(m[1]) - 1) * 100, t[:m.start()]
+    if d := DESETILETI.search(pred):
+        return zacatek + int(d[1]) * 10 + 5
+    return zacatek + next((r for vzor, r in CAST_STOLETI if re.search(vzor, pred, re.I)), 50)
+
+
 def norm_answer(text):
     """Stejná normalizace jako v prihlaseni.html: bez diakritiky, malá písmena, jen a-z0-9."""
     t = unicodedata.normalize("NFD", str(text))
