@@ -117,29 +117,55 @@ def strip_comments(md):
 
 
 ODKAZ_NA_PRAMEN = re.compile(r"(?<!!)\[([^\]\n]+)\]\(((?:https?://|/zdroj/)[^)\s]+)\)")
+K_PROHLEDNUTI = re.compile(r"kresb|fotk|fotograf|\bmap[aěouy]|sníme?k|skic", re.I)
 
 
-def prameny_do_poznamek(md):
-    """Odkaz na pramen (/zdroj/… nebo cizí web) za větou → číslo poznámky; prameny web sbalí na konec stránky.
+def prameny_do_poznamek(md, zapisy=None):
+    """Odkaz na pramen (/zdroj/… nebo cizí web) v textu → číslo poznámky; prameny web sbalí na konec stránky.
 
-    Jen odkaz za koncem věty nebo za jiným pramenem („… sousedů. [Zpravodaj](…)“, oddělovač „ · “ zmizí).
-    Odkaz uprostřed věty („podle [zápisu](…) z roku“) je součást textu a zůstane. Řádky poznámek ([^x]: …)
-    a nadpisy se nemění. **Proč:** zdroje stejně všude (příběhy, zajímavosti), text bez kartiček uprostřed řádku.
+    Číslo = odkud to víme, podtržený odkaz = věc, o které věta mluví a čtenář si ji může otevřít. Číslem se stane
+    odkaz za větou, odkaz sám v závorce („([zápis](…))“) a odkaz na zápis uprostřed věty („[vyhořela](/zdroj/…)“, slova
+    zůstanou). Odkazem uvnitř věty zůstane kresba, fotka nebo mapa („na [kresbě](/zdroj/…)“) a cizí web. Řádky
+    poznámek ([^x]: …) a nadpisy se nemění. V seznamu pramenů je název zápisu, `zapisy` = zápisy ze zaznamy.json.
+    **Proč:** doklad a věc k prohlédnutí musí čtenář poznat na pohled a na všech stránkách stejně.
     """
+    podle_klice = {z["klic"]: z for z in zapisy or []}
     fm = re.match(r"---\n.*?\n---\n", md, re.S)
     hlava, telo = (fm.group(0), md[fm.end():]) if fm else ("", md)
     poznamky = []
+
+    def zapis_odkazu(url):
+        return podle_klice.get(url.split("/")[2], {}) if url.startswith("/zdroj/") else {}
+
+    def poznamka(text, url):
+        nazev = zapis_odkazu(url).get("nazev") or text[:1].upper() + text[1:]
+        nazev = nazev.replace("[", "\\[").replace("]", "\\]")
+        poznamky.append(f"[^pramen-{len(poznamky) + 1}]: [{nazev}]({url})")
+        return f"[^pramen-{len(poznamky)}]"
+
+    def k_prohlednuti(text, url):
+        zapis = zapis_odkazu(url)
+        return zapis.get("druh") == "M" or bool(K_PROHLEDNUTI.search(f"{text} {zapis.get('nazev', '')}"))
 
     def radek(line):
         if re.match(r"\s*(#|\[\^|\|)", line):
             return line
         hotovo, pos = "", 0
         for m in ODKAZ_NA_PRAMEN.finditer(line):
-            pred = (hotovo + line[pos:m.start()]).rstrip(" ·")
-            if not re.search(r"[.!?“”\")\]:]$", pred):   # uprostřed věty nebo na začátku řádku: zůstane odkazem
+            text, url = m.groups()
+            pred, konec = hotovo + line[pos:m.start()], m.end()
+            if pred.endswith("(") and line[konec:konec + 1] == ")":
+                pred, konec = pred[:-1].rstrip(), konec + 1
+            # za větou nebo za jiným pramenem; malé písmeno za odkazem = odkaz svou větu teprve začíná
+            elif re.search(r"[.!?“”\")\]:]$", pred.rstrip(" ·")) and not line[konec:konec + 2].islower():
+                hotovo, pos = pred.rstrip(" ·") + poznamka(text, url), konec
                 continue
-            poznamky.append(f"[^pramen-{len(poznamky) + 1}]: [{m.group(1)}]({m.group(2)})")
-            hotovo, pos = pred + f"[^pramen-{len(poznamky)}]", m.end()
+            elif url.startswith("/zdroj/") and pred.strip() and not k_prohlednuti(text, url):
+                pred += text
+            else:
+                continue
+            znamenko = re.match(r"[.,;:]?", line[konec:]).group(0)   # číslo až za tečku nebo čárku
+            hotovo, pos = pred + znamenko + poznamka(text, url), konec + len(znamenko)
         return hotovo + line[pos:]
 
     telo = "\n".join(radek(l) for l in telo.split("\n"))
@@ -479,20 +505,21 @@ def main():
 
     write(os.path.join(WEB, "src", "data", "site.json"), json.dumps(site, ensure_ascii=False, indent=1))
     gen_dir = os.path.join(WEB, "src", "generated")
+    zapisy = jload("zaznamy.json", [])
     for src, dst in (("archivni_dotazy.md", "dotazy.md"), ("research_log.md", "denik.md"), ("zajimavosti.md", "zajimavosti.md")):
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
         text = strip_comments(re.sub(r"^# .*\n", "", text, count=1))
-        write(os.path.join(gen_dir, dst), prameny_do_poznamek(group_buttons(text)) if src == "zajimavosti.md" else text)
+        write(os.path.join(gen_dir, dst), prameny_do_poznamek(group_buttons(text), zapisy) if src == "zajimavosti.md" else text)
     story = os.path.join(DATA, "pribeh.md")
-    write(os.path.join(gen_dir, "pribeh.md"), prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read())) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
+    write(os.path.join(gen_dir, "pribeh.md"), prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read()), zapisy) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
     stories_dir = os.path.join(gen_dir, "pribehy")
     os.makedirs(stories_dir, exist_ok=True)
     for old in os.listdir(stories_dir):
         if old.endswith(".md") and old[:-3] not in {st["slug"] for st in extra_stories}:
             os.remove(os.path.join(stories_dir, old))
     for st in extra_stories:
-        write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(st["text"]))
+        write(os.path.join(stories_dir, st["slug"] + ".md"), prameny_do_poznamek(st["text"], zapisy))
 
     # novinky: data/novinky.md → /novinky/ (archiv) a na úvod oddíly z posledních ~3 měsíců; "novinky": false = vypnuté
     write(os.path.join(gen_dir, "novinky.md"), vse)
