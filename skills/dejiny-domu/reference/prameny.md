@@ -313,7 +313,9 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   kolem domu s odstupem v metrech, podle jejich čísel dům na mapě najdeš. `mapa pk` navíc vypíše a zakreslí dnešní
   adresní body RÚIAN (`…_adresy.jpg`): na které staré stavební parcele dnešní čp. stojí. **Dům na staré mapě takhle
   vždy ztotožni, než napíšeš, kde stojí** – ne podle čísla parcely nalezeného na skice nebo otisku (stejné číslo může
-  mít pozemková parcela jinde ve vsi). Čísla stavebních parcel se často drží od stabilního katastru dodnes. Spojené
+  mít pozemková parcela jinde ve vsi). Číslo parcely přiřaď podle tvaru a čísel aspoň dvou sousedů, a to i znovu při
+  čtení ve vyšším rozlišení: chybné přiřazení samo neopraví, jen zpřesní.
+  Čísla stavebních parcel se často drží od stabilního katastru dodnes. Spojené
   vrstvy `originalni_mapy` a `cisarske_otisky` malé obce ani města (Olomouc) často nepokrývají: bílý obrázek nástroj
   neuloží, vypíše listy a postup `rastry` → `prehled` → `export`.
   Dům na mapě pro čtenáře označ elipsou, a to na všech mapách stejně: `elipsa.py <čistá mapa.jpg> <klíč> cx,cy,a,b,úhel`
