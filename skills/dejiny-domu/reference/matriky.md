@@ -118,7 +118,8 @@ jednoznačně určuje. Údaj z cizího stromu na internetu (MyHeritage, Geni) je
 - Písař spletl jméno dědečka (Josef místo Václava) – rozhodne více zápisů téže rodiny.
 - Dítě zapsané pod jiným křestním jménem, než jakým ho volala rodina (Františka → v rodině Anna).
 - Sňatek pár měsíců před porodem nebo po něm – není chyba, jen „svatba na poslední chvíli“; zajímavost pro web.
-- Nemanželské dítě nese příjmení matky; otec chybí nebo je dopsán později (legitimace na okraji).
+- Nemanželské dítě nese příjmení matky; otec chybí nebo je dopsán později (legitimace na okraji i přímo
+  ve sloupci, `metodika.md` → Dopsaná část zápisu).
 - Stejné jméno ve dvou domech nebo dvou generacích (otec a syn, bratranci) – rozliš je podle věku, manželky a domu,
   než je spojíš v jednu osobu.
 - Index nenašel ≠ zápis neexistuje. Zapiš, co přesně jsi prošel.

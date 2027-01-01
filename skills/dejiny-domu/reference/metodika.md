@@ -34,6 +34,9 @@ domů a přečíslování), čtení matrik, lhůty v ČR a slovníček: `matriky
   v čase), Helységnévtár 1877/1913 (Uhry), místopisný slovník GenTeam (Předlitavsko s farní příslušností).
   Farní příslušnost ber podle roku události.
 - **Legitimace na okraji** („legitimiert durch nachfolgende Ehe am …“) určí otce – poznámka může být i v jiné knize.
+- **Dopsaná část zápisu** (jiná ruka nebo inkoust, i přímo ve sloupci) má vlastní dobu vzniku a nedokládá stav v roce
+  zápisu: otce nebo opravu mohl jiný farář doplnit o desítky let později. V přepisu ji označ „[jinou rukou, později: …]“,
+  dobu odhadni z data, podpisu nebo jiných zápisů téže ruky.
 - **Domovské právo (Heimatrecht)** z policejní přihlášky, kmenového listu nebo domovského listu → domovská obec.
   **Domovská obec ≠ místo narození ≠ dům**, kde člověk bydlel.
 

@@ -283,7 +283,7 @@ Archiv ČÚZK je na https://ags.cuzk.gov.cz/archiv/ (staré archivnimapy.cuzk.cz
   (myslivna, kostel) i novostavby (Lniště 74, 75 na zahradě z roku 1827); šrafy přes budovu, která byla
   na otisku žlutá, = nejspíš dřevěná stavba nahrazená zděnou. **Rozhoduje jen srovnání se stejným výřezem císařského
   otisku** (`export stable <id> … x0,y0,x1,y1`): co je na otisku, stálo při mapování; co tam není, nepiš „dům tu stál
-  už v roce [mapování]“, ale „budova je do mapy dokreslená při opravě v roce [reambulace]“.
+  už v roce [mapování]“, ale „budova je do mapy dokreslená později“; rok jen podle data na listu, ne podle reambulace.
   **Kultury a značky** (louka, pastvina, zahrada, les, kaple, kříž, hřbitov, mlýn…): legenda `legenda-katastru.md`
   s obrázkem; barvu porovnej s obrázkem, neurčuj ji podle paměti.
 - **Císařský otisk** (cio, barevný, 1824–43) = podoba vsi při mapování. Budovy nespalné růžově, spalné žlutě,
