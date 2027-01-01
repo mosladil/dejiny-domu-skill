@@ -174,6 +174,39 @@ class PodminkyTest(unittest.TestCase):
         self.assertEqual((p["vyrez"], p["dotazy"], p["obrazky"]), ("souhlas", False, True))
         self.assertEqual([h for h, _ in podminky.doplnky()[1]], ["mapy.archiv.example"])
 
+    def test_prisnejsi_vyjimka_projektu_plati_i_u_portalu_skillu(self):   # #131: nahoře stejné, přísnější jen výjimka
+        self.skill_zna({"nazev": "Skill", "vyrez": "ano"})
+        self.doplnek({"mapy.archiv.example": {"nazev": "Projekt", "vyrez": "ano",
+                                              "vyjimky": [{"obsahuje": "/Sbirka-X/", "vyrez": "souhlas"}]}})
+        self.assertEqual(podminky.pravidlo("https://mapy.archiv.example/sbirka-x/1")["vyrez"], "souhlas")
+        self.assertEqual(podminky.pravidlo("https://mapy.archiv.example/jine/1")["vyrez"], "ano")
+        self.assertEqual(podminky.doplnky()[1], [])
+
+    def test_volnejsi_vyjimka_projektu_skill_neuvolni(self):
+        self.skill_zna({"nazev": "Skill", "vyrez": "souhlas"})
+        self.doplnek({"mapy.archiv.example": {"nazev": "Projekt", "vyrez": "souhlas",
+                                              "vyjimky": [{"obsahuje": "/volne/", "vyrez": "ano"}]}})
+        self.assertEqual(podminky.pravidlo("https://mapy.archiv.example/volne/1")["vyrez"], "souhlas")
+        self.assertEqual([h for h, _ in podminky.doplnky()[1]], ["mapy.archiv.example"])
+
+    def test_www_i_bez_nej_plati_prisnejsi(self):
+        self.skill_zna({"nazev": "Skill", "vyrez": "ano"})
+        prisny, mirny = {"nazev": "A", "vyrez": "ne"}, {"nazev": "B", "vyrez": "souhlas"}
+        for zapis in ({"www.mapy.archiv.example": prisny, "mapy.archiv.example": mirny},
+                      {"www.mapy.archiv.example": mirny, "mapy.archiv.example": prisny}):
+            self.doplnek(zapis)
+            self.assertEqual(podminky.pravidlo("mapy.archiv.example")["vyrez"], "ne")
+
+    def test_vadna_vyjimka_projektu_se_ohlasi(self):
+        for vyjimky in ({"obsahuje": "/x/"}, [{"vyrez": "ne"}], [{"obsahuje": "/x/", "vyrez": "mozna"}]):
+            self.doplnek({"archiv.example": {"nazev": "x", "vyrez": "ano", "vyjimky": vyjimky}})
+            self.assertEqual([h for h, _ in podminky.doplnky()[1]], ["archiv.example"], vyjimky)
+
+    def test_odkaz_z_arolsen_ma_pravidlo(self):   # nástroj vypisuje odkaz na web, ne na server s daty
+        import arolsen
+        self.assertEqual(podminky.pravidlo(arolsen.odkaz(1))["vyrez"], "souhlas")
+        self.assertEqual(podminky.pravidlo(arolsen.SERVER)["vyrez"], "souhlas")
+
 
 if __name__ == "__main__":
     unittest.main()

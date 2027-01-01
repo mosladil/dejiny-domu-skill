@@ -7,7 +7,8 @@ Použití (z kořene projektu):
   podminky.py obrazky             -> výřezy ve vyrezy/, které podle podmínek potřebují souhlas archivu
 Portál, který skill nezná, doplní projekt do data/podminky_projekt.json ({"portaly": {doména: položka}}, stejný tvar
 jako tools/podminky.json); aktualizace nástrojů ho nepřepíše. U domény, kterou zná i tools/podminky.json, platí
-přísnější z obou: projekt pravidlo archivu neuvolní, ale jeho přísnější zápis nezmizí, když portál přidá nová verze skillu.
+přísnější z obou: projekt pravidlo archivu neuvolní, ale jeho přísnější zápis (i „vyjimky“ podle cesty) nezmizí, když
+portál přidá nová verze skillu.
 Nástroje to volají samy: slusne.py před každým požadavkem, vyrez.py, kontrola.py a export_web.py.
 """
 import json, os, sys, urllib.parse
@@ -51,6 +52,25 @@ def _prisnejsi(p, projekt):
     return p
 
 
+def _vyjimka(p, hledat):
+    """Pole první výjimky položky p, která na adresu nebo text sedí, jinak {}."""
+    for v in p.get("vyjimky", []):
+        if v["obsahuje"].lower() in hledat:
+            return {k: v[k] for k in v if k != "obsahuje"}
+    return {}
+
+
+def _podoby(p):
+    """Položka p a její podoby podle jednotlivých výjimek."""
+    return [p] + [{**p, **v} for v in p.get("vyjimky", [])]
+
+
+def _zprisnuje(projekt, skill):
+    """Je zápis projektu (nebo některá jeho výjimka) přísnější než skill?"""
+    return skill != _prisnejsi(skill, projekt) or any(
+        s != _prisnejsi(s, v) for v in _podoby(projekt)[1:] for s in _podoby(skill))
+
+
 def chyba_polozky(x):
     if not isinstance(x, dict) or not x.get("nazev"):
         return "chybí 'nazev'"
@@ -58,6 +78,13 @@ def chyba_polozky(x):
         return f"'vyrez' musí být jedno z {', '.join(VYREZ)}"
     if not all(isinstance(x.get(k, True), bool) for k in ("dotazy", "obrazky")):
         return "'dotazy' a 'obrazky' musí být true nebo false"
+    vyjimky = x.get("vyjimky", [])
+    if not isinstance(vyjimky, list) or not all(
+            isinstance(v, dict) and isinstance(v.get("obsahuje"), str) and v["obsahuje"] for v in vyjimky):
+        return "'vyjimky' musí být seznam položek s textem 'obsahuje'"
+    for v in vyjimky:
+        if c := chyba_polozky({**x, **v, "vyjimky": []}):
+            return f"výjimka „{v['obsahuje']}“: {c}"
     return None
 
 
@@ -82,10 +109,11 @@ def doplnky():
                 odmitnute.append((host, c))
             elif not klic:
                 platne[host] = x
-            elif (skill := tabulka_skillu()[klic]) == _prisnejsi(skill, x):
+            elif not _zprisnuje(x, tabulka_skillu()[klic]):
                 odmitnute.append((host, "skill portál zná a jeho pravidlo je stejně přísné nebo přísnější"))
             else:
-                platne[klic] = dict(_prisnejsi(skill, x), projekt=x)
+                p = platne.get(klic, tabulka_skillu()[klic])   # doména zapsaná s www. i bez něj: platí oba zápisy
+                platne[klic] = dict(_prisnejsi(p, x), projekt=[*p.get("projekt", []), x])
         _doplnky = platne, odmitnute
     return _doplnky
 
@@ -122,11 +150,10 @@ def pravidlo(adresa, text=""):
         return None
     p = dict(p, host=host)
     hledat = f"{adresa} {text}".lower()
-    for v in p.get("vyjimky", []):
-        if v["obsahuje"] in hledat:
-            p.update({k: v[k] for k in v if k != "obsahuje"})
-            break
-    return _prisnejsi(p, p["projekt"]) if "projekt" in p else p   # výjimka skillu nesmí uvolnit přísnější zápis projektu
+    p.update(_vyjimka(p, hledat))
+    for x in p.get("projekt", []):   # výjimka skillu nesmí uvolnit přísnější zápis projektu ani jeho výjimku
+        p = _prisnejsi(p, {**x, **_vyjimka(x, hledat)})
+    return p
 
 
 class Zakazano(SystemExit):   # SystemExit: nástroje chytají Exception, tohle neproklouzne do opakování
