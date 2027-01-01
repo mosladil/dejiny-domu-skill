@@ -89,6 +89,9 @@ do archivu kniha půjde až 2035. Dotaz na úřad zapiš do `archivni_dotazy.md`
 | *legitimus / ehelich*, *illegitimus / unehelich* | manželský, nemanželský |
 | *viduus, vidua / Witwer, Witwe* | vdovec, vdova |
 | *filius, filia / Sohn, Tochter* | syn, dcera |
+| *uxor / Eheweib, Weib*, *relicta* | manželka, pozůstalá (vdova) |
+| *levans, Lev.* | kmotr, který drží dítě při křtu |
+| *†*, *p. m.* u jména | zemřelý (křížek mohl být dopsán později) |
 | *patrini / Pathen*, *testes / Zeugen*, *obstetrix / Hebamme* | kmotři, svědci, porodní bába |
 | *agricola, rusticus / Bauer* | sedlák, rolník |
 | *Häusler*, *casarius* | domkář |
@@ -122,6 +125,9 @@ jednoznačně určuje. Údaj z cizího stromu na internetu (MyHeritage, Geni) je
   ve sloupci, `metodika.md` → Dopsaná část zápisu).
 - Stejné jméno ve dvou domech nebo dvou generacích (otec a syn, bratranci) – rozliš je podle věku, manželky a domu,
   než je spojíš v jednu osobu.
+- **Komu patří *filia*, *uxor*, *vidua*.** Řadu kmotrů a svědků čti celou, i přes konce řádků. Ke vztahovému slovu patří
+  jméno ve 2. pádě, zpravidla hned za ním (*filia Wenceslai*), může ale stát i před ním a *ejus / ejusdem* ukazuje na
+  předchozí osobu. Proč: špatné přiřazení vyrobí příbuzného, který nikdy nežil.
 - Index nenašel ≠ zápis neexistuje. Zapiš, co přesně jsi prošel.
 - Pomocníci (subagenti) a OCR/AI čtou historické písmo chybně – vždy ověř sám.
 - **Nenačtený snímek není „nenalezeno“.** Když konverzace narazí na limit obrázků, snímky se tiše zahodí („media removed“)
