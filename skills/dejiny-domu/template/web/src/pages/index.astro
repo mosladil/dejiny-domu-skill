@@ -48,8 +48,8 @@ const zminka = config.nejstarsi_zminka || stats.oldest;
 
   <Cisla rady={[
     zminka && { n: String(zminka), co: (config.texty?.nejstarsi_zminka || 'nejstarší zmínka').replace(/^./, (p) => p.toLowerCase()) },
-    { n: stats.owners, co: tvar(stats.owners, 'známý držitel', 'známí držitelé', 'známých držitelů') },
-    { n: stats.people, co: tvar(stats.people, 'obyvatel', 'obyvatelé', 'obyvatel') },
+    { n: stats.owners, co: houseList.length > 1 ? `${tvar(stats.owners, 'držitel', 'držitelé', 'držitelů')} ${houseList.length} popsaných domů` : tvar(stats.owners, 'známý držitel', 'známí držitelé', 'známých držitelů') },
+    { n: stats.people, co: `${houseList.length > 1 ? 'jejich ' : ''}${tvar(stats.people, 'obyvatel', 'obyvatelé', 'obyvatel')}` },
     { n: stats.records, co: `${tvar(stats.records, 'zápis', 'zápisy', 'zápisů')} z pramenů`, kam: stats.records > 0 && '/zapisy/' },
     stats.maps > 0 && { n: stats.maps, co: tvar(stats.maps, 'mapa nebo snímek', 'mapy a snímky', 'map a snímků'), kam: '/mapy/' },
   ].filter(Boolean)} />

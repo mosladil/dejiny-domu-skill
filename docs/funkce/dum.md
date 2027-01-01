@@ -8,7 +8,7 @@ Obrázky jsou z [ukázkového projektu](../ukazka/README.md). Dům, lidé a udá
 ## Přehledná stránka domu a obce
 
 Vedle úvodního textu je karta s fotkou a hlavními údaji. Lišta částí (Kdo tu žil, Časová osa, Držitelé, Obyvatelé, Mapa, Prameny)
-drží nahoře a ukazuje, kde na stránce jste. Časová osa delší než 12 událostí je rozdělená po stoletích, obyvatele ukazuje
+drží nahoře a ukazuje, kde na stránce jste. Časová osa delší než 12 událostí je rozdělená po stoletích, dlouhé století ukáže nejdřív jen hlavní události, obyvatele ukazuje
 seznam jmen a celá karta se otevře klepnutím.
 
 <img src="../fork_dum.jpg" alt="Stránka domu: úvodní text, karta s údaji, lišta částí a pod ní pás držitelů">

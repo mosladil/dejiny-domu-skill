@@ -12,6 +12,8 @@ import { strankyDomu } from '../../lib/lide.js';
 import ListaSekci from '../../components/ListaSekci.astro';
 import KartaMista from '../../components/KartaMista.astro';
 import Obyvatele from '../../components/Obyvatele.astro';
+import KartaPribehu from '../../components/KartaPribehu.astro';
+import { oDome } from '../../lib/podle-domu.js';
 import TextSOdkazy from '../../components/TextSOdkazy.astro';
 import { docs, houseList, velke, pojmy, houses, records, podleData, village, houseAddress, houseFullTitle, statusClass, config, mainHouse, textBezOdkazu, href } from '../../lib/data.js';
 
@@ -24,9 +26,12 @@ const [jmena, statistiky] = strankyDomu(h.key);
 const recs = h.records.filter((r) => records[r]).sort((a, b) => podleData(records[a], records[b]));
 const pribeh = mainHouse?.slug === h.slug && config.maPribeh ? (config.pribeh?.hlavni ? `/pribehy/${config.pribeh.hlavni}/` : '/pribehy/')
   : (config.dalsiPribehy ?? []).some((p) => p.slug === `cp${h.slug}`) ? `/pribehy/cp${h.slug}/` : null;
+const o = oDome(h.slug);
+const pribehy = o.pribehy.some((p) => `/pribehy/${p.slug}/` !== pribeh) ? o.pribehy : [];   // jediný příběh domu má tlačítko nahoře
 const drzitele = h.owners.filter((o) => o.st !== 'unk');
 const sekce = [
   h.rok && { id: 'v-roce', text: 'Kdo tu žil', ikona: 'dum' },
+  pribehy.length > 0 && { id: 'pribehy', text: 'Příběhy', ikona: 'kniha' },
   h.events.length > 0 && { id: 'osa', text: 'Časová osa', ikona: 'hodiny' },
   h.owners.length > 0 && { id: 'drzitele', text: 'Držitelé', ikona: 'klic' },
   h.people.length > 0 && { id: 'obyvatele', text: 'Obyvatelé', ikona: 'lide' },
@@ -38,13 +43,14 @@ const sekce = [
 <Base title={houseFullTitle(h)} description={textBezOdkazu(h.desc)}>
   <div class="misto-hlava">
     <div>
-      <p class="crumbs">{houseList.length > 1 ? <a href="/domy/">Domy</a> : <a href="/obec/">{config.texty?.nadpis_obce || velke(pojmy.misto)}</a>} · <span>{h.part || village.name}</span></p>
+      <p class="crumbs">{houseList.length > 1 ? <a href="/domy/">Všechny domy</a> : <a href="/obec/">{config.texty?.nadpis_obce || velke(pojmy.misto)}</a>} · <span>{h.part || village.name}</span></p>
       <h1>{houseAddress(h)}{h.name && <span class="muted"> – {h.name}</span>}</h1>
       {h.desc && <p class="lead"><TextSOdkazy text={h.desc} /></p>}
       {h.note && <p class="note"><TextSOdkazy text={h.note} /></p>}
-      {(pribeh || jmena) && <p class="tlacitka">
+      {(pribeh || jmena || o.zajimavosti) && <p class="tlacitka">
         {pribeh && <a class="btn" href={pribeh}>Přečíst příběh domu →</a>}
         {jmena && <><a class="btn btn-ghost" href={jmena}>Jména</a><a class="btn btn-ghost" href={statistiky}>Statistiky</a></>}
+        {o.zajimavosti && <a class="btn btn-ghost" href={o.zajimavosti.href}>Zajímavosti ({o.zajimavosti.n})</a>}
       </p>}
     </div>
     <KartaMista img={[...fotky].sort((a, b) => (a.order ?? 99) - (b.order ?? 99))[0]?.img} radky={[
@@ -66,6 +72,8 @@ const sekce = [
   )}
   {h.rok && <DumVRoce h={h} />}
   <div class="doplnky-dum"><Doplnky misto="dum" dum={h} /></div>
+
+  {pribehy.length > 0 && <><h2 id="pribehy">Příběhy o domě</h2><div class="story-cards">{pribehy.map((p) => <KartaPribehu p={p} />)}</div></>}
 
   {h.events.length > 0 && (<><h2 id="osa">Časová osa</h2><Timeline events={h.events} /></>)}
 
@@ -98,4 +106,5 @@ const sekce = [
   <h2 id="prameny">Prameny</h2>
   {recs.length ? <SeznamPramenu ids={recs} exclude={h.slug} />
     : <p class="muted">K tomuto domu zatím nemáme přečtený zápis.</p>}
+  {recs.length > 0 && o.prameny && <p><a href={o.prameny}>Hledat v pramenech domu →</a></p>}
 </Base>

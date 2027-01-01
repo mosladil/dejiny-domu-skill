@@ -1,7 +1,9 @@
 ---
 title: Tkadlec na konci vsi
 lead: Než číslo 7 dostala kovárna, patřilo chalupě Novákových. Tkalo se v ní sedmdesát let.
-poradi: 2
+poradi: 4
+tema: Dům číslo 7
+domy: 7-puvodni
 obdobi: 1770–1839
 kresba: tkadlec.svg
 kresba_popis: Plátno se bělilo na louce za chalupou. Volná kresba.

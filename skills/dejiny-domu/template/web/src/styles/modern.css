@@ -241,22 +241,18 @@ input[type=range]:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .filter:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 /* Domy: karty */
-.house-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
-.house-card { padding: 1.4rem 1.5rem 1.2rem; }
-.house-top { display: flex; gap: 1.1rem; align-items: flex-start; margin-bottom: 1rem; }
+.house-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 0.9rem; margin-top: 1.5rem; }
+.house-card { padding: 1rem 1.15rem; }
+.house-top { display: flex; gap: 1.1rem; align-items: center; margin: 0; }
 .house-cp { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 4.2rem; height: 4.2rem; border-radius: 12px;
   background: var(--accent-soft); color: var(--brown); font: 1.7rem/1 var(--serif); }
 .house-cp small { font: 600 0.65rem var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.15rem; }
 .house-top h2 { margin: 0.1rem 0 0.2rem; font-size: 1.5rem; }
 .house-top p { margin: 0; }
 .house-label { margin: 0 0 0.4rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.owner-list { list-style: none; margin: 0 0 0.6rem; padding: 0; border-top: 1px solid var(--line); }
-.owner-list li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.8rem; padding: 0.35rem 0; border-bottom: 1px solid var(--line); font-size: 0.93rem; }
-.owner-list .yrs { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.88rem; }
 .house-card::after { display: none; }
-.house-card .more-link { display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; }
-.house-card:hover .more-link { text-decoration: none; }
-.house-card:hover .arr { transform: translateX(3px); }
+.house-rody { margin: 0.7rem 0 0; font-size: 0.95rem; line-height: 1.45; }
+.house-hlavni { border-color: #d3a66f; background: var(--accent-soft); }
 
 /* štítek stavu nad kartičkami odkazů (tabulka držitelů, karty obyvatel) */
 .src-line { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; line-height: 1.5; }
@@ -295,7 +291,6 @@ input[type=range]:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 
 @media (max-width: 600px) {
   .timeline li { grid-template-columns: 1fr; gap: 0.15rem; padding-left: 1.1rem; }
-  .owner-list li { grid-template-columns: 4.8rem 1fr; }
 }
 
 /* patička: větší písmo a tisk (podle webu rodokmenu) */

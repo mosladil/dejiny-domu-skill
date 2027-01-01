@@ -80,8 +80,11 @@ obrazek: foto_cp12_1935
 ---
 ```
 `obdobi` = roky, o kterých příběh vypráví: podle prvního se řadí a od sedmi příběhů dělí po stoletích; při stejném roce rozhoduje
-`poradi`. Úvod webu ukáže první tři příběhy podle `poradi`. `obrazek` = klíč ve `vyrezy/`, na kartě je jen bez kresby. Slug `cp<adresa domu>` (čp. 12 → `cp12`, 12a → `cp12a`, ev. 3 → `cpev-3`) přidá tlačítko „Přečíst příběh domu“ na stránku domu, slug `obec`
+`poradi`. Ve webu s mnoha příběhy dej každému `tema: Obec` (dům, obec, rodina, ostatní domy): oddíly jsou pak podle témat a v nich
+platí `poradi`; pořadí témat určí `web.json` → `"temata": ["Návrat a dům", "Obec"]`. Úvod webu ukáže první tři příběhy podle `poradi`. `obrazek` = klíč ve `vyrezy/`, na kartě je jen bez kresby. Slug `cp<adresa domu>` (čp. 12 → `cp12`, 12a → `cp12a`, ev. 3 → `cpev-3`) přidá tlačítko „Přečíst příběh domu“ na stránku domu, slug `obec`
 tlačítko „Přečíst příběh obce“ na stránku obce. Tlačítko na úvodu vede na `web.json` → `pribeh.hlavni` (slug).
+Ve webu s více domy patří příběh k domu podle `dum`, jinak podle slugu `cp<adresa>`; k více domům nebo k celé vsi ho přiřadí
+`domy: 12, 45, obec` v hlavičce (klíče z `domy.py`). Podle toho funguje výběr domu a část „Příběhy o domě“ na stránce domu.
 Starý `pribeh.md` pak už nepoužívej (s rozcestníkem se neukáže) – přejmenuj ho na `pribeh_<slug>.md`.
 
 **Tvar** (800–1500 slov): kapitoly po obdobích nebo po rodinách držitelů. Nadpis = rodina nebo období a roky.

@@ -1,14 +1,17 @@
 ---
 // Karta příběhu (klikací celá) na rozcestníku a na úvodu.
 import ObrazekPribehu from './ObrazekPribehu.astro';
-const { p, nadpis: Nadpis = 'h3' } = Astro.props;   // h2, když nad kartami není nadpis oddílu
+import { stitky } from '../lib/podle-domu.js';
+const { p, nadpis: Nadpis = 'h3', domy = false } = Astro.props;   // h2, když nad kartami není nadpis oddílu; domy = ukázat štítky domů
+const kde = domy ? stitky(p.domy) : [];
 ---
-<a class="story-card" id={`p-${p.slug}`} href={`/pribehy/${p.slug}/`}>
+<a class="story-card" id={`p-${p.slug}`} href={`/pribehy/${p.slug}/`} data-domy={domy ? p.domy.join(' ') : undefined}>
   <ObrazekPribehu p={p} />
   <div class="story-body">
     {p.obdobi && <span class="story-meta">{p.obdobi}</span>}
     <Nadpis class="story-nadpis">{p.title}</Nadpis>
     {p.lead && <p>{p.lead}</p>}
+    {kde.length > 0 && <span class="story-domy">{kde.slice(0, 3).map((t) => <span>{t}</span>)}{kde.length > 3 && <span>+ {kde.length - 3}</span>}</span>}
     <span class="story-more">Číst příběh <span class="arr" aria-hidden="true"></span></span>
   </div>
 </a>
@@ -25,6 +28,9 @@ const { p, nadpis: Nadpis = 'h3' } = Astro.props;   // h2, když nad kartami nen
   .story-meta { font-size: .85rem; color: var(--muted); }
   .story-body .story-nadpis { margin: 0; padding: 0; border: 0; font-size: 1.3rem; line-height: 1.25; }
   .story-body p { margin: 0; font-size: .95rem; line-height: 1.55; }
+  .story-domy { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: auto; padding-top: .4rem; }
+  .story-domy span { padding: .1rem .6rem; border: 1px solid var(--line); border-radius: 999px; background: #faf3e8; color: var(--muted); font-size: .82rem; }
+  .story-domy + .story-more { margin-top: 0; }
   .story-more { display: inline-flex; align-items: center; gap: .4rem; margin-top: auto; padding-top: .5rem; color: var(--accent); font-weight: 600; }
   @media (max-width: 520px) { .story-body p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
 </style>

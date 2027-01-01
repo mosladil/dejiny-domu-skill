@@ -5,7 +5,7 @@ AI asistent hledá v archivech dějiny domu a staví z nich web. Tady je popsan�
 Co skill umí, co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/vzoha/dejiny-domu-skill#readme).
 
-**Aktuální verze: 0.23.0+mos.2 (leden 2027; fork nad 0.23.0, viz [FORK.md](FORK.md)).** Změny po verzích jsou ve
+**Aktuální verze: 0.23.0+mos.3 (leden 2027; fork nad 0.23.0, viz [FORK.md](FORK.md)).** Změny po verzích jsou ve
 [vydáních](https://github.com/mosladil/dejiny-domu-skill/releases), původ každé změny ve [FORK.md](FORK.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
@@ -58,8 +58,9 @@ a odkazy se objeví, až je projekt má z čeho ukázat.
 |---|---|
 | [Přehledné menu](docs/funkce/web.md#přehledné-menu) | stránky ve čtyřech skupinách, i na mobilu |
 | [Hledání odkudkoli](docs/funkce/web.md#hledání-odkudkoli) | našeptá lidi, domy i příběhy a skočí na místo v textu |
-| [Příběhy s kresbou](docs/funkce/web.md#příběhy-s-kresbou) | podle doby, s lištou kapitol a vlastní kresbou |
+| [Příběhy s kresbou](docs/funkce/web.md#příběhy-s-kresbou) | podle doby nebo témat, s lištou kapitol a vlastní kresbou |
 | [Zajímavosti v kartách](docs/funkce/web.md#zajímavosti-v-kartách) | po skupinách, prameny u každé zvlášť |
+| [Výběr domu](docs/funkce/web.md#výběr-domu) | příběhy, zajímavosti a prameny jen k jednomu domu |
 | [Kratší úvod](docs/funkce/web.md#kratší-úvod) | dům, tři příběhy, zajímavosti a mapa |
 | [Přepínač webů](docs/funkce/web.md#přepínač-webů) | proklik mezi weby jedné rodiny, třeba o dvou domech |
 | [Barva hlavičky](docs/funkce/web.md#barva-hlavičky) | světlá, na přání tmavě hnědá |

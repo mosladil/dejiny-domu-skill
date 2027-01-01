@@ -5,13 +5,15 @@ import KartaPribehu from '../../components/KartaPribehu.astro';
 import ListaSekci from '../../components/ListaSekci.astro';
 import { docs, config, pojmy } from '../../lib/data.js';
 import { serad, oddily } from '../../lib/pribehy.js';
+import VyberDomu from '../../components/VyberDomu.astro';
+import { volby } from '../../lib/podle-domu.js';
 import { pocet } from '../../lib/lide.js';
 import { Content, frontmatter } from '../../generated/pribeh.md';
 
 // Rozcestník příběhů. Starší projekty mají jen data/pribeh.md – ten se ukáže tady celý.
 const pribehy = config.dalsiPribehy ?? [];
 const jenJeden = pribehy.length === 0;
-const casti = oddily(serad(pribehy));
+const casti = oddily(serad(pribehy, config.temata));
 ---
 <Base title={jenJeden ? frontmatter.title : 'Příběhy'}>
   {jenJeden ? (
@@ -24,15 +26,16 @@ const casti = oddily(serad(pribehy));
     <>
       <h1>Příběhy</h1>
       <p class="lead">{config.texty?.pribehy || `Co jsme o ${pojmy.vlastni ? `domech a dějinách ${pojmy.misto_2}` : 'domech a vsi'} vyčetli ze starých map, gruntovních knih, matrik a novin – vyprávěné od začátku do dneška.`}</p>
-      {casti.length > 2 && <ListaSekci nazev="Doba" sekce={casti.map(([od, ps], i) => ({ id: `doba-${i}`, text: od, popis: pocet(ps.length, 'příběh', 'příběhy', 'příběhů') }))} />}
+      <VyberDomu volby={volby(pribehy.map((p) => p.domy))} celkem={pribehy.length} />
+      {casti.length > (casti.some(([, ps]) => ps[0].tema) ? 1 : 2) && <ListaSekci nazev="Části" sekce={casti.map(([od, ps], i) => ({ id: `doba-${i}`, text: od, popis: pocet(ps.length, 'příběh', 'příběhy', 'příběhů') }))} />}
       {casti.map(([od, ps], i) => <section>
         {od && <h2 id={`doba-${i}`}>{od}</h2>}
-        <div class="story-cards">{ps.map((p) => <KartaPribehu p={p} nadpis={od ? 'h3' : 'h2'} />)}</div>
+        <div class="story-cards">{ps.map((p) => <KartaPribehu p={p} domy nadpis={od ? 'h3' : 'h2'} />)}</div>
       </section>)}
     </>
   )}
 
-  {docs.length > 0 && <Gallery />}
+  {docs.length > 0 && <div data-bez-vyberu><Gallery /></div>}
 
   <div class="next-step">
     <p><strong>Chcete víc?</strong> Další objevy najdete v zajímavostech.</p>

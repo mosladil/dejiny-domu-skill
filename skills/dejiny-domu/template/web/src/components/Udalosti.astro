@@ -4,11 +4,13 @@ import RecLinks from './RecLinks.astro';
 import Vyhrady from './Vyhrady.astro';
 import TextSOdkazy from './TextSOdkazy.astro';
 import { statusClass } from '../lib/data.js';
+import { vedlejsi } from '../lib/osa.js';
 const { events = [] } = Astro.props;
+const dalsi = vedlejsi(events);
 ---
-<ol class="timeline">
+<ol class:list={['timeline', { zkracena: dalsi.size }]}>
   {events.map((e) => (
-    <li class={e.st}>
+    <li class:list={[e.st, { vedlejsi: dalsi.has(e) }]}>
       <span class="tl-year">{e.year}</span>
       <div class="tl-body">
         <p><TextSOdkazy text={e.text} /></p>
@@ -23,3 +25,13 @@ const { events = [] } = Astro.props;
     </li>
   ))}
 </ol>
+{dalsi.size > 0 && <p class="osa-vic"><button type="button" class="btn btn-ghost" ><span class="vse">Ukázat všech {events.length} událostí</span><span class="mene">Ukázat méně</span></button></p>}
+{dalsi.size > 0 && <noscript><style>.timeline.zkracena .vedlejsi { display: grid; } .osa-vic { display: none; }</style></noscript>}
+
+<script>
+  // tlačítko pod stoletím přidá ostatní události a zase je schová
+  document.querySelectorAll<HTMLButtonElement>('.osa-vic button').forEach((b) => b.addEventListener('click', () => {
+    const osa = b.parentElement!.previousElementSibling!, zkracena = osa.classList.toggle('zkracena');
+    if (zkracena) osa.closest('details, .timeline')!.scrollIntoView();
+  }));
+</script>

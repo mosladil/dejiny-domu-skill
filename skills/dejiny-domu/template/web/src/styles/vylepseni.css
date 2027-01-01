@@ -71,3 +71,16 @@ main p.small.muted, main ul:not([class]) > li, .table-box > p { max-width: 50rem
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+
+/* výběr domu (VyberDomu.astro, Prepinac.astro) */
+.vyber-domu { display: flex; align-items: center; gap: .7rem; width: fit-content; max-width: 100%; margin: 1rem 0; }
+.vyber-domu > span { color: var(--muted); }
+.vyber-domu select { min-width: 0; text-overflow: ellipsis; }
+.vyber-domu[hidden], [data-domy][hidden], main section[hidden] { display: none; }
+
+/* dlouhé století na ose: nejdřív hlavní události, zbytek tlačítkem; na papíře a po skoku z hledání všechno */
+.timeline.zkracena .vedlejsi { display: none; }
+.osa-vic { margin: 0.5rem 0 1.5rem 1.4rem; }
+.osa-vic .btn { font: 600 1rem var(--sans); cursor: pointer; }
+.timeline.zkracena + .osa-vic .mene, .timeline:not(.zkracena) + .osa-vic .vse { display: none; }
+@media print { .timeline.zkracena .vedlejsi { display: grid; } .osa-vic { display: none; } }

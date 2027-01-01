@@ -4,7 +4,7 @@ import ObrazekPribehu from './ObrazekPribehu.astro';
 import { sousedi, serad } from '../lib/pribehy.js';
 import { config } from '../lib/data.js';
 const { slug, obdobi, nazev, vPanelu = false, dole = false } = Astro.props;
-const s = sousedi(serad(config.dalsiPribehy ?? []), slug);
+const s = sousedi(serad(config.dalsiPribehy ?? [], config.temata), slug);
 const url = (p) => `/pribehy/${p.slug}/`;
 ---
 {!dole && !vPanelu && <p class="pn-uvod">{obdobi && <span class="pn-doba">{obdobi}</span>}{s && <span class="pn-cislo">Příběh {s.cislo} z {s.celkem}</span>}</p>}

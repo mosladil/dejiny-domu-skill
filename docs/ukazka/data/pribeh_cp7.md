@@ -2,6 +2,7 @@
 title: Kovárna na návsi
 lead: Osmdesát let se tu kovalo. Pak kladivo utichlo a do kovárny se nastěhoval kolář.
 poradi: 1
+tema: Dům číslo 7
 obdobi: 1840–1974
 kresba: kovarna.svg
 kresba_popis: Kovadlina ve světle výhně. Volná kresba.

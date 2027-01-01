@@ -3,13 +3,25 @@
 /** Rok, kterým příběh začíná: první čtyřčíslí z „obdobi“ („1654–dnes“, „asi 1649“), jinak null. */
 export const rokPribehu = (obdobi) => Number(/\d{4}/.exec(String(obdobi ?? ''))?.[0]) || null;
 
-/** Příběhy podle roku; stejný rok a příběhy bez roku zůstanou v pořadí z dat (poradi), ty bez roku na konci. */
-export const serad = (pribehy) => pribehy.map((p) => ({ ...p, rok: rokPribehu(p.obdobi) }))
-  .sort((a, b) => (a.rok ?? 9999) - (b.rok ?? 9999));
+const BEZ_TEMATU = 'Další příběhy';
+/** Příběhy podle roku; stejný rok a příběhy bez roku zůstanou v pořadí z dat (poradi), ty bez roku na konci.
+ *  Má-li aspoň jeden `tema`, řadí se podle témat (jejich pořadí = web.json → temata, pak první výskyt) a v tématu podle poradi. */
+export function serad(pribehy, temata = []) {
+  const s = pribehy.map((p) => ({ ...p, rok: rokPribehu(p.obdobi) }));
+  if (!s.some((p) => p.tema)) return s.sort((a, b) => (a.rok ?? 9999) - (b.rok ?? 9999));
+  const poradi = [...new Set([...temata, ...s.map((p) => p.tema).filter(Boolean)])];
+  const kde = (p) => (p.tema ? poradi.indexOf(p.tema) : poradi.length);
+  return s.sort((a, b) => kde(a) - kde(b));
+}
 
-/** Oddíly rozcestníku: [['Od roku 1700', [...]], …]. Století s méně než „nejmin“ příběhy se spojí s dalším (poslední
+/** Oddíly rozcestníku: [['Od roku 1700', [...]], …], s tématy [['Dům', [...]], …]. Století s méně než „nejmin“ příběhy se spojí s dalším (poslední
  *  s předchozím), ať nezůstane skoro prázdný řádek. Do KRATKY příběhů jeden oddíl bez názvu. */
 export function oddily(serazene, nejmin = 2, KRATKY = 6) {
+  if (serazene.some((p) => p.tema)) {
+    const t = new Map();
+    for (const p of serazene) { const k = p.tema || BEZ_TEMATU; t.set(k, [...(t.get(k) ?? []), p]); }
+    return [...t];
+  }
   if (serazene.length <= KRATKY || !serazene.some((p) => p.rok)) return [['', serazene]];
   const stoleti = [];   // nejdřív celá století, pak spojit krátká: jedno století se nikdy nerozdělí
   for (const p of serazene.filter((x) => x.rok)) {
@@ -23,7 +35,7 @@ export function oddily(serazene, nejmin = 2, KRATKY = 6) {
   const bez = serazene.filter((x) => !x.rok);
   // spojená století mají v názvu i konec, ať pod „Od roku 1700“ nepřekvapí příběh z roku 1838; poslední skupina jde do dneška
   const nazev = (x, i) => (x.do - x.od > 99 && i < out.length - 1 ? `Roky ${x.od}–${x.do}` : `Od roku ${x.od}`);
-  return [...out.map((x, i) => [nazev(x, i), x.p]), ...(bez.length ? [['Další příběhy', bez]] : [])];
+  return [...out.map((x, i) => [nazev(x, i), x.p]), ...(bez.length ? [[BEZ_TEMATU, bez]] : [])];
 }
 
 /** Předchozí a další příběh a pořadí (od 1); null, když příběh v seznamu není nebo je jediný. */

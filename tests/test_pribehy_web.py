@@ -17,6 +17,11 @@ assert.deepStrictEqual(oddily(s).map(([n, l]) => [n, l.length]), [['Od roku 1600
 assert.deepStrictEqual(oddily(s.slice(0, 3)).map(([n]) => n), [''], 'pár příběhů se nedělí');
 const roky = serad([1650, 1660, 1670, 1710, 1838, 1849, 1910, 1920, 1930, 2001].map((r) => p(String(r), String(r))));
 assert.deepStrictEqual(oddily(roky).map(([n, l]) => [n, l.map((x) => x.rok)]), [['Od roku 1600', [1650, 1660, 1670]], ['Roky 1700–1899', [1710, 1838, 1849]], ['Od roku 1900', [1910, 1920, 1930, 2001]]], 'století se nerozdělí mezi dvě skupiny');
+const t = (slug, obdobi, tema) => ({ slug, obdobi, tema });
+const st = serad([t('navrat', '1668', 'Dům'), t('valky', '1914', 'Obec'), t('dum', '1838', 'Dům'), t('nic', '1500', ''), t('dvur', '1600', 'Dvory')], ['Obec', 'Dům']);
+assert.deepStrictEqual(oddily(st).map(([n, l]) => [n, l.map((x) => x.slug)]), [['Obec', ['valky']], ['Dům', ['navrat', 'dum']], ['Dvory', ['dvur']], ['Další příběhy', ['nic']]], 'témata v pořadí z web.json, uvnitř podle poradi');
+const { vedlejsi } = await import(new URL('osa.js', L)), ud = (n, hl = []) => Array.from({ length: n }, (_, i) => ({ i, hlavni: hl.includes(i) }));
+assert.deepStrictEqual([vedlejsi(ud(15, [1])).size, vedlejsi(ud(16)).size, vedlejsi(ud(30, [2, 29])).size], [0, 6, 28], 'krátké století celé, bez značek prvních deset, jinak jen hlavní');
 assert.deepStrictEqual([sousedi(s, 'a').pred, sousedi(s, 'a').dalsi.slug, sousedi(s, 'x'), sousedi([s[0]], 'a')], [undefined, 'b', null, null]);
 
 const ref = (n) => `<sup><a href="#fn-${n}" id="r-${n}" data-footnote-ref>${n}</a></sup>`;
@@ -26,6 +31,11 @@ const { skupiny } = rozeber(html);
 assert.deepStrictEqual(skupiny.map((g) => [g.nazev, g.uvod, g.karty.map((k) => k.nazev)]), [['Ves', '<p>Úvod.</p>', ['Zvon', 'Mlýn']], ['', '', ['Sama']]]);
 assert.deepStrictEqual([skupiny[0].karty[0].html, skupiny[0].karty[0].prameny], ['<p>Visel. Spadl.</p>', ['Kronika', 'Matrika']]);
 assert(skupiny[0].dalsi.includes('Víc') && !skupiny[0].karty[1].html.includes('Víc'));
+const dz = rozeber('<h2 id="a">A</h2><p data-domy="obec"></p><p>Úvod</p><h3 id="b">B</h3><p>x <a href="/dum/7/">č</a></p><h3 id="c">C</h3><p data-domy="12 ev-3"></p><p>y</p><h2 id="d">D</h2><p><a href="/dum/9-puvodni/#rok=1800">a</a> <a href="/dum/9/">b</a> <a href="/dum/9/">c</a> <a href="/domy/">d</a></p>').skupiny;
+assert.deepStrictEqual(dz.flatMap((g) => g.karty.map((k) => k.domy)), [['obec'], ['12', 'ev-3'], ['9-puvodni', '9']], 'značka u karty, pak u skupiny, pak odkazy');
+assert(!JSON.stringify(dz).includes('data-domy'), 'značka se na webu neukáže');
+const { rozdel } = await import(new URL('sloupce.js', L));
+assert.deepStrictEqual(rozdel([500, 100, 100, 100], 2), [0, 1, 1, 1]);
 assert.deepStrictEqual(doSloupcu(skupiny[0].karty).flat().map((x) => x.poradi).sort(), [0, 1], 'žádná karta se neztratí');
 
 const lide = { o: { pohlavi: 'M', umrti: { datum: '1. 1. 1810' } }, d: { pohlavi: 'Z', narozeni: { datum: '5. 6. 1830' }, umrti: { datum: '1900' } } };
@@ -74,6 +84,36 @@ class Kresby(Projekt):
         self.assertIn("příběh bude bez ní", p.stdout)
         self.assertEqual(json.loads(self.text("web", "src", "data", "site.json"))["config"]["dalsiPribehy"][0]["kresba"], "")
         self.assertNotEqual(self.pribeh("../web.json").returncode, 0)
+
+
+class DomyPribehu(Projekt):
+    def domy(self, slug, hlavicka):
+        with open(self.path("data", f"pribeh_{slug}.md"), "w", encoding="utf-8") as f:
+            f.write(f"---\ntitle: Příběh\n{hlavicka}---\n\nText.\n")
+        p = self.nastroj("export_web.py")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        site = json.loads(self.text("web", "src", "data", "site.json"))
+        return next(s["domy"] for s in site["config"]["dalsiPribehy"] if s["slug"] == slug), p.stdout
+
+    def test_ke_kterym_domum_pribeh_patri(self):
+        self.napln()
+        klic = next(iter(json.loads((self.nastroj("export_web.py"), self.text("web", "src", "data", "site.json"))[1])["houses"]))
+        self.assertEqual(self.domy("mlyn", "")[0], [])
+        self.assertEqual(self.domy("obec", "")[0], ["obec"])
+        self.assertEqual(self.domy(f"cp{klic}", "")[0], [klic])
+        self.assertEqual(self.domy("rod", f"dum: {klic}\n")[0], [klic])
+        domy, vypis = self.domy("rod", f"domy: [{klic}, obec, 999]\n")
+        self.assertEqual(domy, [klic, "obec"])
+        self.assertIn("dům „999“", vypis)
+
+    def test_znacka_u_zajimavosti(self):
+        with open(self.path("data", "zajimavosti.md"), "w", encoding="utf-8") as f:
+            f.write("## Zvon\ndomy: ev. 3, obec\n\nVisel.\n\n## Mlýn\n\nV textu domy: nic.\n")
+        self.assertEqual(self.nastroj("export_web.py").returncode, 0)
+        t = self.text("web", "src", "generated", "zajimavosti.md")
+        self.assertIn('<p data-domy="ev-3 obec"></p>', t)
+        self.assertIn("V textu domy: nic.", t)
+        self.assertNotIn("domy: ev. 3", t)
 
 
 class PredLetopoctem(Projekt):

@@ -8,12 +8,12 @@ Obrázky jsou z [ukázkového projektu](../ukazka/README.md). Dům, lidé a udá
 ## Přehledné menu
 
 Stránky jsou ve čtyřech rozbalovacích skupinách (Příběhy, Dům a lidé, Obec a mapy, Prameny) a u každé je napsané, k čemu slouží.
-Skupina, ve které zrovna jste, je podtržená. Na mobilu se tytéž skupiny rozbalují pod sebou. Hlavička, písmo, barvy i tlačítka
+Skupina, ve které zrovna jste, je podtržená, a skupina s jedinou stránkou je rovnou odkaz. Píše-li web o více domech, hlavní dům je v menu pod svým číslem a seznam všech domů u obce. Na mobilu se tytéž skupiny rozbalují pod sebou. Hlavička, písmo, barvy i tlačítka
 jsou stejné jako na webu ze skillu rodokmen, takže weby jedné rodiny vypadají jako celek.
 
 <table><tr>
 <td width="68%"><img src="../fork_menu.jpg" alt="Menu na počítači s rozbalenou skupinou Dům a lidé"></td>
-<td><img src="../fork_menu_mobil.jpg" alt="Totéž menu na mobilu"></td>
+<td><img src="../fork_menu_mobil.jpg" alt="Menu na mobilu s rozbalenou skupinou Obec a mapy"></td>
 </tr><tr>
 <td>Na počítači</td>
 <td>Na mobilu</td>
@@ -34,14 +34,18 @@ příběhy a zajímavosti, pod nimi ukáže místa v textu. Klepnutí na výsled
 
 ## Příběhy s kresbou
 
-Příběhy jdou za sebou podle doby, od sedmi se dělí po stoletích. Každý může mít vlastní kresbu, stejnou nahoře i na kartě.
+Příběhy jdou za sebou podle doby, od sedmi se dělí po stoletích. Když jich je hodně, můžou být rozdělené podle témat, třeba Dům, Obec a Rodina. Každý může mít vlastní kresbu, stejnou nahoře i na kartě.
 Kapitoly jsou na počítači vedle textu, na mobilu v liště nahoře, a zůstávají vidět i při čtení. Když nadpis odjede, ukáže se nad nimi i název příběhu a šipky. Na další nebo předchozí příběh se přejde tlačítkem nebo šipkami na klávesnici.
 
 <img src="../fork_kresba.jpg" alt="Začátek příběhu: roky, název a kresba kovadliny, vpravo přechod mezi příběhy a kapitoly" width="620">
 
+<img src="../fork_temata.jpg" alt="Stránka Příběhy rozdělená podle témat: dům, obec a lidé z kovárny, u každého příběhu kresba" width="620">
+
+*Příběhy rozdělené podle témat.*
+
 - **Na webu:** Příběhy.
-- **Řekněte asistentovi:** „Nakresli k příběhům obrázky a ukaž mi je.“
-- **Potřebuje:** v hlavičce příběhu `obdobi` a `kresba`. Bez kresby zůstane na kartě fotka nebo výřez zápisu.
+- **Řekněte asistentovi:** „Nakresli k příběhům obrázky a ukaž mi je.“ „Rozděl příběhy podle témat.“
+- **Potřebuje:** v hlavičce příběhu `obdobi` a `kresba`, pro témata `tema`. Bez kresby zůstane na kartě fotka nebo výřez zápisu.
 
 ## Zajímavosti v kartách
 
@@ -49,6 +53,17 @@ Krátké příhody jsou v kartách po skupinách. Prameny má každá u sebe pod
 
 - **Na webu:** Zajímavosti.
 - **Potřebuje:** nic, web si karty složí z `zajimavosti.md`.
+
+## Výběr domu
+
+Píše-li web o více domech, na stránkách Příběhy, Zajímavosti a Prameny jde vybrat jeden z nich nebo celou obec. Příběh patří třeba i
+k několika domům a najdete ho na stránce každého z nich.
+
+<img src="../fork_vyber_domu.jpg" alt="Stránka Příběhy s vybraným domem: zůstaly jen příběhy, které k němu patří, na kartách jsou štítky domů" width="620">
+
+- **Na webu:** Příběhy, Zajímavosti, Prameny. Ze stránky domu vedou odkazy rovnou na vyfiltrovaný seznam.
+- **Řekněte asistentovi:** „Přiřaď příběhy k domům, o kterých vyprávějí.“
+- **Potřebuje:** aspoň dva domy.
 
 ## Kratší úvod
 

@@ -1,31 +1,28 @@
 ---
 import Base from '../layouts/Base.astro';
-import { houseList, href, village, pojmy, config } from '../lib/data.js';
-// rok převzetí; když chybí (v datech „?“), aspoň „do <rok>“
-const takeoverYear = (o) => (/\d/.test(o.since) ? o.since : /\d/.test(o.until) ? `do ${o.until}` : o.until || '?');
+import { houseList, mainHouse, href, village, pojmy, config } from '../lib/data.js';
+import { sklon } from '../lib/pocty.js';
+// Karta jen ukáže, oč jde: jméno, druh, rody a od kdy hospodáře známe. Jejich celý seznam je na stránce domu.
+const rody = (h) => [...new Set(h.owners.map((o) => o.rod).filter(Boolean))].join(', ');
+const hospodari = (h) => {
+  const n = h.owners.filter((o) => o.st !== 'unk').length, roky = h.owners.flatMap((o) => `${o.since} ${o.until}`.match(/\d{4}/g) ?? []).map(Number);
+  return n ? `${n} ${sklon(n, 'držitel', 'držitelé', 'držitelů')}${roky.length ? ` od roku ${Math.min(...roky)}` : ''}` : '';
+};
 ---
 <Base title="Domy">
   <h1>Domy{village.name && (pojmy.vlastni ? ` ${pojmy.misto_2} ${village.name}` : ` v obci ${village.name}`)}</h1>
   <p class="lead">{config.texty?.domy || 'Domy podle čísla popisného. Čísla se zaváděla v letech 1770–1771 a během 19. století se často měnila – u domu je uvedeno, pod jakými čísly ho v pramenech najdete.'}</p>
   <div class="house-grid">
     {houseList.map((h) => (
-      <a class="card card-link house-card" href={href.house(h.slug)}>
+      <a class={`card card-link house-card${h.slug === mainHouse?.slug ? ' house-hlavni' : ''}`} href={href.house(h.slug)}>
         <div class="house-top">
           <span class="house-cp"><small>čp.</small>{h.cp}</span>
           <div>
             <h2>{h.name || h.kind || 'dům'}</h2>
-            {(h.part || (h.name && h.kind)) && <p class="small muted">{[h.part, h.name && h.kind].filter(Boolean).join(' · ')}</p>}
+            <p class="small muted">{[h.part, h.name && h.kind, hospodari(h)].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
-        {h.owners.length > 0 && (
-          <>
-            <p class="house-label">Držitelé</p>
-            <ol class="owner-list">
-              {h.owners.map((o) => <li><span class="yrs">{takeoverYear(o)}</span>{o.name}</li>)}
-            </ol>
-          </>
-        )}
-        <span class="more-link">Dějiny domu <span class="arr" aria-hidden="true"></span></span>
+        {rody(h) && <p class="house-rody">{rody(h)}</p>}
       </a>
     ))}
   </div>

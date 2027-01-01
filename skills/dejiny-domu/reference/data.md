@@ -71,6 +71,8 @@ ISSUES = [("Kdy dům dostal číslo 12?", "Otevřené: v matrice 1786 je Novák 
 - `rok` / `od` / `do` jako text: „1352“, „22. 7. 1352“, „asi 1600“, „před 1654“. Web řadí podle prvního čtyřčíslí,
   bez něj přibližně podle století („konec 18. století“, „50. léta 20. století“); „80. léta“ bez století skončí na konci.
 - `udalosti`: stavba, požár, přestavba, dělení gruntu, prodej, sčítání (shrnutí domácnosti), válka, elektrifikace…
+  `hlavni=True` (i v `OBEC_UDALOSTI`) označí pár nejdůležitějších: století s víc než 15 událostmi ukáže nejdřív jen je, ostatní
+  tlačítkem. Bez značek ukáže prvních deset.
 - `drzitele`: jeden řádek = jeden držitel (u manželů „Jan a Marie Novákovi“), `jak` = koupě / dědictví / přiženění / dražba / přídělem.
   `rod` (nepovinné) = společné jméno rodiny, která dům držela přes víc držitelů, i po dceři (`"Novákovi a potomci"`): na webu
   jedna barva pásu a součet let.
@@ -242,7 +244,8 @@ je v `pracovni/`, „na web ne“) dej v markdownu do `<!-- … -->`, v `domy.py
 - `zajimavosti.md` – `## Nadpis` + krátký text (delší jako příběh, `pribehy.md`), odkazy `[čp. 12](/dum/12/)`,
   `[zápis](/zdroj/<klic>/)`. Od ~10 položek seskup: `## Skupina` (dům, ves, rodina) + jedna věta úvodu, položky `###`,
   ve skupině podle času. Odkaz hned pod `## Skupinou` na samostatném řádku (`[Celý příběh domu →](/pribehy/cp12/)`) web
-  ukáže jako tlačítko na konci skupiny.
+  ukáže jako tlačítko na konci skupiny. Výběr domu pozná domy z odkazů `/dum/…/`; když to nesedí nebo odkaz chybí, napiš hned
+  pod nadpis položky (nebo skupiny) řádek `domy: 12, obec`, na webu není vidět a má přednost.
 - `pribeh.md` – „Příběh domu“: frontmatter `title`, `lead` + kapitoly `##` (`pribehy.md`).
 - `pribeh_<slug>.md` – další příběhy → `/pribehy/<slug>/`; frontmatter navíc `poradi`, `obdobi`, `kresba`, `obrazek` (`pribehy.md`).
 - `pametnici.md` (na web nejde), `archivni_dotazy.md` – volný text.

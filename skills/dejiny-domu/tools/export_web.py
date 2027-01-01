@@ -221,6 +221,16 @@ def group_buttons(md):
     return "".join(parts)
 
 
+def klice_domu(hodnota):
+    """„12, ev. 3, obec“ → adresy domů ["12", "ev-3", "obec"]; snese i zápis [12, "45"]."""
+    return list(dict.fromkeys(k for x in str(hodnota).strip().strip("[]").split(",") if (k := slugify(x))))
+
+
+def domy_zajimavosti(md):
+    """Řádek „domy: 12, obec“ hned pod nadpisem zajímavosti → neviditelná značka pro výběr domu (lib/zajimavosti.js)."""
+    return re.sub(r"(?m)^(#{2,3} .*\n)\s*domy:[ \t]*(.*)\n?", lambda m: f'{m.group(1)}\n<p data-domy="{" ".join(klice_domu(m.group(2)))}"></p>\n\n', md)
+
+
 def odkazy_na_rok(md, slug, rok):
     """Pod kapitolu příběhu domu s rokem v nadpisu („## Novákovi (1858–1906)“) odkaz na Dům v roce (dum_v_roce.py)."""
     casti, pouzite = re.split(r"(?m)^(?=## )", md), set()
@@ -430,7 +440,7 @@ def owner_year(o):
 def event(e, recs, poznamky=False):
     """Událost pro web; note (může být pracovní) jen se zapnutým web.json → poznamky_udalosti."""
     return dict(year=str(e.get("rok", "")), text=e.get("text", ""), st=e.get("st", "unk"), status=STATUS.get(e.get("st"), ""),
-                source=e.get("zdroj", ""), caveats=vyhrady(e), records=cited(e, recs), note=e.get("note", "") if poznamky is True else "")
+                source=e.get("zdroj", ""), caveats=vyhrady(e), records=cited(e, recs), note=e.get("note", "") if poznamky is True else "", **({"hlavni": True} if e.get("hlavni") else {}))
 
 
 def podoba_jmena(p, recs):
@@ -584,12 +594,12 @@ def main():
         if not m:
             continue
         text = strip_comments(open(os.path.join(DATA, fn), encoding="utf-8-sig").read())
-        fm = dict(re.findall(r"^(title|lead|poradi|obdobi|obrazek|kresba|kresba_popis|dum):\s*(.*)$", text.split("---")[1] if text.startswith("---") else "", re.M))
+        fm = dict(re.findall(r"^(title|lead|poradi|obdobi|obrazek|kresba|kresba_popis|dum|domy|tema):\s*(.*)$", text.split("---")[1] if text.startswith("---") else "", re.M))
         extra_stories.append(dict(slug=m.group(1), title=fm.get("title", m.group(1)).strip().strip("'\""),
                                   lead=fm.get("lead", "").strip().strip("'\""), text=text,
                                   poradi=int(fm.get("poradi", "99").strip() or 99),
                                   dum=slugify(fm.get("dum", "").strip().strip("'\"")) or re.sub(r"^cp", "", m.group(1)),
-                                  obdobi=fm.get("obdobi", "").strip(), obrazek=fm.get("obrazek", "").strip(),
+                                  domy=klice_domu(fm.get("domy", "")), obdobi=fm.get("obdobi", "").strip(), tema=fm.get("tema", "").strip().strip("'\""), obrazek=fm.get("obrazek", "").strip(),
                                   kresba=fm.get("kresba", "").strip(), kresba_popis=fm.get("kresba_popis", "").strip().strip("'\"")))
     over_jmena_obrazku("data/pribeh_*.md obrazek", [st["obrazek"] for st in extra_stories if st["obrazek"]])
     kresby_na_web(extra_stories)
@@ -604,6 +614,13 @@ def main():
         public_cfg["uvod"] = {k: v for k, v in cfg["uvod"].items() if k not in ("foto", "foto_popis")}
     # hlavni_dum: false = projekt bez hlavního domu (celá ves, osada); prázdné = první dům v pořadí
     main_house = None if cfg.get("hlavni_dum") is False else slugify(cfg.get("hlavni_dum", "")) or next(iter(houses), "")
+    hlavni_pribeh = (cfg.get("pribeh") or {}).get("hlavni")
+    for st in public_cfg["dalsiPribehy"]:   # ke kterým domům příběh patří (výběr domu na webu); „obec“ = celá ves
+        for k in st["domy"]:
+            if k != "obec" and k not in houses:
+                print(f"POZOR: data/pribeh_{st['slug']}.md: domy – dům „{k}“ v domy.py není, na webu se vynechá")
+        sam = main_house if st["slug"] == hlavni_pribeh and st["dum"] not in houses else st["dum"]
+        st["domy"] = [k for k in st["domy"] or [sam] if k == "obec" or k in houses]
     vse, nove, upozorneni = novinky(cfg)
     public_cfg["maNovinky"], public_cfg["noveNovinky"] = bool(vse.strip()), len(nove)
     site = dict(config=public_cfg, village=village, houses=houses, mainHouse=main_house if main_house in houses else None,
@@ -627,7 +644,7 @@ def main():
         path = os.path.join(DATA, src)
         text = open(path, encoding="utf-8-sig").read() if os.path.exists(path) else ""
         text = strip_comments(re.sub(r"^# .*\n", "", text, count=1))
-        write(os.path.join(gen_dir, dst), prameny_do_poznamek(group_buttons(text), zapisy) if src == "zajimavosti.md" else text)
+        write(os.path.join(gen_dir, dst), prameny_do_poznamek(group_buttons(domy_zajimavosti(text)), zapisy) if src == "zajimavosti.md" else text)
     story = os.path.join(DATA, "pribeh.md")
     write(os.path.join(gen_dir, "pribeh.md"), hlavicka_v_uvozovkach(prameny_do_poznamek(strip_comments(open(story, encoding="utf-8-sig").read()), zapisy)) if has_story else "---\ntitle: Příběh\nlead: ''\n---\n")
     stories_dir = os.path.join(gen_dir, "pribehy")

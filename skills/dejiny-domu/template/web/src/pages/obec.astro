@@ -25,7 +25,7 @@ const sekce = [
     <div>
       <h1>{config.texty?.nadpis_obce || village.name || velke(pojmy.misto)}</h1>
       {village.desc && <p class="lead"><TextSOdkazy text={village.desc} /></p>}
-      <p class="tlacitka">{pribeh && <a class="btn" href="/pribehy/obec/">Přečíst příběh {pojmy.misto_2} →</a>}{houseList.length > 1 && <a class="btn btn-ghost" href="/domy/">Domy</a>}</p>
+      <p class="tlacitka">{pribeh && <a class="btn" href="/pribehy/obec/">Přečíst příběh {pojmy.misto_2} →</a>}{houseList.length > 1 && <a class="btn btn-ghost" href="/domy/">Všechny domy</a>}</p>
     </div>
     <KartaMista img={fotky[0]?.img} radky={[
       [config.texty?.nejstarsi_zminka || 'Nejstarší zmínka', config.nejstarsi_zminka || stats.oldest],

@@ -14,6 +14,8 @@ const klice = [...new Set(pas.map(klic).filter(Boolean))];
 const barva = (k) => BARVY[klice.indexOf(k) % BARVY.length];
 const jmeno = (x) => (x.i == null ? 'nevíme' : h.owners[x.i].name);
 const start = scitani[0]?.rok ?? od;
+// rody nesou jen roky: „dnes“ je rod, jehož poslední držitel má v datech „dosud“
+const dnes = (x) => (x.dosud ? 'dnes' : x.do);
 const letopocty = [];
 const krok = delka > 220 ? 50 : delka > 90 ? 25 : 10;
 for (let y = Math.ceil(od / krok) * krok; y <= konec; y += krok) letopocty.push(y);
@@ -22,17 +24,17 @@ const let_ = (n) => `${n} ${n === 1 ? 'rok' : n < 5 ? 'roky' : 'let'}`;
 <section class="vr" data-vr={`/data/dum-${h.slug}.json`} data-start={start} data-pagefind-ignore>
   <h2 id="v-roce">Komu dům patřil a kdo v něm žil</h2>
   <div class="vr-pas">
-    {rody.length > 0 && <div class="vr-rody">{rody.filter((r) => (r.do - r.od) / delka > 0.12).map((r) => <span style={`${styl(r)};--b:${barva(r.nazev)}`} title={`${r.nazev}, ${r.od}–${r.do}`}><b>{r.nazev}</b> {r.do > r.od && let_(r.do - r.od)}</span>)}</div>}
+    {rody.length > 0 && <div class="vr-rody">{rody.filter((r) => (r.do - r.od) / delka > 0.12).map((r) => <span style={`${styl(r)};--b:${barva(r.nazev)}`} title={`${r.nazev}, ${r.od}–${dnes(r)}`}><b>{r.nazev}</b> {r.do > r.od && let_(r.do - r.od)}</span>)}</div>}
     <div class="vr-drz">
       {pas.map((x, i) => {
         const k = klic(x, i);
-        return <button type="button" data-rok={x.od} class={k ? undefined : 'vr-nevime'} style={`${styl(doDalsiho(x, i))};--b:${k ? barva(k) : ''}`} title={`${jmeno(x)}, ${x.presne ? '' : 'asi '}${x.od}–${x.do}`} aria-label={`${jmeno(x)}, ${x.od} až ${x.do}`}></button>;
+        return <button type="button" data-rok={x.od} class={k ? undefined : 'vr-nevime'} style={`${styl(doDalsiho(x, i))};--b:${k ? barva(k) : ''}`} title={`${jmeno(x)}, ${x.presne ? '' : 'asi '}${x.od}–${dnes(x)}`} aria-label={`${jmeno(x)}, ${x.od} až ${dnes(x)}`}></button>;
       })}
     </div>
     <input type="range" min={od} max={konec} value={start} step="1" aria-label="Rok" disabled data-posuv />
     <div class="vr-osa" aria-hidden="true">{letopocty.map((y) => <span style={`left:${((y - od) / delka) * 100}%`}>{y}</span>)}</div>
   </div>
-  {rody.length > 0 && <ul class="vr-legenda small">{rody.map((r) => <li><i style={`background:${barva(r.nazev)}`}></i>{r.nazev} <span class="muted">{r.od === r.do ? r.od : `${r.od}–${r.do}`}</span></li>)}</ul>}
+  {rody.length > 0 && <ul class="vr-legenda small">{rody.map((r) => <li><i style={`background:${barva(r.nazev)}`}></i>{r.nazev} <span class="muted">{r.od === r.do ? r.od : `${r.od}–${dnes(r)}`}</span></li>)}</ul>}
   <div class="vr-panel card" data-panel hidden>
     <div class="vr-hlava">
       <button type="button" data-skok="-1" aria-label="předchozí rok, o kterém něco víme">‹</button>

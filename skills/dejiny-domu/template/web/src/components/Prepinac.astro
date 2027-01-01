@@ -1,16 +1,21 @@
 ---
-// Přepínač domů na stránkách Jména a Statistiky (web.json → lide.podle_domu); s jedním domem se neukáže.
+// Výběr domu na stránkách Jména a Statistiky (web.json → lide.podle_domu), vzhled jako VyberDomu.astro; s jedním domem se
+// neukáže. Každý dům má vlastní stránku, bez JavaScriptu zůstanou odkazy.
 import { prepinac } from '../lib/lide.js';
 const { stranka, dum } = Astro.props;
 const domy = prepinac(stranka);
 ---
 {domy.length > 1 && (
-  <nav class="prepinac" aria-label="Výběr domu">
-    {domy.map((d) => <a href={d.url} aria-current={d.dum === dum ? 'page' : undefined}>{d.nazev}</a>)}
-  </nav>
+  <label class="vyber-domu vyber-stranky" hidden><span>Dům</span>
+    <select autocomplete="off">{domy.map((d) => <option value={d.url} selected={d.dum === dum}>{d.nazev}</option>)}</select>
+  </label>
+  <noscript><p>{domy.map((d, i) => <>{i > 0 && ' · '}<a href={d.url} aria-current={d.dum === dum ? 'page' : undefined}>{d.nazev}</a></>)}</p></noscript>
 )}
-<style>
-  .prepinac { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 1.2rem; }
-  .prepinac a { padding: 0.35rem 0.9rem; border: 1px solid var(--brown); border-radius: 999px; text-decoration: none; color: var(--brown); }
-  .prepinac a[aria-current] { background: var(--brown); color: #fff; }
-</style>
+<script>
+  const stranky = document.querySelector<HTMLSelectElement>('.vyber-stranky select');
+  if (stranky) {
+    stranky.closest('label')!.hidden = false;
+    stranky.addEventListener('change', () => { location.href = stranky.value; });
+    addEventListener('pageshow', () => { stranky.value = location.pathname; });   // po Zpět ukazuje dům této stránky
+  }
+</script>

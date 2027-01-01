@@ -3,15 +3,18 @@
 import Base from '../layouts/Base.astro';
 import ListaSekci from '../components/ListaSekci.astro';
 import { config, houseList, pojmy, velke, popiskyMenu } from '../lib/data.js';
-import { rozeber, doSloupcu } from '../lib/zajimavosti.js';
-import { compiledContent } from '../generated/zajimavosti.md';
-const { uvod, skupiny } = rozeber(await compiledContent());
+import VyberDomu from '../components/VyberDomu.astro';
+import { doSloupcu } from '../lib/zajimavosti.js';
+import { volby, zajimavosti } from '../lib/podle-domu.js';
+const { uvod, skupiny } = zajimavosti;
+const domy = skupiny.flatMap((s) => s.karty.map((k) => k.domy));
 const pojmenovane = skupiny.filter((s) => s.nazev);
 ---
 <Base title="Zajímavosti">
   <h1>Zajímavosti</h1>
   <p class="lead">Co nás při hledání nejvíc překvapilo{config.texty?.zajimavosti ? ` – ${config.texty.zajimavosti}` : '.'}</p>
   {uvod && <div class="prose"><Fragment set:html={uvod} /></div>}
+  <VyberDomu volby={volby(domy)} celkem={domy.length} />
   {pojmenovane.length > 1 && <ListaSekci nazev="Skupiny zajímavostí" sekce={pojmenovane.map((s) => ({ id: s.id, text: s.nazev }))} />}
   {skupiny.map((s) => {
     const sloupce = doSloupcu(s.karty);
@@ -21,7 +24,7 @@ const pojmenovane = skupiny.filter((s) => s.nazev);
         {s.uvod && <div class="prose muted"><Fragment set:html={s.uvod} /></div>}
         <div class={`zaj-karty po-${sloupce.length}`}>
           {sloupce.map((karty) => <div class="zaj-sloupec">{karty.map(({ k, poradi }) => (
-            <article class="zaj-karta" style={`order:${poradi}`}>
+            <article class="zaj-karta" data-domy={k.domy.join(' ')} style={`order:${poradi}`}>
               <h3 id={k.id}>{k.nazev}</h3>
               <div class="prose"><Fragment set:html={k.html} /></div>
               {k.prameny.length > 0 && (
@@ -50,6 +53,7 @@ const pojmenovane = skupiny.filter((s) => s.nazev);
   .zaj-karty.po-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .zaj-karty.po-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .zaj-sloupec { display: grid; gap: 1rem; min-width: 0; }
+  .zaj-sloupec[hidden] { display: none; }
   @media (max-width: 1000px) { .zaj-sloupec { display: contents; } .zaj-karty.po-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .zaj-karty.zaj-karty { grid-template-columns: minmax(0, 1fr); } }
   .zaj-karta { min-width: 0; padding: 1.3rem 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); break-inside: avoid; }

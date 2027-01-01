@@ -16,6 +16,7 @@ function skoc(posun = true) {
   const ukaz = (i: number) => {   // otevřít, co ho skrývá; false = na stránce vidět není
     const el = kde[i][0].parentElement!;
     for (let d = el.closest<HTMLDetailsElement>('details:not([open])'); d; d = d.parentElement!.closest<HTMLDetailsElement>('details:not([open])')) { if (el.closest('summary')?.parentElement === d) { if (!d.parentElement!.closest('details:not([open])')) break; continue; } d.open = true; }
+    el.closest('.vedlejsi')?.parentElement!.classList.remove('zkracena');   // zkrácená časová osa
     return rozsah(i).getClientRects().length > 0;
   };
   const cil = nalez.poradi.find(ukaz);

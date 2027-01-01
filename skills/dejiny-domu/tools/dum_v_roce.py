@@ -42,8 +42,9 @@ def drzitele(owners, letos):
         if not a and not b:
             continue
         od = min(a or b)
-        do = letos if DODNES.search(o["until"]) else max(b) if b else od
-        out.append(dict(i=i, od=od, do=max(od, do), st=o["st"], presne=not (NEPRESNE.search(o["since"]) or NEPRESNE.search(o["until"]))))
+        dosud = bool(DODNES.search(o["until"]))
+        do = letos if dosud else max(b) if b else od
+        out.append(dict(i=i, od=od, do=max(od, do), st=o["st"], presne=not (NEPRESNE.search(o["since"]) or NEPRESNE.search(o["until"])), **({"dosud": True} if dosud else {})))
     mezery, konec = [], None
     for x in sorted(out, key=lambda x: (x["od"], x["do"])):
         if konec is not None and x["od"] > konec + 1:
@@ -61,6 +62,8 @@ def rody(pas, owners):
             out[-1]["do"] = max(out[-1]["do"], x["do"])
         else:
             out.append(dict(nazev=r, od=x["od"], do=x["do"]))
+        if x.get("dosud"):
+            out[-1]["dosud"] = True
     return [r for r in out if r["nazev"]]
 
 

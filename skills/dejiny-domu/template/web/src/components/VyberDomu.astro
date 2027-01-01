@@ -1,0 +1,61 @@
+---
+// Výběr domu: nechá na stránce jen karty s data-domy vybraného domu, prázdné oddíly (section) schová i z pásu částí.
+// Volba je v adrese (?dum=12). Bez JavaScriptu se neukáže a je vidět všechno. volby = lib/podle-domu.js
+const { volby, celkem } = Astro.props;
+---
+{volby.length > 0 && (
+  <label class="vyber-domu" hidden><span>Dům</span>
+    <select autocomplete="off"><option value="">Vše ({celkem})</option>{volby.map((v) => <option value={v.dum}>{v.nazev} ({v.n})</option>)}</select>
+  </label>
+)}
+
+<script>
+  import { rozdel } from '../lib/sloupce.js';
+  import { sklon } from '../lib/pocty.js';
+  const vyber = document.querySelector<HTMLSelectElement>('.vyber-domu select');
+  if (vyber) {
+    const lista = document.querySelector<HTMLElement>('.lista-sekci');
+    const oddily = [...document.querySelectorAll<HTMLElement>('main section')].filter((s) => s.querySelector('[data-domy]')).map((el) => {
+      const mrizka = el.querySelector<HTMLElement>('.zaj-karty'), id = el.querySelector('h2[id]')?.id;
+      const karty = [...el.querySelectorAll<HTMLElement>('[data-domy]')].sort((a, b) => (+a.style.order || 0) - (+b.style.order || 0));
+      return { el, mrizka, karty, sloupce: [...(mrizka?.children ?? [])] as HTMLElement[], puvodni: karty.map((k) => k.parentElement!), trida: mrizka?.className ?? '',
+        odkaz: id ? [...(lista?.querySelectorAll('a') ?? [])].find((a) => decodeURIComponent(a.hash.slice(1)) === id) : undefined };
+    });
+    const ukaz = () => {
+      for (const o of oddily) {
+        const videt = o.karty.filter((k) => !vyber.value || k.dataset.domy!.split(' ').includes(vyber.value));
+        for (const k of o.karty) k.hidden = !videt.includes(k);
+        o.el.hidden = !videt.length;
+        if (o.odkaz) {
+          o.odkaz.hidden = !videt.length;
+          const popis = o.odkaz.querySelector('small');
+          if (popis) popis.textContent = `${videt.length} ${sklon(videt.length, 'příběh', 'příběhy', 'příběhů')}`;
+        }
+        if (!o.mrizka) continue;
+        o.mrizka.className = o.trida;   // sloupce se počítají při sestavení; po výběru znovu, ať nezůstanou díry
+        o.karty.forEach((k, i) => o.puvodni[i].append(k));
+        if (videt.length && videt.length < o.karty.length) {
+          const pocet = Math.min(3, videt.length);
+          o.mrizka.className = `zaj-karty po-${pocet}`;
+          rozdel(videt.map((k) => k.offsetHeight + 16), pocet).forEach((kam: number, i: number) => o.sloupce[kam].append(videt[i]));
+        }
+        for (const s of o.sloupce) s.hidden = ![...s.children].some((k) => !(k as HTMLElement).hidden);
+      }
+      for (const e of document.querySelectorAll<HTMLElement>('[data-bez-vyberu]')) e.hidden = !!vyber.value;   // fotky domu jsou na jeho stránce
+      if (lista) lista.hidden = lista.querySelectorAll('a:not([hidden])').length < 2;
+      dispatchEvent(new Event('resize'));   // pás částí se přeměří
+    };
+    const u = new URLSearchParams(location.search), cil = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    vyber.value = u.get('dum') ?? '';
+    if (vyber.selectedIndex < 0) vyber.value = '';
+    ukaz();
+    if (cil && vyber.value && !cil.offsetParent) { vyber.value = ''; ukaz(); cil.scrollIntoView(); }   // odkaz na kartu, kterou by výběr schoval
+    vyber.addEventListener('change', () => {
+      const p = new URLSearchParams(location.search);
+      if (vyber.value) p.set('dum', vyber.value); else p.delete('dum');
+      history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+      ukaz();
+    });
+    vyber.closest('label')!.hidden = false;
+  }
+</script>

@@ -40,7 +40,7 @@
  "verejny": false,
  "texty": {
   "domy": "Domy podle čísla popisného. Číslo 7 patřilo postupně dvěma domům, každý má vlastní stránku.",
-  "pribehy": "Příběhy domů a vsi."
+  "pribehy": "Příběhy domu, vsi a lidí z kovárny."
  },
  "lide": {
   "zijici": true,
@@ -68,5 +68,10 @@
    "popis": "druhý dům rodiny",
    "adresa": "https://mlyn.example.cz"
   }
+ ],
+ "temata": [
+  "Dům číslo 7",
+  "Obec",
+  "Lidé z kovárny"
  ]
 }

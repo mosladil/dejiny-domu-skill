@@ -9,6 +9,7 @@ import NahledOsoby from '../components/NahledOsoby.astro';
 import Hledani from '../components/Hledani.astro';
 import { znak } from '../lib/znak.js';
 import { config, people, popiskyMenu, mainHouse, houseList, href, pojmy, velke } from '../lib/data.js';
+import { sklon } from '../lib/pocty.js';
 import Doplnky from '../components/Doplnky.astro';
 const siteName = config.nazev || 'Dějiny domu';
 const kratky = typeof config.nazev_kratky === 'string' && config.nazev_kratky.trim();   // do hlavičky na mobilu (web.json → nazev_kratky)
@@ -17,11 +18,13 @@ const path = Astro.url.pathname;
 const svetla = config.hlavicka !== 'tmava';   // světlá hlavička; web.json → hlavicka: "tmava" vrátí tmavou
 const navic = Array.isArray(config.menu?.navic) ? config.menu.navic : [];
 const lide = navic.filter((p) => ['/jmena/', '/statistiky/'].includes(p?.url));
+// skupina s jedinou položkou je rovnou odkaz
+const vicDomu = houseList.length > 1;   // „Dějiny domu“ a „Domy“ vedle sebe pletly: hlavní dům má v menu číslo, seznam domů je u obce
 // Menu: rozbalovací skupiny [název, [[adresa, název, k čemu je]]] a Hledat (podle skillu rodokmen). Úvod = název webu vlevo.
 const groups = [
   ['Příběhy', [...(config.maPribeh ? [['/pribehy/', config.pribeh?.menu || 'Příběh domu', 'delší vyprávění']] : []), ['/zajimavosti/', 'Zajímavosti', 'krátké příhody a nálezy'], ...(config.maNovinky ? [['/novinky/', 'Co je nového', 'poslední nálezy']] : [])]],
-  ['Dům a lidé', [...(mainHouse ? [[href.house(mainHouse.slug), 'Dějiny domu', 'komu patřil a kdo v něm žil']] : []), ...(houseList.length > 1 ? [['/domy/', 'Domy', 'podle čísla popisného']] : []), ...lide.map((p) => [p.url, p.nazev, p.url === '/jmena/' ? 'kdo tu žil a jak se jmenoval' : 'děti, věk, povolání'])]],
-  [`${velke(pojmy.misto)} a mapy`, [['/obec/', 'Obec', 'časová osa a místa'], ['/mapy/', 'Staré mapy', 'mapy a letecké snímky v čase'], ...(config.mapa_v_obci ? [] : [['/mapa/', 'Mapa', 'domy a místa na dnešní mapě']])]],
+  ['Dům a lidé', [...(mainHouse ? [[href.house(mainHouse.slug), vicDomu && /^\d/.test(mainHouse.cp) ? `Dům číslo ${mainHouse.cp}` : 'Dějiny domu', 'komu patřil a kdo v něm žil']] : []), ...lide.map((p) => [p.url, p.nazev, p.url === '/jmena/' ? 'kdo tu žil a jak se jmenoval' : 'děti, věk, povolání'])]],
+  [`${velke(pojmy.misto)} a mapy`, [['/obec/', 'Obec', 'časová osa a místa'], ...(vicDomu ? [['/domy/', 'Všechny domy', `${houseList.length} ${sklon(houseList.length, 'dům', 'domy', 'domů')} podle čísla`]] : []), ['/mapy/', 'Staré mapy', 'mapy a letecké snímky v čase'], ...(config.mapa_v_obci ? [] : [['/mapa/', 'Mapa', 'domy a místa na dnešní mapě']])]],
   ['Prameny', [['/zapisy/', 'Zápisy', 'výřezy s přepisem a překladem'], ['/hledame/', 'Co hledáme', 'otevřené otázky'], ['/denik/', 'Deník hledání', 'co jsme prošli, i bez výsledku']]],
 ].map(([nazev, odkazy], i) => [nazev, [...odkazy, ...navic.filter((p) => p?.skupina === i + 1 && p.nazev && !lide.includes(p)).map((p) => [p.url, p.nazev, p.popis])]]);
 // podstránka patří pod svou stránku v menu: další domy pod Domy, člověk pod Jména, zápis pod Zápisy
@@ -29,7 +32,7 @@ const NADRAZENA = { '/domy/': '/dum/', '/jmena/': '/clovek/', '/zapisy/': '/zdro
 const hlavni = mainHouse ? href.house(mainHouse.slug) : '';
 const tady = (url) => path.startsWith(url) || (!!NADRAZENA[url] && path.startsWith(NADRAZENA[url]) && path !== hlavni);
 // ikona k položce menu (v rozbalené nabídce a na mobilu); vlastní stránka bez ikony dostane kostku
-const IKONA = { '/pribehy/': 'kniha', '/zajimavosti/': 'hvezda', '/novinky/': 'zvonek', '/domy/': 'obec', '/jmena/': 'pero', '/statistiky/': 'graf', '/obec/': 'kostel', '/mapy/': 'hodiny', '/mapa/': 'mapa', '/zapisy/': 'listina', '/hledame/': 'otaznik', '/denik/': 'seznam', '/model/': 'kostka' };
+const IKONA = { '/pribehy/': 'kniha', '/zajimavosti/': 'hvezda', '/novinky/': 'zvonek', '/domy/': 'dum', '/jmena/': 'pero', '/statistiky/': 'graf', '/obec/': 'kostel', '/mapy/': 'hodiny', '/mapa/': 'mapa', '/zapisy/': 'listina', '/hledame/': 'otaznik', '/denik/': 'seznam', '/model/': 'kostka' };
 const SKUPINA_IKONA = ['kniha', 'dum', 'mapa', 'archiv'];
 const ikona = (url) => (url === hlavni ? 'dum' : IKONA[url] ?? 'kostka');
 const weby = config.weby ?? [];   // přepínač webů (web.json → weby)
@@ -66,7 +69,9 @@ const current = (url) => (path === url ? 'page' : tady(url) ? 'true' : undefined
         </details>
       )}
       <nav id="site-nav" aria-label="Hlavní menu">
-        {groups.map(([nazev, odkazy], i) => (
+        {groups.map(([nazev, odkazy], i) => odkazy.length === 1 ? (
+          <a class="nav-primo" href={odkazy[0][0]} aria-current={current(odkazy[0][0])}><Ikona jmeno={SKUPINA_IKONA[i]} />{popiskyMenu[odkazy[0][0]] || odkazy[0][1]}</a>
+        ) : (
           <details class:list={['nav-group', { 'nav-tady': odkazy.some(([url]) => tady(url)) }]} name="menu">
             <summary><Ikona jmeno={SKUPINA_IKONA[i]} />{nazev}</summary>
             <ul>

@@ -38,6 +38,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | skill rodokmen (mosladil) | příběhy podle doby s kresbou, kapitolami a přechodem na další (`pribehy.js`, `PribehNav`, `KartaPribehu`, `tools/kresba.py`), zajímavosti v kartách s prameny (`zajimavosti.js`), hledání v pramenech (`zapisy.astro`), náhled člověka po najetí na jméno (`NahledOsoby`) |
 | mosladil (vlastní) | čitelnost a ovládání (`vylepseni.css`: délka řádku, deník na mobilu jako karty, plochy pro prst, kontrast štítků), světlá hlavička jako výchozí (`hlavicka_svetla.css`, tmavá přes `hlavicka`), rozměry obrázků po sestavení (`rozmery.mjs`), posazení kreslených map podle dnešních parcel (`posad_mapu.py`), události „př. n. l.“, další klíče `texty` a `galerie.skryte`; stránka Domy se u jediného domu nenabízí |
 | mosladil (vlastní) | život člověka na ose s věkem (`zivot.js`), kratší úvod, popisek `texty.nejstarsi_zminka` a `nazev_kratky` |
+| mosladil (vlastní) | **výběr domu** (`VyberDomu.astro`, `podle-domu.js`, `sloupce.js`): pole `domy` v hlavičce příběhu a řádek `domy:` u zajímavosti, příběhy na stránce domu, výběr v pramenech; přepínač na Jménech a Statistikách má stejný vzhled |
 | skill rodokmen (mosladil) | **přepínač webů** v hlavičce (`web.json → weby`), naše je ikona webu s číslem domu (`znak`) |
 
 ## V čem se fork liší od originálu
@@ -52,6 +53,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.23.0+mos.3 | 1. 1. 2027 | výběr domu na stránkách Příběhy, Zajímavosti a Prameny, příběh u více domů; příběhy podle témat (`tema`, `web.json → temata`), dlouhé století na časové ose začíná hlavními událostmi (`hlavni=True`), „dnes“ místo letošního roku v pásu držitelů; v menu Dům číslo N a Všechny domy (u obce), skupina s jedinou položkou je rovnou odkaz, krátké karty domů |
 | 0.23.0+mos.2 | 1. 1. 2027 | příběhy podle doby s vlastní kresbou, život člověka na ose, zajímavosti v kartách, hledání v pramenech, kratší úvod; osa domu otevře století s nejvíc událostmi, popisek nejstarší zmínky, krátký název na mobil; světlá hlavička, čitelnost a větší plochy pro prst, `posad_mapu.py`; Jména a Statistiky uspořádané jako v rodokmenu; ikona webu s číslem domu (`znak`) |
 | 0.23.0+mos.1 | 1. 1. 2027 | sloučený originál 0.23.0 a vývoj po něm (do `907b63a`); web vypadá jako web rodokmenu, hledání odkudkoli, přehlednější stránka domu a obce, přepínač webů (`web.json → weby`). Odkaz na zápis uprostřed věty je teď číslo za slovem jako v originálu |
 | 0.22.0+mos.15 | 31. 12. 2026 | větší písmo a tisk v patičce; Otázky na sousedy; Jména a Statistiky jen pro vybrané domy (`podle_domu` jako seznam); 3D model jako stránka webu (`sestav.py --web`), zvýraznění kopců (`prevyseni`), jméno domu v nadpisu karty, odkaz na skupinu domů, tlačítko 3D na stránkách domů. Kdo má model jako samostatnou stránku, nic měnit nemusí |
