@@ -921,6 +921,43 @@ class TestExport(Projekt):
         self.assertTrue(os.path.exists(self.path("web", "public", "img", ZAZNAM["klic"] + ".jpg")))
         self.assertTrue(os.path.exists(self.path("web", "public", "zdroje", ZAZNAM["klic"] + ".jpg")))
 
+    def test_prekresli_jen_obrazek_se_zmenenymi_ramecky(self):   # #114
+        self.napln()
+        druhy = "lhota_scitani_cp12_1890_2"
+        for soubor, obj in (("zaznamy", {**ZAZNAM, "klic": druhy}), ("zvyrazneni", {"boxes": [[0.2, 0.2, 0.3, 0.3]]})):
+            self.assertEqual(self.zapis(soubor, druhy, obj).returncode, 0)
+        for d in ("vyrezy", "zdroje"):
+            shutil.copy(self.path(d, ZAZNAM["klic"] + ".jpg"), self.path(d, druhy + ".jpg"))
+
+        def nakresli():
+            """Export s podvrženým kreslením (bez ImageMagicku); vrací nakreslené klíče."""
+            p = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", """
+import os, sys; sys.path.insert(0, 'tools'); import export_web as e
+def kresli(src, dst, boxes, small):
+    print('KRESLI', os.path.basename(src)[:-4])
+    open(dst, 'wb').write(b'ramecek')
+    return True
+e.draw_boxes = kresli
+e.main()
+"""], cwd=self.root, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            return re.findall(r"KRESLI (\S+)", p.stdout)
+
+        def ramecky(klic, boxes):
+            z = self.data("zvyrazneni")
+            z[klic]["boxes"] = boxes
+            with open(self.path("data", "zvyrazneni.json"), "w", encoding="utf-8") as f:
+                json.dump(z, f)
+
+        self.assertEqual(sorted(nakresli()), sorted([ZAZNAM["klic"], druhy]))
+        self.assertEqual(nakresli(), [])
+        ramecky(druhy, [[0.4, 0.4, 0.5, 0.5]])
+        self.assertEqual(nakresli(), [druhy])
+        ramecky(druhy, [])   # smazaný rámeček z obrázku na webu zmizí
+        self.assertEqual(nakresli(), [])
+        with open(self.path("web", "public", "zdroje", druhy + ".jpg"), "rb") as f:
+            self.assertEqual(f.read(), JPEG)
+
     def test_skryty_a_smazany_obrazek_zmizi_z_webu(self):
         self.napln()
         with open(self.path("vyrezy", "lhota_foto.jpg"), "wb") as f:

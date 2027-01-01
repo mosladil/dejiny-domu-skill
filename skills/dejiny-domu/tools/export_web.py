@@ -222,6 +222,16 @@ def draw_boxes(src, dst, boxes, small):
     return True
 
 
+def nacti_nakreslene(cesta):
+    """Rámečky nakreslené minulým exportem; chybějící nebo poškozený soubor = {} (obrázky se udělají znovu)."""
+    try:
+        with open(cesta, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def _klonuj(src, dst):
     """Klon souboru, který sdílí místo na disku s originálem (macOS APFS, Linux btrfs/XFS). Vyhodí výjimku,
     když to systém nebo disk neumí."""
@@ -530,8 +540,9 @@ def main():
     gated = login_files(cfg)
 
     copied = removed = 0
-    zv = os.path.join(DATA, "zvyrazneni.json")
-    hl_mtime = os.path.getmtime(zv) if os.path.exists(zv) else 0
+    # rámečky nakreslené v public/zdroje/ {klíč: boxes}: překreslí se jen obrázek, kterému se změnily (#114)
+    nakreslene_cesta = os.path.join(gen_dir, "ramecky.json")
+    nakreslene = nacti_nakreslene(nakreslene_cesta)
     images = list(recs) + [d["img"] for d in docs_cfg] + [m["img"] for m in maps_cfg] + \
         ([cfg["uvod"]["foto"]] if cfg.get("uvod", {}).get("foto") else []) + \
         [st["obrazek"] for st in extra_stories if st.get("obrazek")]
@@ -548,19 +559,25 @@ def main():
             published.add(key + ".jpg")
             boxes = hl.get(key, {}).get("boxes", [])
             stale = not os.path.exists(dst) or os.path.getmtime(src) > os.path.getmtime(dst) \
-                or (sub == "zdroje" and boxes and hl_mtime > os.path.getmtime(dst))
+                or (sub == "zdroje" and nakreslene.get(key) != boxes)
             if not stale:
                 continue
-            if sub == "zdroje" and boxes and draw_boxes(src, dst, boxes, os.path.join(VYREZY, key + ".jpg")):
-                copied += 1
-                continue
-            kopiruj_obrazek(src, dst)
             copied += 1
+            if sub == "zdroje":
+                nakreslene.pop(key, None)
+                if boxes:   # uložit před kreslením: po přerušení příští export udělá znovu jen nedokončené
+                    write(nakreslene_cesta, json.dumps(nakreslene))
+                    if draw_boxes(src, dst, boxes, os.path.join(VYREZY, key + ".jpg")):
+                        nakreslene[key] = boxes
+                        continue
+                nakreslene[key] = []
+            kopiruj_obrazek(src, dst)
         # img/ a zdroje/ plní jen export: co už v datech není (skryté, smazané), z webu zmizí
         for name in os.listdir(dst_dir):
             if name.endswith(".jpg") and name not in published:
                 os.remove(os.path.join(dst_dir, name))
                 removed += 1
+    write(nakreslene_cesta, json.dumps(nakreslene))
     print(f"{len(houses)} domů, {stats['owners']} držitelů, {stats['people']} obyvatel, {len(records)} zápisů, "
           f"{len(maps)} map, {len(village_events)} událostí obce; zkopírováno {copied} obrázků, odebráno {removed}; "
           f"přihlášení {'zapnuté' if gated else 'VYPNUTÉ (web je otevřený)'}")
