@@ -231,21 +231,6 @@ def domy_zajimavosti(md):
     return re.sub(r"(?m)^(#{2,3} .*\n)\s*domy:[ \t]*(.*)\n?", lambda m: f'{m.group(1)}\n<p data-domy="{" ".join(klice_domu(m.group(2)))}"></p>\n\n', md)
 
 
-def odkazy_na_rok(md, slug, rok):
-    """Pod kapitolu příběhu domu s rokem v nadpisu („## Novákovi (1858–1906)“) odkaz na Dům v roce (dum_v_roce.py)."""
-    casti, pouzite = re.split(r"(?m)^(?=## )", md), set()
-    for i, c in enumerate(casti):
-        m = re.match(r"## .*\([^)]*?(\d{4})[^)]*\)\s*\n", c)
-        y = int(m.group(1)) if m else 0
-        if not m or not rok["od"] <= y <= rok["do"] or y in pouzite:
-            continue
-        pouzite.add(y)
-        p = re.search(r"(?m)^\[\^", c)   # poslední kapitola: před definice poznámek
-        konec = p.start() if p else len(c)
-        casti[i] = c[:konec].rstrip() + f'\n\n<p class="rok-odkaz"><a href="/dum/{slug}/#rok={y}">Dům v roce {y}</a></p>\n\n' + c[konec:]
-    return "".join(casti)
-
-
 def year_key(text):
     """Řadicí klíč z „1351“, „22. 7. 1351“, „asi 1600“, „1786–1820“ (první čtyřčíslí, pak den a měsíc);
     bez letopočtu přibližně podle století, neznámé datum na konec."""
@@ -653,9 +638,7 @@ def main():
         if old.endswith(".md") and old[:-3] not in {st["slug"] for st in extra_stories}:
             os.remove(os.path.join(stories_dir, old))
     for st in extra_stories:
-        rok = houses.get(st["dum"], {}).get("rok")
-        text = odkazy_na_rok(st["text"], st["dum"], rok) if rok else st["text"]
-        write(os.path.join(stories_dir, st["slug"] + ".md"), hlavicka_v_uvozovkach(prameny_do_poznamek(text, zapisy)))
+        write(os.path.join(stories_dir, st["slug"] + ".md"), hlavicka_v_uvozovkach(prameny_do_poznamek(st["text"], zapisy)))
 
     # novinky: data/novinky.md → /novinky/ (archiv) a na úvod oddíly z posledních ~3 měsíců; "novinky": false = vypnuté
     write(os.path.join(gen_dir, "novinky.md"), vse)

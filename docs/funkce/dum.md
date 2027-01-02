@@ -76,12 +76,3 @@ Předlohou jsou stránky skillu rodokmen ([PR #237 a #243](https://github.com/sa
 
 - **Na webu:** úvodní stránka.
 - **Potřebuje:** aspoň 20 událostí s celým datem, objeví se sám. Vypne ho `"vyroci": false` ve `web.json`.
-
-## Odkazy z příběhu
-
-Kapitola příběhu s rokem v nadpisu odkazuje rovnou na Dům v roce, takže čtenář hned vidí, kdo tehdy v domě žil.
-
-<img src="../fork_pribeh.jpg" alt="Příběh domu, pod každou kapitolou odkaz Dům v roce" width="620">
-
-- **Na webu:** Příběhy → Příběh domu, pod kapitolami.
-- **Potřebuje:** příběh domu s roky v nadpisech kapitol a Dům v roce.

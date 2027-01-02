@@ -22,7 +22,7 @@ Jedenáctého června přišlo krupobití a vzalo úrodu na polích za vsí. Pod
 
 ## Světlo (1912)
 
-Tři dny po Vánocích se na návsi rozsvítila první elektrická lampa. [Co se ten večer dělo →](/pribehy/svetlo/)
+Tři dny po Vánocích se na návsi rozsvítila [první elektrická lampa](/pribehy/svetlo/).
 
 [^1]: Vymyšlený zápis ukázky.
 [^2]: Vymyšlený zápis ukázky.

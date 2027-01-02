@@ -60,7 +60,7 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
   proto ať ji uživatel nepoužívá jako heslo jinde. Bez odpovědi nasazení (`npm run nasadit`, `deploy-caprover`)
   skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`, heslo na hostingu přes `"hosting": true`.
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
-- `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
+- `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`). `odstavce` piš bez odkazů, nejvýš s jedním: dál vede tlačítko a karty.
 - `hlavni_dum`: čp. hlavního domu (úvodní stránka ho ukáže s časovou osou); bez něj první dům. U projektu celé vsi
   nebo osady, kde jsou domy rovnocenné, `"hlavni_dum": false` – žádný dům nebude zvýrazněný. `pribeh` viz `pribehy.md`
   (`pribeh.hlavni` = slug příběhu, kam vede tlačítko na úvodu; bez něj vede na rozcestník `/pribehy/`).
@@ -204,8 +204,7 @@ Vznikne samo od 20 takových událostí (`tools/vyroci.py`), vypne ho `web.json`
 ## Dům v roce (stránka domu)
 Pás držitelů s posuvníkem: pro zvolený rok ukáže držitele, kdo v domě žil, sčítání, události domu i obce a nejbližší mapu
 z Domu v čase (jen hlavní dům). Objeví se sám od dvou držitelů s rokem, počítá `tools/dum_v_roce.py`. Odkaz na rok:
-`/dum/<slug>/#rok=1880`. Kapitoly příběhu domu s rokem v nadpisu na něj odkazují samy; příběh s jiným slugem než
-`cp<číslo>` potřebuje v hlavičce `dum: 12`. Mezera mezi držiteli je „nevíme“, `do` bez roku se nedomýšlí (jen „dosud“ = dodnes).
+`/dum/<slug>/#rok=1880`. Mezera mezi držiteli je „nevíme“, `do` bez roku se nedomýšlí (jen „dosud“ = dodnes).
 Lidé jsou z `lide.json`, barva rodiny z pole `rod` u držitele. Prameny domu jsou od 13 zápisů sbalené podle druhu bez výřezů.
 
 ## Mapa

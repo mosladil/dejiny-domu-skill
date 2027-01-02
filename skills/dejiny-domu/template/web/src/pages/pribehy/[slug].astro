@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Doplnky from '../../components/Doplnky.astro';
 import PribehNav from '../../components/PribehNav.astro';
 import ListaSekci from '../../components/ListaSekci.astro';
+import { sousedi, serad } from '../../lib/pribehy.js';
 import { config, mainHouse, houseList, href, pojmy } from '../../lib/data.js';
 
 // Další příběhy: data/pribeh_<slug>.md (export_web.py je kopíruje do src/generated/pribehy/).
@@ -18,6 +19,8 @@ const { Content, frontmatter } = mod;
 const { slug } = Astro.params;
 const p = (config.dalsiPribehy ?? []).find((x) => x.slug === slug) ?? {};
 const kapitoly = mod.getHeadings().filter((h) => h.depth === 2 && h.slug !== 'footnote-label');
+// Nejvýraznější krok je karta dalšího příběhu; tlačítka má jen poslední nebo jediný příběh.
+const maDalsi = !!sousedi(serad(config.dalsiPribehy ?? [], config.temata), slug)?.dalsi;
 // Protějšek tlačítka „Přečíst příběh domu/obce“ na stránce domu a obce. Příběh domu = slug cp<adresa domu> (ev. 3 → cpev-3).
 const dum = slug === config.pribeh?.hlavni && mainHouse ? mainHouse : houseList.find((h) => slug === `cp${h.slug}`);
 const zpet = slug === 'obec' ? { href: '/obec/', text: `Dějiny ${pojmy.misto_2}` } : dum ? { href: href.house(dum.slug), text: 'Dějiny domu' } : null;
@@ -43,7 +46,9 @@ const zpet = slug === 'obec' ? { href: '/obec/', text: `Dějiny ${pojmy.misto_2}
       <div class="prose prose-story"><Content /></div>
       <Doplnky misto="pribeh" slug={slug} />
       <PribehNav slug={slug} dole />
-      <p class="tlacitka">{zpet && <a class="btn" href={zpet.href}>{zpet.text} →</a>}<a class="btn btn-ghost" href={`/pribehy/#p-${slug}`}>Všechny příběhy</a><a class="btn btn-ghost" href="/zajimavosti/">Zajímavosti →</a></p>
+      {maDalsi
+        ? <p class="pribeh-odkazy">{zpet && <a href={zpet.href}>{zpet.text}</a>}<a href={`/pribehy/#p-${slug}`}>Všechny příběhy</a></p>
+        : <p class="tlacitka">{zpet && <a class="btn" href={zpet.href}>{zpet.text} →</a>}<a class="btn btn-ghost" href={`/pribehy/#p-${slug}`}>Všechny příběhy</a><a class="btn btn-ghost" href="/zajimavosti/">Zajímavosti →</a></p>}
     </div>
   </div>
 </Base>
@@ -78,6 +83,8 @@ const zpet = slug === 'obec' ? { href: '/obec/', text: `Dějiny ${pojmy.misto_2}
   .pribeh-telo :global(.prose-story p) { font-size: 1.15rem; line-height: 1.7; }
   .pribeh-telo :global(.prose-story > :is(h2, p):first-child) { margin-top: .4rem; }
   .pribeh-telo :global(.prose-story > p:first-child:has(> img)) { margin-top: 0; }
+  .pribeh-odkazy { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin: .6rem 0 0; font-size: .95rem; }
+  .pribeh-odkazy a { display: inline-flex; align-items: center; min-height: 44px; }
   /* Počítač: stejné rozvržení jako příběhy ve skillu rodokmen, v panelu vpravo jsou kapitoly. */
   @media (min-width: 1100px) {
     .pribeh-hlava, .pribeh { display: grid; grid-template-columns: minmax(0, 52rem) 19rem; justify-content: space-between; align-items: start; column-gap: 3rem; }

@@ -22,6 +22,10 @@ const udalosti = (mainHouse?.events ?? []).filter((e) => (config.udalosti_na_uvo
 const pribehy = (config.dalsiPribehy ?? []).slice(0, 3);
 const hasMap = houseList.some((h) => h.lat != null) || village.lat != null;
 const heroTitle = uvod.nadpis || config.nazev || (mainHouse ? houseFullTitle(mainHouse) : village.name) || 'Dějiny domu';
+// jeden hlavní krok z úvodu; dům, prameny a mapy nabízejí karty a čísla pod ním. Obrázek vede na totéž místo.
+const urlPribehu = config.pribeh?.hlavni ? `/pribehy/${config.pribeh.hlavni}/` : '/pribehy/';
+const krok = config.maPribeh ? { url: urlPribehu, text: config.pribeh?.tlacitko || `Přečíst: ${pribeh.title}` }
+  : mainHouse ? { url: href.house(mainHouse.slug), text: 'Dějiny domu' } : { url: '/zapisy/', text: 'Prameny' };
 const heroParagraphs = uvod.odstavce ?? (config.maPribeh && pribeh.lead ? [pribeh.lead] : []);
 // nejmenší letopočet událostí může být jen odhad vzniku vsi; web.json → nejstarsi_zminka má přednost
 const zminka = config.nejstarsi_zminka || stats.oldest;
@@ -33,14 +37,12 @@ const zminka = config.nejstarsi_zminka || stats.oldest;
       <h1>{heroTitle}</h1>
       {heroParagraphs.map((t, i) => <p class={i === 0 ? 'hero-lead' : ''}><TextSOdkazy text={t} /></p>)}
       <div class="hero-actions">
-        {config.maPribeh && <a class="btn" href={config.pribeh?.hlavni ? `/pribehy/${config.pribeh.hlavni}/` : '/pribehy/'}>{config.pribeh?.tlacitko || `Přečíst: ${pribeh.title}`} →</a>}
-        {mainHouse && <a class={config.maPribeh ? 'btn btn-ghost' : 'btn'} href={href.house(mainHouse.slug)}>Dějiny domu →</a>}
-        <a class="btn btn-ghost" href="/zapisy/">Prameny →</a>
+        <a class="btn" href={krok.url}>{krok.text} →</a>
       </div>
     </div>
     {uvod.foto && (
       <figure class="hero-img">
-        <a href={config.maPribeh ? '/pribehy/' : `/zdroje/${uvod.foto}.jpg`}><img src={`/img/${uvod.foto}.jpg`} alt={textBezOdkazu(uvod.foto_popis || '')} /></a>
+        <a href={config.maPribeh ? urlPribehu : `/zdroje/${uvod.foto}.jpg`}><img src={`/img/${uvod.foto}.jpg`} alt={textBezOdkazu(uvod.foto_popis || '')} /></a>
         {uvod.foto_popis && <figcaption><TextSOdkazy text={uvod.foto_popis} /></figcaption>}
       </figure>
     )}

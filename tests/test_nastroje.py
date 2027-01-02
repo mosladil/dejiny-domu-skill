@@ -423,6 +423,13 @@ class TestKontrola(Projekt):
         self.assertIn("pribeh_cp12.md: 1 odstavců s letopočtem bez poznámky", out)
         self.assertIn("„V kraji se roku 1805", out)
 
+    def test_rozcestnik_na_konci_pribehu(self):
+        for nadpis, ma in (("Kde číst dál", True), ("Čtěte dál", True), ("Kde číst noviny (1890)", False), ("Dál po proudu", False)):
+            with open(self.path("data", "pribeh_cp12.md"), "w", encoding="utf-8") as f:
+                f.write(f"---\ntitle: Příběh\n---\n## Novákovi\n\nDům stál.\n\n## {nadpis}\n\nText.\n")
+            _, out = self.kontrola()
+            self.assertEqual(f"oddíl „{nadpis}“" in out, ma, out)
+
     def test_poznamky_pod_carou_bez_protejsku(self):
         with open(self.path("data", "pribeh_cp12.md"), "w", encoding="utf-8") as f:
             f.write("---\ntitle: Příběh\n---\nKoupil.[^1] Prodal.[^2] Znovu.[^1]\n\n"

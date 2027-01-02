@@ -25,7 +25,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 | mosladil (vlastní) | **Dům v roce** na stránce domu (`tools/dum_v_roce.py`): pás držitelů barevně podle rodu (pole `rod`) a posuvník, který k roku ukáže držitele, obyvatele, sčítání, události a mapu |
 | mosladil (vlastní) | **stránka každého člověka** `/clovek/<id>/` z `lide.json` a karty v `domy.py` (pole `osoba`), jména na webu vedou na ni |
 | skill rodokmen (0.13.1+mos.7, mosladil) | **menu v rozbalovacích skupinách** s popisy stránek (`Base.astro`, `global.css`); navíc zvýrazní skupinu i na podstránkách a `menu.navic` umí skupinu 4 a `popis`; na mobilu menu leží přes stránku (dřív se na odrolované stránce hned zavřelo) |
-| mosladil (vlastní) | **Dnes před lety** na úvodu (`tools/vyroci.py`), odkazy z kapitol příběhu domu na Dům v roce, karty na úvodu vedou na svou zajímavost, návod k prověrce zajímavostí |
+| mosladil (vlastní) | **Dnes před lety** na úvodu (`tools/vyroci.py`), karty na úvodu vedou na svou zajímavost, návod k prověrce zajímavostí |
 | mosladil (vlastní) | lehčí stránky: prameny domu od 13 zápisů sbalené po druzích, přepisy v seznamu Prameny jen na stránce zápisu |
 | mosladil (vlastní) | `narp.py`: hláška u id fondů ze staré adresy portal.nacr.cz, jak fond najít znovu (novou adresu už má i originál) |
 | mosladil (vlastní) | verze forku `+mos.N` ve `verze.py`, u forku v gitu rada k aktualizaci přes `git merge upstream/master` |
@@ -53,6 +53,7 @@ pro neveřejný domácí web a stránky převzaté ze skillu rodokmen. Verze for
 
 | Verze | Datum | Co je nového |
 |---|---|---|
+| 0.23.0+mos.4 | 2. 1. 2027 | srozumitelnější ikony v menu: mapa u starých map, špendlík u dnešní mapy, dva domky u seznamu domů a u čtvrti; na konci příběhu vede jen karta dalšího příběhu, `kontrola.py` hlásí oddíl „Kde číst dál“; pod kapitolami příběhu už nejsou odkazy Dům v roce; v záhlaví úvodu jediné tlačítko, obrázek vede na totéž místo |
 | 0.23.0+mos.3 | 1. 1. 2027 | výběr domu na stránkách Příběhy, Zajímavosti a Prameny, příběh u více domů; příběhy podle témat (`tema`, `web.json → temata`), dlouhé století na časové ose začíná hlavními událostmi (`hlavni=True`), „dnes“ místo letošního roku v pásu držitelů; v menu Dům číslo N a Všechny domy (u obce), skupina s jedinou položkou je rovnou odkaz, krátké karty domů |
 | 0.23.0+mos.2 | 1. 1. 2027 | příběhy podle doby s vlastní kresbou, život člověka na ose, zajímavosti v kartách, hledání v pramenech, kratší úvod; osa domu otevře století s nejvíc událostmi, popisek nejstarší zmínky, krátký název na mobil; světlá hlavička, čitelnost a větší plochy pro prst, `posad_mapu.py`; Jména a Statistiky uspořádané jako v rodokmenu; ikona webu s číslem domu (`znak`) |
 | 0.23.0+mos.1 | 1. 1. 2027 | sloučený originál 0.23.0 a vývoj po něm (do `907b63a`); web vypadá jako web rodokmenu, hledání odkudkoli, přehlednější stránka domu a obce, přepínač webů (`web.json → weby`). Odkaz na zápis uprostřed věty je teď číslo za slovem jako v originálu |

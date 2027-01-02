@@ -86,6 +86,9 @@ def odstavce_bez_dokladu(text):
             and re.search(r"\b1\d{3}\b", o) and "[^" not in o and "/zdroj/" not in o]
 
 
+ROZCESTNIK = re.compile(r"^#+\s*((?:kde|co) číst dál|čt(?:ěte|i) (?:dál|také)|další čtení|další příběhy|související příběhy)\b", re.I | re.M)
+
+
 def main():
     if sys.argv[1:2] in (["-h"], ["--help"]):
         sys.exit(__doc__)
@@ -317,6 +320,8 @@ def main():
         if bez := odstavce_bez_dokladu(text):
             warn.append(f"{fn}: {len(bez)} odstavců s letopočtem bez poznámky pod čarou nebo odkazu na zápis "
                         f"(„{bez[0][:60]}…“) – doplň doklad, nebo napiš jako domněnku (reference/pribehy.md)")
+        if m := ROZCESTNIK.search(telo_pribehu(text)):
+            warn.append(f"{fn}: oddíl „{m[1]}“ – příběh čtenáře neodvádí jinam, další nabídne web sám (reference/pribehy.md)")
     texty_webu = [(fn, open(os.path.join(DATA, fn), encoding="utf-8-sig").read())
                   for fn in pribehy + ["research_log.md", "archivni_dotazy.md", "zajimavosti.md", "novinky.md"]
                   if os.path.exists(os.path.join(DATA, fn))]

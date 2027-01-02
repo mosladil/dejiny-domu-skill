@@ -1,5 +1,5 @@
-"""Testy tools/vyroci.py a odkazů z příběhu na Dům v roce. Smyšlené údaje."""
-import ast, os, re, sys, unittest
+"""Testy tools/vyroci.py. Smyšlené údaje."""
+import os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_nastroje import SKILL
 from test_lide import RODINA
@@ -35,19 +35,6 @@ class Vyroci(unittest.TestCase):
         h = lambda key, name: dict(key=key, cp="12", name=name, events=[])   # noqa: E731
         site = dict(osoby=lide.osoby_na_web(RODINA), village=dict(events=[]), houses={"12": h("12", "Kovárna"), "12-stary": h("12-stary", "")})
         self.assertIn("V domě číslo 12 (Kovárna) zemřel Jan Novák.", [x["text"] for x in vyroci.spocti(site, RODINA, letos=2026)])
-
-    def test_odkazy_na_rok(self):
-        # export_web.py se při importu ptá na složku projektu, proto jen ta jedna funkce ze zdrojáku
-        with open(os.path.join(SKILL, "tools", "export_web.py"), encoding="utf-8") as f:
-            uzly = [n for n in ast.parse(f.read()).body if isinstance(n, ast.FunctionDef) and n.name == "odkazy_na_rok"]
-        ns = {"re": re}
-        exec(compile(ast.Module(body=uzly, type_ignores=[]), "export_web.py", "exec"), ns)
-        odkazy_na_rok = ns["odkazy_na_rok"]
-        md = "---\ntitle: x\n---\n## Ves (1379–1770)\nA\n\n## Novákovi (do roku 1853)\nB\n\n## Nový dům (1882)\nC[^1]\n\n[^1]: pramen\n"
-        out = odkazy_na_rok(md, "12", dict(od=1838, do=2026))
-        self.assertEqual(out.count("rok-odkaz"), 2)
-        self.assertIn("B\n\n<p class=\"rok-odkaz\"><a href=\"/dum/12/#rok=1853\">", out)
-        self.assertLess(out.index("#rok=1882"), out.index("[^1]: pramen"))
 
 
 if __name__ == "__main__":

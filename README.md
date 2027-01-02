@@ -5,7 +5,7 @@ AI asistent hledá v archivech dějiny domu a staví z nich web. Tady je popsan�
 Co skill umí, co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/vzoha/dejiny-domu-skill#readme).
 
-**Aktuální verze: 0.23.0+mos.3 (leden 2027; fork nad 0.23.0, viz [FORK.md](FORK.md)).** Změny po verzích jsou ve
+**Aktuální verze: 0.23.0+mos.4 (leden 2027; fork nad 0.23.0, viz [FORK.md](FORK.md)).** Změny po verzích jsou ve
 [vydáních](https://github.com/mosladil/dejiny-domu-skill/releases), původ každé změny ve [FORK.md](FORK.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
@@ -29,7 +29,6 @@ a odkazy se objeví, až je projekt má z čeho ukázat.
 | [Karta obyvatele](docs/funkce/dum.md#karta-obyvatele) | krátké vyprávění na stránce domu místo výčtu dat |
 | [Jména a Statistiky](docs/funkce/dum.md#jména-a-statistiky) | jaká jména se dávala, kolik se narodilo dětí, čím se lidé živili |
 | [Dnes před lety](docs/funkce/dum.md#dnes-před-lety) | co se v domě nebo ve vsi stalo v tyto dny |
-| [Odkazy z příběhu](docs/funkce/dum.md#odkazy-z-příběhu) | z kapitoly příběhu rovnou na dům v tom roce |
 
 ### Ves a mapy
 

@@ -32,7 +32,7 @@ const NADRAZENA = { '/domy/': '/dum/', '/jmena/': '/clovek/', '/zapisy/': '/zdro
 const hlavni = mainHouse ? href.house(mainHouse.slug) : '';
 const tady = (url) => path.startsWith(url) || (!!NADRAZENA[url] && path.startsWith(NADRAZENA[url]) && path !== hlavni);
 // ikona k položce menu (v rozbalené nabídce a na mobilu); vlastní stránka bez ikony dostane kostku
-const IKONA = { '/pribehy/': 'kniha', '/zajimavosti/': 'hvezda', '/novinky/': 'zvonek', '/domy/': 'dum', '/jmena/': 'pero', '/statistiky/': 'graf', '/obec/': 'kostel', '/mapy/': 'hodiny', '/mapa/': 'mapa', '/zapisy/': 'listina', '/hledame/': 'otaznik', '/denik/': 'seznam', '/model/': 'kostka' };
+const IKONA = { '/pribehy/': 'kniha', '/zajimavosti/': 'hvezda', '/novinky/': 'zvonek', '/domy/': 'domy', '/jmena/': 'pero', '/statistiky/': 'graf', '/obec/': /čtvr|ulic|sídli|koloni/i.test(pojmy.misto) ? 'domy' : 'kostel', '/mapy/': 'mapa', '/mapa/': 'spendlik', '/zapisy/': 'listina', '/hledame/': 'otaznik', '/denik/': 'seznam', '/model/': 'kostka' };
 const SKUPINA_IKONA = ['kniha', 'dum', 'mapa', 'archiv'];
 const ikona = (url) => (url === hlavni ? 'dum' : IKONA[url] ?? 'kostka');
 const weby = config.weby ?? [];   // přepínač webů (web.json → weby)

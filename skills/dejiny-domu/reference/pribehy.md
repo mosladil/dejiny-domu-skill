@@ -79,7 +79,7 @@ kresba_popis: Kovadlina ve světle výhně. Volná kresba.
 obrazek: foto_cp12_1935
 ---
 ```
-`obdobi` = roky, o kterých příběh vypráví: podle prvního se řadí a od sedmi příběhů dělí po stoletích; při stejném roce rozhoduje
+`obdobi` = rok hlavní události (`2020`), rozmezí jen když příběh vypráví celé období: podle prvního roku se řadí a od sedmi příběhů dělí po stoletích; při stejném roce rozhoduje
 `poradi`. Ve webu s mnoha příběhy dej každému `tema: Obec` (dům, obec, rodina, ostatní domy): oddíly jsou pak podle témat a v nich
 platí `poradi`; pořadí témat určí `web.json` → `"temata": ["Návrat a dům", "Obec"]`. Úvod webu ukáže první tři příběhy podle `poradi`. `obrazek` = klíč ve `vyrezy/`, na kartě je jen bez kresby. Slug `cp<adresa domu>` (čp. 12 → `cp12`, 12a → `cp12a`, ev. 3 → `cpev-3`) přidá tlačítko „Přečíst příběh domu“ na stránku domu, slug `obec`
 tlačítko „Přečíst příběh obce“ na stránku obce. Tlačítko na úvodu vede na `web.json` → `pribeh.hlavni` (slug).
@@ -91,7 +91,8 @@ Starý `pribeh.md` pak už nepoužívej (s rozcestníkem se neukáže) – přej
 Začni krajinou a vsí (kdy vznikla, komu patřila), pak jednotliví držitelé a obyvatelé: kdo, odkud přišel, za kolik
 koupil, kolik měl dětí, co je potkalo. Konkrétně: roky, ceny, citace z pramenů v uvozovkách, doklady v poznámkách pod čarou.
 Velké dějiny jen tam, kde se dotkly domu (robota, 1848, války, 1945, kolektivizace). Co nevíme, napiš jako otázku.
-Poslední kapitola „Dnes“: jen to, co majitel na web pustí.
+Poslední kapitola „Dnes“: jen to, co majitel na web pustí. Příběh čtenáře neodvádí jinam: bez oddílu „Kde číst dál“ a vět „Vypráví
+to příběh X →“, stačí odkaz na slově, kterého se týká. Další příběh nabídne web sám.
 
 ### Kresba příběhu
 Nahoře v příběhu a na jeho kartě. Skládej ji z dílů `tools/kresba.py` v `data/kresby.py` (postup v hlavičce nástroje),
