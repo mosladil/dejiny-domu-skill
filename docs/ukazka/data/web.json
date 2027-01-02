@@ -57,17 +57,11 @@
   }
  },
  "weby": [
-  {
-   "nazev": "Lhota u Lesa čp. 7",
-   "popis": "kovárna na návsi",
-   "adresa": "https://lhota.example.cz",
-   "znak": "7"
-  },
-  {
-   "nazev": "Mlýn v Dolní Lhotě",
-   "popis": "druhý dům rodiny",
-   "adresa": "https://mlyn.example.cz"
-  }
+  {"druh": "rodina", "nazev": "Naše rodina", "popis": "Odkud jsme a jak jsme se potkali", "adresa": "https://rodina.example.cz"},
+  {"druh": "rodokmen", "nazev": "Novákových", "popis": "Předci Petra", "adresa": "https://novakovi.example.cz"},
+  {"druh": "rodokmen", "nazev": "Malinových", "popis": "Předci Jany", "adresa": "https://malinovi.example.cz"},
+  {"nazev": "Lhota u Lesa čp. 7", "popis": "Kovárna na návsi", "adresa": "https://lhota.example.cz"},
+  {"nazev": "Mlýn v Dolní Lhotě", "popis": "Druhý dům rodiny", "adresa": "https://mlyn.example.cz"}
  ],
  "temata": [
   "Dům číslo 7",

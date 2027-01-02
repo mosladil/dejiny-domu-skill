@@ -15,6 +15,8 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 from platnost import bez_brany, chyba_adresy_menu, chyba_odkazu, chyba_odpovedi, chyba_polohy, chyba_vyrezu, chyby_adres_domu, cislo_domu, neverejne_fotky, otevreny_web, pristup_nerozhodnuty, rozmery_obrazku, norm_answer, proc_neprolinat, skupiny_map, slugify, vyhrady  # noqa: E402
+import prepinac  # noqa: E402
+import pristup  # noqa: E402
 from platnost import DATUM, nacti_domy, nacti_json, odhad_roku  # noqa: E402
 ROOT = os.path.dirname(TOOLS)
 if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze složky skillu: data projektu tam nejsou, zápis by šel do skillu
@@ -373,13 +375,13 @@ def login_files(cfg):
                .replace("{{UVOD}}", html.escape(login.get("uvod") or "Tenhle web není veřejný."))
                .replace("{{OTAZKA}}", html.escape(login.get("otazka") or "Odpověď na otázku"))
                .replace("{{NAPOVEDA}}", hint))
-    write(os.path.join(WEB, "public", "prihlaseni.html"), page)
+    write(os.path.join(WEB, "public", "prihlaseni.html"), pristup.stranka(page, login))
 
     edge = os.path.join(WEB, "netlify", "edge-functions", "brana.js")
     if answer:
         digest = hashlib.sha256(("rodokmen:" + answer).encode()).hexdigest()
         nginx_map = f'  default 0;\n  "{digest}" 1;'
-        write(edge, open(os.path.join(WEB, "netlify", "brana.sablona.js"), encoding="utf-8").read().replace("{{HASH}}", digest))
+        write(edge, pristup.vloz(open(os.path.join(WEB, "netlify", "brana.sablona.js"), encoding="utf-8").read().replace("{{HASH}}", digest), login, WEB))
     else:   # bez přihlášení – web je otevřený
         nginx_map = "  default 1;"
         if os.path.exists(edge):
@@ -434,36 +436,6 @@ def podoba_jmena(p, recs):
                 st=p.get("st", "unk"), status=STATUS.get(p.get("st"), ""), records=cited(p, recs))
 
 
-def znak_webu(hodnota):
-    """Ikona webu: číslo domu na cedulce („12“, „12a“), prázdné = domek."""
-    znak = "" if hodnota is None else str(hodnota).strip()
-    if znak and not re.fullmatch(r"\d{1,4}[a-z]?", znak) or len(znak) > 4:
-        sys.exit(f"CHYBA: znak v data/web.json: „{znak}“ nejde použít – číslo domu, nejvýš čtyři znaky, např. „12“. Bez něj je v ikoně domek.")
-    return znak
-
-
-def weby_pro_web(cfg):
-    """Přepínač webů v hlavičce (web.json → weby). Seznam smí být ve všech projektech stejný, vlastní web se pozná podle
-    názvu. Web bez adresy se zatím neukáže; kde by zbyl jen jeden, přepínač není."""
-    out = []
-    for w in cfg.get("weby") or []:
-        w = w if isinstance(w, dict) else {}
-        nazev, adresa = str(w.get("nazev") or "").strip(), str(w.get("adresa") or "").strip()
-        if not nazev:
-            sys.exit("CHYBA: weby v data/web.json: každý web potřebuje nazev.")
-        if adresa and not re.fullmatch(r"https?://[^/\s\"'<>?#@]+(/[^\s\"'<>]*)?", adresa, re.I):
-            sys.exit(f"CHYBA: weby v data/web.json: adresa „{adresa}“ nejde použít – celá adresa webu, např. „https://dum.example.cz“.")
-        tady = nazev == str(cfg.get("nazev") or "").strip()
-        if not adresa and not tady:
-            print(f"Přepínač webů: „{nazev}“ zatím nemá adresu, na webu není.")
-            continue
-        out.append({"nazev": nazev, "popis": str(w.get("popis") or "").strip(), "adresa": "/" if tady else adresa, "tady": tady,
-                    "znak": znak_webu(w.get("znak")) or (znak_webu(cfg.get("znak")) if tady else "")})
-    if out and not any(w["tady"] for w in out):
-        print("Přepínač webů: žádný nazev v seznamu weby není stejný jako nazev tohoto webu, takže tenhle web v něm nebude označený.")
-    return out if any(not w["tady"] for w in out) else []
-
-
 def main():
     if sys.argv[1:2] in (["-h"], ["--help"]):
         sys.exit(__doc__)
@@ -471,8 +443,10 @@ def main():
     OBEC, D, ISSUES = ns["OBEC"], ns["D"], ns["ISSUES"]
     cfg = jload("web.json", {})
     login = cfg.get("prihlaseni") or {}
-    if c := chyba_odpovedi(login):
+    if c := chyba_odpovedi(login) or pristup.chyba_google(login):
         sys.exit(f"CHYBA: data/web.json: {c}.")
+    pristup.priprav(login)
+    pristup.jen_cloudflare(login, os.path.isdir(os.path.join(ROOT, "nasazeni")))
     if "--nasazeni" in sys.argv and pristup_nerozhodnuty(login):
         sys.exit("CHYBA: v data/web.json není odpověď na přihlašovací otázku – web by byl otevřený komukoli.\n"
                  "Nastavte prihlaseni.odpoved, prihlaseni.hosting: true (heslo nastavené na hostingu), "
@@ -589,8 +563,9 @@ def main():
     over_jmena_obrazku("data/pribeh_*.md obrazek", [st["obrazek"] for st in extra_stories if st["obrazek"]])
     kresby_na_web(extra_stories)
     extra_stories.sort(key=lambda st: (st["poradi"], st["slug"]))
-    public_cfg["weby"] = weby_pro_web(cfg)
-    public_cfg["znak"] = next((w["znak"] for w in public_cfg["weby"] if w["tady"]), "") or znak_webu(cfg.get("znak"))
+    public_cfg["prepinac"] = prepinac.pro_web(cfg, "weby", "dum", VYREZY, os.path.join(WEB, "public"), kratky=str(cfg.get("nazev_kratky") or "").strip(), otevreny=bez_brany(login))
+    for klic in ("weby", "rodina", "znak"):
+        public_cfg.pop(klic, None)
     public_cfg["maPribeh"] = has_story or bool(extra_stories)
     # obrázek, který se nezkopíruje (skryte), web nemá ukázat ani jako úvodní foto nebo náhled příběhu
     public_cfg["dalsiPribehy"] = [{k: "" if k == "obrazek" and v.casefold() in skryte else v for k, v in st.items() if k != "text"}

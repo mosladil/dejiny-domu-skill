@@ -3,10 +3,12 @@
 // který přihlašovací stránka uloží do cookie.
 const HASH = '{{HASH}}';
 
+{{PRISTUP}}
+
 export default async (request, context) => {
   const url = new URL(request.url);
   if (url.pathname === '/prihlaseni.html') return context.next();
-  if (context.cookies.get('rodokmen') === HASH) {
+  if (context.cookies.get('rodokmen') === HASH || await googlePusti(request)) {
     const res = await context.next();
     res.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return res;

@@ -92,11 +92,11 @@ skutečnou adresu vyčti z výstupu (`Preview server running at …`) a před od
 - `lide`: stránky Jména a Statistiky, viz `lide.md`.
 - `novinky`: `false` = majitel novinky nechce – export stránku „Co je nového“ ani blok na úvodu nevytvoří a Claude
   se na ně už neptá (Novinky níž).
-- `weby`: víc webů jedné rodiny (třeba dva domy) propojí rozbalovací seznam pod názvem webu. Stejný seznam dej do
-  `web.json` všech projektů: `nazev` přesně jako `nazev` toho webu (podle něj se vlastní web pozná), `popis`, `adresa`.
-  Nespuštěný web nech bez `adresa`, zatím se neukáže. Heslo má každý web svoje.
-- `znak`: číslo domu (`"12"`, nejvýš 4 znaky) = místo domku je v hlavičce a na kartě prohlížeče cedulka s číslem. Má-li projekt
-  `weby`, patří ke každému webu v seznamu, ukáže se i v přepínači. Bez něj domek.
+- **Přepínač webů** pod názvem webu (víc domů, rodokmeny): má-li rodina společný web (skill rodokmen-rodina), stojí seznam i fotky
+  jen v něm a tady stačí `"rodina": {"slozka": "~/nase-rodina", "adresa": "https://dum.example.cz"}` (`adresa` = tenhle web). V hlavičce je
+  pak název ze seznamu, `nazev` zůstává na úvodu a na kartě prohlížeče. Změna seznamu se ukáže po dalším sestavení a nasazení webu.
+  Bez společného webu dej stejný seznam `weby` do `web.json` všech projektů: `nazev` (podle něj se vlastní web pozná, jinak `"tady": true`),
+  `popis`, `adresa`, u rodokmenu `"druh": "rodokmen"` a `"avatar": "avatar_jana"` (`vyrezy/avatar_jana.jpg`). Nespuštěný web nech bez `adresa`, zatím se neukáže.
 - `nazev_kratky`: název do hlavičky na mobilu, když se `nazev` láme na dva řádky.
 - `indexovat`: `true` = vyhledávače smí web najít. Bez něj má každá stránka `noindex` (výchozí, chrání soukromí
   lidí z domu). Zapni jen u otevřeného webu, který uživatel výslovně chce mít ve vyhledávání.
@@ -159,6 +159,23 @@ Pro uživatele, který má doménu v účtu Cloudflare a je přihlášený ve wr
    Doménu a certifikát založí Cloudflare při prvním nasazení, naběhnou do pár minut.
 4. Ověř, že bez hesla server vrací 401 na úvod, na některý obrázek z `/img/` i na `/model/`, a s heslem 200.
 Brána (`nasazeni/brana.js`) běží před každým souborem, i před obrázky a 3D modelem. Soubor může mít nejvýš 25 MB.
+
+## Přihlášení účtem Google (volitelné)
+Jen na výslovné přání a u webu na vlastní doméně v Cloudflare. Lidé se pak místo hesla přihlásí účtem Google, seznam
+e-mailů vede uživatel v Cloudflare Access. Účty a nastavení v Cloudflare a u Googlu dělá uživatel sám.
+1. V Cloudflare Zero Trust si přidá přihlašování Googlem a aplikaci typu self-hosted s přesnou adresou webu (více rodinných
+   webů = víc adres v jedné aplikaci, **ne** hvězdička `*.domena`: zachytila by i weby, které mají zůstat na heslo)
+   a pravidlem Allow pro vyjmenované e-maily.
+2. Do `web.json` patří jméno týmu (to před `.cloudflareaccess.com`) a AUD tag aplikace:
+   `"prihlaseni": {…, "google": {"tym": "novakovi", "aud": "<64 znaků>"}}`. Tajné nejsou. E-maily patří jen do Cloudflare.
+3. Nasaď (`nasazeni/nasadit.sh`) a ověř v anonymním okně, že web pošle na přihlášení Googlem.
+
+Projekt se starší složkou `nasazeni/`: `brana.sablona.js` a `nasadit.sh` vezmi znovu z `SKILL_DIR/nasazeni_cloudflare/`.
+
+- Kdo není na seznamu, neprojde ani s heslem. To uživateli řekni předem.
+- Po úspěšné zkoušce navrhni `odpoved` a `otazka` smazat: dovnitř pak vede jen Google, a to i při vypnutém Accessu (web je zavřený pro všechny).
+  Dokud tam heslo je, slouží jako záloha pro vypnutý Access.
+- Platí jen pro tento web; weby v přepínači se řídí každý svým nastavením. Odhlášení: `/cdn-cgi/access/logout`.
 
 ## Vlastní webhosting (FTP)
 Má-li uživatel běžný webhosting a chce ho použít: `cd web && npm run data -- --nasazeni && npm run build`, pak obsah

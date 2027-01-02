@@ -1,8 +1,7 @@
 /* Světlá hlavička (výchozí; web.json → "hlavicka": "tmava" ji vypne): rozložení je v hlavicka.css, tady jen barvy. */
 .site-header.svetla { background: var(--bg); border-top: 3px solid var(--amber); border-bottom: 1px solid var(--line); box-shadow: none; }
-.svetla .brand, .svetla .nav-weby summary { color: var(--brown); }
-.svetla .brand small, .svetla .nav-weby summary small { color: var(--muted); }
-.svetla .nav-weby summary small::after { border-color: var(--accent); }
+.svetla .brand { color: var(--brown); }
+.svetla .brand small { color: var(--muted); }
 .svetla .nav-primo, .svetla .nav-group:not(.nav-weby) summary, .site-header.svetla .nav-search, .svetla .menu-btn { color: #5a4c3e; }
 .svetla .nav-primo:hover, .svetla .nav-group:not(.nav-weby) summary:hover, .svetla .nav-group:not(.nav-weby)[open] summary { color: var(--brown); background: var(--accent-soft); }
 .svetla .nav-primo[aria-current], .svetla .nav-tady summary, .site-header.svetla .nav-search[aria-current] { color: var(--brown); }
@@ -14,6 +13,5 @@
   .site-header.svetla nav { background: var(--bg); border-bottom: 1px solid var(--line); box-shadow: 0 10px 18px rgba(59, 46, 34, 0.16); }
   .svetla .nav-primo, .svetla .nav-group:not(.nav-weby) summary { border-bottom-color: var(--line); }
   .site-header.svetla .nav-search { border-color: transparent; }
-  .svetla .nav-weby ul { box-shadow: 0 10px 18px rgba(59, 46, 34, 0.16); }
 }
 @media (min-width: 1240px) { .site-header.svetla .nav-search { background: var(--paper); } }

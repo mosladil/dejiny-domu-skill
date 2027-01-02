@@ -5,12 +5,12 @@ AI asistent hledá v archivech dějiny domu a staví z nich web. Tady je popsan�
 Co skill umí, co k němu potřebujete a jak zachází s archivy a soukromím, je v
 [README originálu](https://github.com/vzoha/dejiny-domu-skill#readme).
 
-**Aktuální verze: 0.23.0+mos.4 (leden 2027; fork nad 0.23.0, viz [FORK.md](FORK.md)).** Změny po verzích jsou ve
+**Aktuální verze: 0.23.0+mos.5 (leden 2027; fork nad 0.23.0, viz [FORK.md](FORK.md)).** Změny po verzích jsou ve
 [vydáních](https://github.com/mosladil/dejiny-domu-skill/releases), původ každé změny ve [FORK.md](FORK.md).
 
 [Co je navíc](#co-je-navíc) · [Instalace](#instalace) · [Aktualizace](#aktualizace) · [Odkud co je](#odkud-co-je)
 
-<img src="docs/fork_uvod.jpg" alt="Úvodní stránka webu: hlavička s číslem domu, menu a hledáním, kresba kovárny, čísla, výročí, tři příběhy s kresbami a zajímavosti">
+<img src="docs/fork_uvod.jpg" alt="Úvodní stránka webu: hlavička s názvem domu, menu a hledáním, kresba kovárny, čísla, výročí, tři příběhy s kresbami a zajímavosti">
 
 *Úvodní stránka [ukázkového projektu](docs/ukazka/README.md). Dům, lidé a události jsou vymyšlení.*
 
@@ -57,15 +57,16 @@ a odkazy se objeví, až je projekt má z čeho ukázat.
 |---|---|
 | [Přehledné menu](docs/funkce/web.md#přehledné-menu) | stránky ve čtyřech skupinách, i na mobilu |
 | [Hledání odkudkoli](docs/funkce/web.md#hledání-odkudkoli) | našeptá lidi, domy i příběhy a skočí na místo v textu |
-| [Příběhy s kresbou](docs/funkce/web.md#příběhy-s-kresbou) | podle doby nebo témat, s lištou kapitol a vlastní kresbou |
+| [Příběhy s kresbou](docs/funkce/web.md#příběhy-s-kresbou) | podle doby nebo témat, s lištou kapitol a vlastní dobovou kresbou |
 | [Zajímavosti v kartách](docs/funkce/web.md#zajímavosti-v-kartách) | po skupinách, prameny u každé zvlášť |
 | [Výběr domu](docs/funkce/web.md#výběr-domu) | příběhy, zajímavosti a prameny jen k jednomu domu |
 | [Kratší úvod](docs/funkce/web.md#kratší-úvod) | dům, tři příběhy, zajímavosti a mapa |
-| [Přepínač webů](docs/funkce/web.md#přepínač-webů) | proklik mezi weby jedné rodiny, třeba o dvou domech |
+| [Přepínač webů](docs/funkce/web.md#přepínač-webů) | proklik mezi domy, rodokmeny a společným webem rodiny |
 | [Barva hlavičky](docs/funkce/web.md#barva-hlavičky) | světlá, na přání tmavě hnědá |
 | [Větší písmo a tisk](docs/funkce/web.md#větší-písmo-a-tisk) | tlačítka v patičce, příběh na papír A4 |
 | [Otázky na sousedy](docs/funkce/web.md#otázky-na-sousedy) | na co se zeptat, než to nikdo nebude vědět |
 | [Web na vlastní doméně](docs/funkce/web.md#web-na-vlastní-doméně) | nasazení na Cloudflare za heslem |
+| [Přihlášení účtem Google](docs/funkce/web.md#přihlášení-účtem-google) | místo společného hesla pustí jen lidi, které sami vyjmenujete |
 | [Neveřejný web se žijícími](docs/funkce/web.md#neveřejný-web-se-žijícími) | do počtů a stránek lidí se zahrnou i žijící |
 | [Vlastní texty a nastavení](docs/funkce/web.md#vlastní-texty-a-nastavení) | přežijí aktualizaci projektu |
 

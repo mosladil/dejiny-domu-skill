@@ -9,11 +9,12 @@ Kresby projektu piš do data/kresby.py a spouštěj z kořene projektu, uloží 
   from kresba import *
   uloz("mlynar.svg", scena("Pytel mouky, za ním mlýn", slunce(820, 60) + kopec(196) + kopec(228, POLE) + mlyn(560, 262, .8)
        + voda(268) + kopec(318, POLE, 8) + pytel(240, 338), nebe="den"))
-Pravidla obrazu jsou v reference/pribehy.md → Kresba příběhu. Rozvržení vyber v KOMPOZICE a zapiš: scena(…, kompozice="krajina").
+Pravidla obrazu jsou v reference/pribehy.md. Rozvržení vyber v KOMPOZICE a zapiš: scena(…, kompozice="krajina").
+Rok děje dej scéně i postavám a stavením: scena(…, rok=1690), postava(480, 340, 2, rok=1690), staveni(250, 300, rok=1690). Oblečou se podle něj.
 Díly se kreslí v pořadí zápisu (první je vzadu). x, y = střed dole, tedy místo, kde věc stojí; s = velikost.
 Chybí-li díl, nakresli ho v data/kresby.py jako funkci, která vrátí SVG. Obrys a tloušťku čáry dědí ze scény.
 """
-import colorsys, math, os, re, sys
+import colorsys, functools, math, os, re, sys
 
 INK, RED, GOLD, BLUE, WHITE, PAPER = "#33261b", "#b2352b", "#e3ab2f", "#24578c", "#f2efe8", "#f5ecda"
 WOOD, DARKWOOD, STONE, IRON = "#a9713f", "#7b5233", "#cdbfa6", "#59636b"
@@ -48,16 +49,22 @@ def ztlum(barva):
     return "#" + "".join(f"{round(c * 255 * .93 + p * .07):02x}" for c, p in zip(colorsys.hls_to_rgb(h, l, s * .78), _rgb(PAPER)))
 
 
-def scena(popis, *dily, nebe="pisek", kompozice="predmet"):
-    """Celý obrázek. popis = krátká věta, kterou přečte čtečka; nebe = klíč z NEBE; kompozice = klíč z KOMPOZICE."""
+def scena(popis, *dily, nebe="pisek", kompozice="predmet", rok=None):
+    """Celý obrázek. popis = krátká věta, kterou přečte čtečka; nebe = klíč z NEBE; kompozice = klíč z KOMPOZICE;
+    rok = rok děje nebo (od, do), ohlásí věci a postavy, které se k němu nehodí."""
     if nebe not in NEBE:
         r, g, b = _rgb(nebe)
         nebe = "noc" if b > r + 25 and max(r, g, b) < 180 else "stena" if max(r, g, b) < 150 else min((k for k in NEBE if k != "noc"), key=lambda k: sum((x - y) ** 2 for x, y in zip(_rgb(NEBE[k]), (r, g, b))))
     telo = re.sub(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", lambda m: ztlum(m[0]), "".join(dily))
     if kompozice not in KOMPOZICE:
         raise SystemExit(f"kompozice {kompozice!r} není, vyber: {', '.join(KOMPOZICE)}")
+    if rok:
+        for p in nedobove(rok, telo):
+            print(f"POZOR {popis[:40]} ({rok}): {p}")
+    roky = "–".join(map(str, rok)) if isinstance(rok, (tuple, list)) else rok
+    znacka = f' data-rok="{roky}"' if rok else ""
     popis = popis.replace("&", "&amp;").replace("<", "&lt;")
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIRKA} {VYSKA}" role="img" data-kompozice="{kompozice}"><title>{popis}</title>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIRKA} {VYSKA}" role="img" data-kompozice="{kompozice}"{znacka}><title>{popis}</title>'
             f'<defs><clipPath id="r"><rect width="{SIRKA}" height="{VYSKA}" rx="14"/></clipPath></defs>'
             f'<g clip-path="url(#r)" stroke="{INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'
             f'<rect width="{SIRKA}" height="{VYSKA}" fill="{NEBE[nebe]}" stroke="none"/>{telo}</g></svg>')
@@ -153,6 +160,39 @@ def chalupa(x, y, s=1, strecha=DARKWOOD, sklo=PAPER):
     tramy = "".join(f"M-70,{-14 - i * 14}H70" for i in range(3))
     return dil(x, y, s, f'<path d="M-70,0V-58H70V0Z" fill="{WOOD}"/><path d="{tramy}" stroke-width="1.6"/><path d="M-86,-56L-54,-116H54L86,-56Z" fill="{strecha}"/>'
                f'{okno(-52, -42, 24, 20, sklo)}<path d="M12,0V-44H38V0Z" fill="{INK}"/>')
+
+
+def _staveni(d, strecha, sklo, kour):
+    """Selské stavení podle doby: srub bez komína, roubená chalupa, bílý dům pod šindelem, dům pod taškou, domek se štítem do ulice."""
+    dosek = strecha or "#b3935a"
+    if d == 0:
+        dym = '<path d="M-50,-122q10,-10 18,-26M-40,-122q16,-8 20,-30" stroke="#a69a8c" stroke-width="5" fill="none"/>' if kour else ""
+        return (f'<path d="M-70,0V-52H70V0Z" fill="{WOOD}"/><path d="M-70,-13H70M-70,-26H70M-70,-39H70" stroke-width="1.6"/><path d="M-90,-48L-50,-122H50L90,-48Z" fill="{dosek}"/>{dym}'
+                f'<path d="M-50,-25V-36H-38V-25ZM-24,-25V-36H-12V-25Z" fill="{sklo or INK}"/><path d="M14,0V-38H38V0Z" fill="{INK}"/>')
+    if d == 1:
+        return (f'<path d="M20,-106V-136H36V-106Z" fill="{DARKWOOD}"/><path d="M-76,0V-56H76V0Z" fill="{WOOD}"/><path d="M-76,-14H76M-76,-28H76M-76,-42H76" stroke="{WHITE}" stroke-width="3"/>'
+                f'<path d="M-94,-52L-56,-120H56L94,-52Z" fill="{dosek}"/>{okno(-58, -44, 20, 24, sklo or "#5f7f8c")}{okno(-26, -44, 20, 24, sklo or "#5f7f8c")}<path d="M14,0V-42H38V0Z" fill="{INK}"/>')
+    sklo = sklo or BLUE
+    if d == 2:
+        return (f'<path d="M26,-106V-138H44V-100Z" fill="{WHITE}"/><path d="M-82,0V-62H82V0Z" fill="{WHITE}"/><path d="M-98,-58L-60,-122H60L98,-58Z" fill="{strecha or DARKWOOD}"/><path d="M-86,-78H86M-74,-98H74" stroke-width="1.4"/>'
+                f'{okno(-70, -46, 20, 26, sklo)}{okno(-40, -46, 20, 26, sklo)}{okno(52, -46, 20, 26, sklo)}<path d="M12,0V-44a12,12 0 0 1 24,0V0Z" fill="{DARKWOOD}"/>')
+    return (f'<path d="M30,-118V-162H46V-106Z" fill="#a4583f"/><path d="M-70,0V-92H70V0Z" fill="#e6d3a8"/><path d="M-82,-90L0,-160L82,-90Z" fill="{strecha or RED}"/>'
+            f'{okno(-54, -70, 38, 34, sklo)}{okno(-14, -128, 28, 26, sklo)}<path d="M20,0V-54H46V0Z" fill="{DARKWOOD}"/>')
+
+
+CISLA_OD = 1770   # odkdy mají domy čísla popisná
+
+
+def staveni(x, y, s=1, rok=1800, *, cislo="", strecha=None, sklo=None, kour=True):
+    """Běžné venkovské stavení z roku `rok` (kdy vzniklo, smí být starší než děj). dum() a chalupa() jsou bez doby: jen když víš, že tak dům vypadal.
+    cislo = cedulka u dveří, strecha a sklo = barvy, kour=False = opuštěný srub."""
+    d = min(doba(rok), 4)
+    telo = dum(x, y, s, strecha or RED, sklo=sklo or BLUE) if d == 3 else dil(x, y, s, _staveni(d, strecha, sklo, kour))
+    if cislo:
+        cx, cy = ((1, -40), (57, -35), (-4, -48), (21, -59), (4, -60))[d]
+        sirka = 7 + 5.5 * len(str(cislo))
+        telo += f'<g data-nedriv="{CISLA_OD}" data-dil="číslo domu">' + dil(x, y, s, f'<rect x="{cx - sirka / 2}" y="{cy - 7}" width="{sirka}" height="13" rx="2" fill="{WHITE}" stroke-width="1.4"/><text x="{cx}" y="{cy + 3.5}" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-weight="700" stroke="none" fill="{INK}">{cislo}</text>') + "</g>"
+    return f'<g data-stavba="{d}">{telo}</g>'
 
 
 def kostel(x, y, s=1, strecha=RED):
@@ -253,12 +293,176 @@ def ulice(y, *domy):
 
 
 # ---- lidé, zvířata a věci ----
-def postava(x, y, s=1, saty=BLUE, klobouk=True, zena=False):
-    """Malá postava bez rysů: nikdy ne podoba skutečného člověka."""
+DOBY = (1742, 1816, 1866, 1919, 1970)   # odkud platí další oblečení a stavení, do roku 1969 stejně jako postavy na webu (postava.js)
+PLET = "#e8c39e"
+RUCE = {"dolu": ("L-21,-26", "L21,-26"), "drzi": ("L-17,-34L-3,-32", "L17,-34L3,-32"), "vlevo": ("L-27,-40", "L21,-26"), "vpravo": ("L-21,-26", "L27,-40"), "zadne": ("", "")}
+
+
+def doba(rok):
+    """0 = do roku 1741, 1 = 1742 až 1815, 2 = 1816 až 1865, 3 = 1866 až 1918, 4 = 1919 až 1969, 5 = od 1970."""
+    return sum(rok >= r for r in DOBY)
+
+
+def postava(x, y, s=1, saty=None, klobouk=True, zena=False, rok=None, mesto=False, satek=None, *, prace=None, dite=False, ruce="dolu",
+            vesta=None, zastera=None, vousy=True, venecek=False, smutek=False):
+    """Malá postava bez rysů: nikdy ne podoba skutečného člověka. rok = rok děje, podle něj se oblékne (vždy ho zadej).
+    Barvy: saty = kabát nebo sukně (u ženy od roku 1970 kalhoty), vesta = vesta, živůtek nebo její svetr, zastera, satek = čepec, šátek nebo čepice. klobouk=False = prostovlasá postava.
+    Kdo to je: mesto = úředník nebo měšťan, prace = "vojak" | "knez" | "rychtar" (do 1865 s holí) | "remeslnik" | "pole" (bez kabátu), dite, venecek = nevěsta,
+    smutek = v černém, vousy=False = mladík. ruce = klíč z RUCE: "drzi" před tělem (dítě, kniha), "vlevo" a "vpravo" podává, "zadne" nakreslíš sám."""
+    if rok is None:
+        return f'<g data-doba="?">{dil(x, y, s, _bez_doby(saty or BLUE, klobouk, zena))}</g>'
+    d = doba(rok)
+    if smutek:
+        saty, vesta, zastera, satek = "#2d2a30", "#3a363c", "#3a363c", satek or "#2d2a30"
+    i = int(x) // 7 % 4   # lidé vedle sebe nemají být ve stejné uniformě
+    o = dict(saty=saty, vesta=vesta, zastera=zastera, satek=satek, ruce=RUCE[ruce], i=i)
+    if dite:
+        telo = _dite(d, zena, klobouk, o)
+    elif zena:
+        telo = _zena(d, klobouk, venecek, smutek, o)
+    else:
+        telo = _muz(d, klobouk, mesto, prace, vousy, o)
+    return f'<g data-doba="{d}">{dil(x, y, s, telo)}</g>'
+
+
+def _bez_doby(saty, klobouk, zena):
     if zena:
-        return dil(x, y, s, f'<path d="M-24,0L-10,-52H10L24,0Z" fill="{saty}"/><path d="M-10,-48H10V-28H-10Z" fill="{WHITE}"/><circle cy="-62" r="11" fill="#e8c39e"/><path d="M-13,-58C-15,-80 15,-80 13,-58L8,-68H-8Z" fill="{RED}"/>')
+        return f'<path d="M-24,0L-10,-52H10L24,0Z" fill="{saty}"/><path d="M-10,-48H10V-28H-10Z" fill="{WHITE}"/><circle cy="-62" r="11" fill="{PLET}"/><path d="M-13,-58C-15,-80 15,-80 13,-58L8,-68H-8Z" fill="{RED}"/>'
     kl = f'<path d="M-17,-70H17V-66H-17ZM-9,-70V-82H9V-70Z" fill="{INK}"/>' if klobouk else f'<path d="M-11,-64C-11,-78 11,-78 11,-64Z" fill="{DARKWOOD}"/>'
-    return dil(x, y, s, f'<path d="M-10,0V-24H-1V0ZM1,0V-24H10V0Z" fill="{INK}"/><path d="M-14,-20L-12,-52H12L14,-20Z" fill="{saty}"/><path d="M-12,-48L-21,-26M12,-48L21,-26" stroke-width="5"/><circle cy="-62" r="10" fill="#e8c39e"/>{kl}')
+    return f'<path d="M-10,0V-24H-1V0ZM1,0V-24H10V0Z" fill="{INK}"/><path d="M-14,-20L-12,-52H12L14,-20Z" fill="{saty}"/><path d="M-12,-48L-21,-26M12,-48L21,-26" stroke-width="5"/><circle cy="-62" r="10" fill="{PLET}"/>{kl}'
+
+
+def _ruce(barva, ruce):
+    d = "".join(f"M{z},-48{r}" for z, r in zip((-12, 12), ruce) if r)
+    return "".join(f'<path d="{d}" stroke="{b}" stroke-width="{w}" fill="none"/>' for b, w in ((INK, 8), (barva, 4))) if d else ""
+
+
+def _hlava(vlasy=""):
+    return f'<circle cy="-62" r="10" fill="{PLET}"/>{vlasy}'
+
+
+KRATKE = f'<path d="M-11,-63C-11,-78 11,-78 11,-63Q0,-70 -11,-63Z" fill="{DARKWOOD}"/>'
+DLOUHE = f'<path d="M-12,-52C-14,-76 14,-76 12,-52L8,-65H-8Z" fill="{DARKWOOD}"/>'
+
+
+def _nohy(d, kalhoty=None, puncochy=None):
+    if d < 3:   # kalhoty pod kolena, punčochy a střevíce, později holínky
+        return (f'<path d="M-9,0V-13H-2V0ZM2,0V-13H9V0Z" fill="{puncochy or ("#e4dcc6", WHITE, INK)[d]}"/><path d="M-12,0V-4H-2V0ZM2,0V-4H12V0Z" fill="{INK}"/>'
+                f'<path d="M-11,-12V-26H-1V-12ZM1,-12V-26H11V-12Z" fill="{kalhoty or ("#6d5a48", "#c9a050", "#c9a050")[d]}"/>')
+    return f'<path d="M-10,-3V-26H-1V-3ZM1,-3V-26H10V-3Z" fill="{kalhoty or ("#6d5a48", "#5b5a55", "#3f5878")[d - 3]}"/><path d="M-13,0V-4H-1V0ZM1,0V-4H13V0Z" fill="{INK}"/>'
+
+
+def _muz(d, klobouk, mesto, prace, vousy, o):
+    saty = o["saty"] or ("#e4dcc6", "#35507a", "#35507a", "#3d3a3c", "#8a7a5e", "#5d7a4a")[d]
+    vesta = o["vesta"] or (RED, "#5d7a4a", "#a4734a", "#7a5148")[o["i"]]
+    cepice = o["satek"] or (RED, "#5d7a4a", "#35507a", "#7a5148")[(o["i"] + 1) % 4]
+    ruce, knof = o["ruce"], f'stroke="{GOLD}" stroke-width="3"'
+    vous = ""
+    if vousy and d == 0:
+        vous = f'<path d="M-9,-60C-8,-46 8,-46 9,-60C4,-55 -4,-55 -9,-60Z" fill="{DARKWOOD}"/>'
+    elif vousy and d == 3:
+        vous = f'<path d="M-6,-58Q0,-62 6,-58" stroke="{DARKWOOD}" stroke-width="3.4" fill="none"/>'
+    if prace == "knez":   # dlouhá klerika; saty=WHITE = bílé roucho, také ministrant
+        b = o["saty"] or "#2d2a30"
+        return (f'<path d="M-11,0V-5H-2V0ZM2,0V-5H11V0Z" fill="{INK}"/><path d="M-18,-3L-12,-52H12L18,-3Z" fill="{b}"/><path d="M0,-44V-6" stroke="#8a8388" stroke-width="2" stroke-dasharray="0.1 5"/>{_ruce(b, ruce)}'
+                f'<path d="M-5,-53H5V-46H-5Z" fill="{WHITE}"/>{DLOUHE if d in (0, 1) else ""}{_hlava("" if klobouk and d in (0, 1) else KRATKE)}' + (f'<path d="M-11,-67L-12,-77H12L11,-67Q0,-71 -11,-67Z" fill="#2d2a30"/><path d="M0,-76V-70" stroke="#8a8388" stroke-width="1.6"/><circle cy="-79" r="2.6" fill="#2d2a30"/>' if klobouk else ""))
+    if prace == "vojak":   # obecná uniforma doby, ne určitý pluk: tu dokresli podle pramene
+        b = o["saty"] or ("#8a7a5e", "#f0ece0", "#f0ece0", "#35507a", "#7c7650", "#6f7350")[d]
+        rem = "#cdb98a" if d in (1, 2) else DARKWOOD
+        kab = -17 if d < 2 else -22
+        kl = ('<path d="M-22,-67C-13,-73 13,-73 22,-67C13,-63 -13,-63 -22,-67Z" fill="{0}"/><path d="M-10,-69C-10,-82 10,-82 10,-69Z" fill="{0}"/>'.format(INK), _trirohy(),
+              f'<path d="M-10,-67L-12,-88H12L10,-67Z" fill="{INK}"/><path d="M0,-84L4,-78L0,-72L-4,-78Z" fill="{GOLD}"/>')
+        return (_nohy(d, ("#6d5a48", WHITE, WHITE, "#5f7ea3", b, b)[d], (None, INK, INK, None, None, None)[d]) + f'<path d="M-15,{kab}L-12,-52H12L15,{kab}Z" fill="{b}"/><path d="M0,-45v.1M0,-39v.1M0,-27v.1" {knof}/>'
+                f'<path d="M-12,-50L11,-28" stroke-width="7"/><path d="M-12,-50L11,-28" stroke="{rem}" stroke-width="4"/><path d="M-14,-32H14" stroke="{rem}" stroke-width="4"/>{_ruce(b, ruce)}<path d="M-6,-52H6" stroke="{RED if d in (2, 3) else INK}" stroke-width="4"/>'
+                + (DLOUHE if d in (0, 1) else "") + _hlava(vous + ("" if klobouk and d < 3 else KRATKE)) + ((kl[d] if d < 3 else f'<path d="M-11,-67C-12,-82 12,-82 11,-67Q0,-72 -11,-67Z" fill="{b}"/><path d="M-11,-67Q0,-73 11,-67L8,-64Q0,-68 -8,-64Z" fill="{INK}"/>') if klobouk else ""))
+    bez_kabatu = prace in ("remeslnik", "pole")
+    if bez_kabatu:   # košile, vesta a u řemeslníka zástěra
+        telo = f'<path d="M-13,-22L-12,-52H12L13,-22Z" fill="{WHITE}"/>' + (f'<path d="M-12,-24L-11,-52H-5L0,-40L5,-52H11L12,-24Z" fill="{"#8a6a44" if d == 0 else vesta if d < 3 else "#6a5a55"}"/>' if d < 4 else '<path d="M-7,-52V-24M7,-52V-24" stroke-width="3"/>')
+        telo += f'<path d="M-9,-42H9L13,-10H-13Z" fill="{o["zastera"] or "#8a5f38"}"/>' if prace == "remeslnik" else ""
+        telo += _ruce(WHITE, ruce)
+    elif d == 0:     # halena v pase převázaná
+        telo = f'<path d="M-17,-17L-12,-52H12L17,-17Z" fill="{saty}"/><path d="M-14,-34H14" stroke="{DARKWOOD}" stroke-width="4"/>' + _ruce(saty, ruce)
+    elif d == 1:   # dlouhý kabát a vesta
+        telo = f'<path d="M-18,-15L-12,-52H12L18,-15H7L4,-38H-4L-7,-15Z" fill="{saty}"/><path d="M-5,-20V-52H5V-20Z" fill="{vesta}"/><path d="M0,-47v.1M0,-40v.1M0,-33v.1M0,-26v.1" {knof}/>' + _ruce(saty, ruce)
+    elif d == 2:   # krátký kabátek, vesta, šátek na krku
+        telo = f'<path d="M-13,-24L-12,-52H12L13,-24Z" fill="{saty}"/><path d="M-5,-24V-52H5V-24Z" fill="{vesta}"/><path d="M0,-46v.1M0,-39v.1M0,-32v.1" {knof}/><path d="M-6,-52L0,-47L6,-52" stroke-width="4" fill="none"/>' + _ruce(saty, ruce)
+    elif d == 3:   # oblek
+        telo = f'<path d="M-14,-20L-12,-52H12L14,-20Z" fill="{saty}"/><path d="M-4,-52L0,-38L4,-52Z" fill="{WHITE}"/><path d="M0,-38V-20" stroke-width="1.6"/>' + _ruce(saty, ruce)
+    elif d == 4:   # sako, ve městě i kravata
+        telo = f'<path d="M-13,-22L-12,-52H12L13,-22Z" fill="{saty}"/><path d="M-6,-52L0,-36L6,-52Z" fill="{WHITE}"/>' + (f'<path d="M0,-50V-38" stroke="{RED}" stroke-width="3"/>' if mesto else "") + _ruce(saty, ruce)
+    else:          # dnešek: svetr a džíny
+        telo = f'<path d="M-13,-22L-12,-52H12L13,-22Z" fill="{saty}"/><path d="M-5,-52Q0,-46 5,-52" fill="{PLET}"/><path d="M-13,-25H13" stroke-width="1.6"/>' + _ruce(saty, ruce)
+    kulaty = f'<path d="M-16,-68H16" stroke-width="5"/><path d="M-10,-69C-10,-85 10,-85 10,-69Z" fill="{INK}"/>'
+    kl = (f'<path d="M-20,-67C-12,-73 12,-73 20,-67C12,-63 -12,-63 -20,-67Z" fill="{INK}"/><path d="M-10,-69C-10,-82 10,-82 10,-69Z" fill="{INK}"/>',
+          _trirohy() if mesto else f'<path d="M-10,-71C-10,-88 8,-88 17,-76C18,-71 13,-70 10,-71Z" fill="{cepice}"/><path d="M-13,-64V-73Q0,-77 13,-73V-64Q0,-68 -13,-64Z" fill="#5a3d28"/>',
+          f'<path d="M-17,-70H17V-66H-17ZM-9,-70V-86H9V-70Z" fill="{INK}"/>' if mesto else f'<path d="M-10,-72C-10,-86 10,-86 10,-72Z" fill="{cepice}"/><path d="M-13,-65V-75H13V-65Z" fill="#5a3d28"/>',
+          kulaty, kulaty if mesto else '<path d="M-12,-67C-15,-79 12,-80 13,-69L20,-66L10,-65Z" fill="#6d5a48"/>', "")[d]
+    hul = f'<path d="M25,0V-66" stroke-width="5"/><path d="M25,-1V-65" stroke="{WOOD}" stroke-width="2.6"/><circle cx="25" cy="-69" r="4" fill="{GOLD}"/>' if prace == "rychtar" and d < 3 else ""
+    return hul + _nohy(d) + telo + (DLOUHE if d in (0, 1) else "") + _hlava(vous + ("" if klobouk and kl else KRATKE)) + (kl if klobouk else "")
+
+
+def _trirohy():
+    return (f'<path d="M-9,-70C-9,-84 9,-84 9,-70Z" fill="{INK}"/><path d="M-25,-77C-15,-74 -9,-79 0,-79C9,-79 15,-74 25,-77C19,-62 -19,-62 -25,-77Z" fill="{INK}"/>'
+            f'<path d="M-22,-75C-13,-71 -8,-76 0,-76C8,-76 13,-71 22,-75" fill="none" stroke="{GOLD}" stroke-width="2"/>')
+
+
+def _dite(d, divka, klobouk, o):
+    """Dítě: větší hlava, jednoduchý oděv bez vesty, šněrovačky a vousů. Kresli s = .5 až .7 dospělého."""
+    b = o["saty"] or ("#b9a67c", "#a4583f", "#35507a", "#8c3b34", "#5f7ea3", GOLD)[d]
+    hlava = f'<circle cy="-60" r="13" fill="{PLET}"/>'
+    if divka:
+        telo = f'<path d="M-9,0V-10H-2V0ZM2,0V-10H9V0Z" fill="{WHITE if d < 4 else PLET}"/><path d="M-19,-7L-9,-49H9L19,-7Z" fill="{b}"/>' + (f'<path d="M-10,-9L-6,-34H6L10,-9Z" fill="{o["zastera"] or WHITE}"/>' if d < 4 else "")
+        vlas = f'<path d="M-12,-56L-16,-40M12,-56L16,-40" stroke-width="7"/><path d="M-12,-56L-16,-40M12,-56L16,-40" stroke="{DARKWOOD}" stroke-width="4"/>' + hlava + f'<path d="M-14,-58C-15,-79 15,-79 14,-58Q0,-72 -14,-58Z" fill="{DARKWOOD}"/>'
+        if klobouk and o["satek"]:
+            vlas = hlava + f'<path d="M-15,-52C-18,-80 18,-80 15,-52L9,-67H-9Z" fill="{o["satek"]}"/>'
+    else:
+        telo = (f'<path d="M-9,0V-14H-2V0ZM2,0V-14H9V0Z" fill="{PLET}"/>' + f'<path d="M-11,{-12 if d < 5 else -4}V-26H-1V{-12 if d < 5 else -4}ZM1,{-12 if d < 5 else -4}V-26H11V{-12 if d < 5 else -4}Z" fill="{("#6d5a48", "#c9a050", "#6d5a48", "#5b5a55", "#5b5a55", "#3f5878")[d]}"/>'
+                + f'<path d="M-13,-21L-10,-49H10L13,-21Z" fill="{b}"/>' + (f'<path d="M-12,-29H12" stroke="{DARKWOOD}" stroke-width="3"/>' if d == 0 else ""))
+        vlas = hlava + f'<path d="M-14,-58C-15,-79 15,-79 14,-58Q4,-68 -14,-58Z" fill="{DARKWOOD}"/>'
+    return telo + _ruce(b, o["ruce"]) + vlas
+
+
+def _zena(d, klobouk, venecek, smutek, o):
+    saty = o["saty"] or ("#7a5148", "#6c7f4f", "#8c3b34", "#35507a", "#7c8f9c", "#3f5878")[d]
+    satek = o["satek"] or (WHITE, WHITE, WHITE, RED, "#5d7a4a", None)[d]
+    zivut = o["vesta"] or (RED, "#35507a", "#5d7a4a", "#7a5148")[o["i"]]
+    zast_b = o["zastera"] or ("#efe6d2", WHITE, ("#35507a", "#5d7a4a", "#efe6d2", "#4a4038")[o["i"]], None, "#efe6d2", None)[d]
+    ruce, lem = o["ruce"], "#2d2a30" if smutek else None
+    sirka, dole = (22, 25, 30, 23, 18, 0)[d], (0, 0, -5, 0, -14, 0)[d]
+    rukav = saty if smutek else None
+    sukne = f'<path d="M-{sirka},{dole}C-{sirka - 2},-20 -14,-34 -9,-36H9C14,-34 {sirka - 2},-20 {sirka},{dole}Z" fill="{saty}"/>'
+    zast = lambda w, kam: f'<path d="M-{w},{kam}L-7,-36H7L{w},{kam}Z" fill="{zast_b}"/>'
+    zivot = lambda b: f'<path d="M-9,-35L-10,-52H10L9,-35Z" fill="{b}"/>'
+    if d == 0:     # bílá plena přes hlavu i ramena
+        telo = sukne + zast(13, -4) + zivot(o["vesta"] or saty) + _ruce(rukav or "#efe6d2", ruce)
+        hl = f'<path d="M-16,-42C-15,-62 -14,-78 0,-78C14,-78 15,-62 16,-42C8,-48 -8,-48 -16,-42Z" fill="{satek}"/><circle cy="-61" r="8" fill="{PLET}"/>'
+    elif d == 1:   # šněrovačka, plena s uzlem na temeni
+        telo = sukne + zast(13, -4) + zivot(zivut) + f'<path d="M-4,-49L4,-45M4,-49L-4,-45M-4,-42L4,-38M4,-42L-4,-38" stroke="{lem or GOLD}" stroke-width="1.8"/>' + _ruce(rukav or WHITE, ruce)
+        hl = _hlava() + f'<path d="M-12,-57C-15,-78 15,-78 12,-57L8,-67H-8Z" fill="{satek}"/><path d="M0,-73L-10,-78L-8,-71ZM0,-73L10,-78L8,-71Z" fill="{satek}"/>'
+    elif d == 2:   # široká sukně, šátek přes prsa, čepec
+        telo = (sukne + f'<path d="M-29,-10H29" stroke="{lem or GOLD}" stroke-width="3"/><path d="M-11,0V-5H-3V0ZM3,0V-5H11V0Z" fill="{INK}"/>' + zast(14, -8) + zivot(saty if smutek else WHITE) + _ruce(rukav or WHITE, ruce)
+                + f'<path d="M-9,-52L0,-38L9,-52Z" fill="{o["vesta"] or GOLD}"/>')
+        hl = _hlava() + f'<path d="M-12,-56C-16,-80 16,-80 12,-56L8,-66H-8Z" fill="{satek}"/><path d="M-10,-64Q-7,-70 -4,-67Q0,-72 4,-67Q7,-70 10,-64" fill="none" stroke="{lem or RED}" stroke-width="2"/>'
+    elif d == 3:   # potištěná sukně, jupka, šátek v týle
+        jupka = o["vesta"] or "#6a5a55"
+        telo = sukne + ("" if smutek else f'<path d="M-15,-12v.1M-7,-19v.1M1,-12v.1M9,-19v.1M16,-11v.1M-10,-5v.1M6,-4v.1" stroke="{WHITE}" stroke-width="3"/>') + (zast(12, -4) if zast_b else "") + f'<path d="M-13,-31L-10,-52H10L13,-31Z" fill="{jupka}"/>' + _ruce(jupka, ruce)
+        hl = _hlava() + f'<path d="M11,-64L20,-52L11,-55Z" fill="{satek}"/><path d="M-12,-57C-15,-79 15,-79 12,-57L8,-68H-8Z" fill="{satek}"/>'
+    elif d == 4:   # sukně pod kolena, zástěra s náprsenkou, šátek pod bradou
+        telo = (f'<path d="M-9,-2V-18H-3V-2ZM3,-2V-18H9V-2Z" fill="{PLET}"/><path d="M-12,0V-5H-2V0ZM2,0V-5H12V0Z" fill="{INK}"/>' + sukne + zivot(saty)
+                + f'<path d="M-11,-16L-7,-36H7L11,-16ZM-6,-36V-48H6V-36Z" fill="{zast_b}"/>' + _ruce(saty, ruce))
+        hl = (_hlava() + f'<path d="M-12,-54C-15,-79 15,-79 12,-54L0,-49ZM-7,-60C-8,-70 8,-70 7,-60C6,-53 -6,-53 -7,-60Z" fill-rule="evenodd" fill="{satek}"/>'
+              f'<path d="M0,-50L-6,-43M0,-50L6,-43" stroke="{satek}" stroke-width="4"/>')
+    else:          # dnešek: svetr, kalhoty a vlasy
+        svetr = o["vesta"] or (RED, GOLD, "#5d7a4a", "#8a5f8a")[o["i"]]
+        if venecek:
+            svetr = saty
+        telo = (f'<path d="M-22,0C-18,-20 -12,-30 -9,-36H9C12,-30 18,-20 22,0Z" fill="{saty}"/>' if venecek else _nohy(5, saty)) + f'<path d="M-12,-{32 if venecek else 22}L-10,-52H10L12,-{32 if venecek else 22}Z" fill="{svetr}"/>' + _ruce(svetr, ruce)
+        hl = f'<path d="M-13,-48C-16,-79 16,-79 13,-48Z" fill="{DARKWOOD}"/>' + _hlava(f'<path d="M-11,-61C-11,-77 11,-77 11,-61Q2,-70 -11,-61Z" fill="{DARKWOOD}"/>')
+    if venecek or not klobouk and d < 5:   # svobodná: vlasy v drdolu, nevěsta s věnečkem
+        hl = f'<circle cy="-75" r="5" fill="{DARKWOOD}"/>' + _hlava(f'<path d="M-11,-58C-14,-78 14,-78 11,-58L6,-68H-6Z" fill="{DARKWOOD}"/>')
+        if venecek:
+            hl += '<path d="M-11,-68Q0,-76 11,-68" stroke="#4f6f3f" stroke-width="6" fill="none"/>' + f'<path d="M-8,-70v.1M0,-72v.1M8,-70v.1" stroke="{WHITE}" stroke-width="4"/><path d="M10,-67L18,-50M10,-67L13,-48" stroke="{RED}" stroke-width="2.6"/>'
+    return telo + hl
 
 
 def krava(x, y, s=1, barva="#a5673f", zrcadlo=False):
@@ -327,7 +531,7 @@ def napis(x, y, text, velikost=40, barva=INK):
 
 
 def vrata(x, y, s=1, cislo=""):
-    c = f'<rect x="-24" y="-256" width="48" height="56" rx="5" fill="{BLUE}"/>' + napis(0, -214, cislo, 42, WHITE) if cislo else ""
+    c = f'<g data-nedriv="{CISLA_OD}" data-dil="číslo domu"><rect x="-24" y="-256" width="48" height="56" rx="5" fill="{BLUE}"/>' + napis(0, -214, cislo, 42, WHITE) + "</g>" if cislo else ""
     return velky(x, y, s, f'<path d="M-170,0V-236C-90,-300 90,-300 170,-236V0Z" fill="{WHITE}"/><path d="M-104,0V-150C-60,-198 60,-198 104,-150V0Z" fill="{WOOD}"/><path d="M0,0V-186M-70,0V-172M-36,0V-182M36,0V-182M70,0V-172" stroke-width="3"/>'
                  f'<path d="M-102,-138H-8M-102,-50H-8M8,-138H102M8,-50H102" stroke="{IRON}" stroke-width="11"/><circle cx="-16" cy="-96" r="11" fill="none" stroke="{IRON}" stroke-width="6"/><circle cx="16" cy="-96" r="11" fill="none" stroke="{IRON}" stroke-width="6"/>{c}')
 
@@ -554,12 +758,52 @@ def kriz(x, y, s=1):
     return dil(x, y, s, f'<path d="M-6,0V-52H-26V-64H-6V-88H6V-64H26V-52H6V0Z" fill="{DARKWOOD}"/>')
 
 
+NEDRIV = {"tovarna": 1820, "vlak": 1839, "lokomotiva": 1839, "vagon": 1839, "koleje": 1828, "parnik": 1841, "prid": 1841, "tezni_vez": 1850, "psaci_stroj": 1880, "letadlo": 1910}
+
+
+def od_roku(rok, nazev, svg):
+    """Vlastní věc z data/kresby.py, která před rokem `rok` nebyla: scena() ji pak pohlídá jako ostatní díly."""
+    return f'<g data-nedriv="{rok}" data-dil="{nazev}">{svg}</g>'
+
+
+def _nedriv(jmeno, rok):
+    dilu = globals()[jmeno]
+
+    @functools.wraps(dilu)
+    def obal(*a, **k):
+        return od_roku(rok, jmeno, dilu(*a, **k))
+    return obal
+
+
+for _j, _r in NEDRIV.items():
+    globals()[_j] = _nedriv(_j, _r)
+
+
+def nedobove(rok, telo):
+    """Co se ke kresbě nehodí: věci, které ještě nebyly, a postavy z jiné doby. Dům smí být starší než děj, ne mladší.
+    rok = rok děje, nebo (od, do), když jsou na jedné kresbě schválně různé doby."""
+    od, do = rok if isinstance(rok, (tuple, list)) else (rok, rok)
+    out = [f"{j} je až od roku {r}" for r, j in sorted(set(re.findall(r'data-nedriv="(\d+)" data-dil="([^"]+)"', telo))) if int(r) > do]
+    jine = sorted({int(d) for d in re.findall(r'data-doba="(\d)"', telo)} - set(range(doba(od), doba(do) + 1)))
+    if jine:
+        out.append("postava je oblečená podle jiného roku než scéna")
+    if any(int(d) > doba(do) for d in re.findall(r'data-stavba="(\d)"', telo)):
+        out.append("stavení je mladší než děj")
+    if 'data-doba="?"' in telo:
+        out.append("postava nemá rok")
+    return out
+
+
 DILY = {   # přehled: název, výška podlahy v okně 225 × 180
     "slunce": lambda: slunce(112, 80), "mrak": lambda: mrak(115, 90, 1.3), "dest": lambda: mrak(115, 60, 1, "#a3a8a8") + dest(95, 86),
     "strom": lambda: strom(112, 140), "smrk": lambda: smrk(112, 140, 1.2), "klas": lambda: klas(112, 145, .8), "plot": lambda: plot(48, 130),
     "dum": lambda: dum(112, 140, .9), "chalupa": lambda: chalupa(112, 140), "kostel": lambda: kostel(108, 145, .75), "zamek": lambda: zamek(112, 145, .62),
     "mlyn": lambda: mlyn(74, 130, .44), "kolo": lambda: kolo(112, 90), "tovarna": lambda: tovarna(105, 145, .65), "vlak": lambda: vlak(158, 135, .7, 1),
-    "parnik": lambda: parnik(112, 130, .6), "vuz": lambda: vuz(105, 135), "postava": lambda: postava(80, 140) + postava(145, 140, zena=True, saty=GOLD),
+    "parnik": lambda: parnik(112, 130, .6), "vuz": lambda: vuz(105, 135), **{f"postava a staveni, rok={r}": (lambda r=r: staveni(112, 112, .6, r) + postava(70, 146, .9, rok=r) + postava(154, 146, .9, zena=True, rok=r)) for r in (1690, 1760, 1840, 1890, 1930, 2020)},
+    **{f"prace={p}, rok={r}": (lambda p=p, r=r: postava(112, 146, 1.4, rok=r, prace=p)) for p, r in (("vojak", 1690), ("vojak", 1760), ("vojak", 1840), ("vojak", 1890), ("vojak", 1930), ("knez", 1760), ("rychtar", 1760), ("remeslnik", 1760), ("pole", 1890))},
+    "mesto=True, rok=1760": lambda: postava(112, 146, 1.4, rok=1760, mesto=True), "mesto=True, rok=1840": lambda: postava(112, 146, 1.4, rok=1840, mesto=True),
+    "venecek, rok=1840": lambda: postava(112, 146, 1.4, WHITE, zena=True, rok=1840, venecek=True), "smutek, rok=1840": lambda: postava(112, 146, 1.4, zena=True, rok=1840, smutek=True),
+    "dite, rok=1690 a 1930": lambda: "".join(postava(x, 146, .9, rok=r, dite=True, zena=z) for x, r, z in ((40, 1690, False), (88, 1690, True), (138, 1930, False), (186, 1930, True))),
     "krava": lambda: krava(118, 135), "ovce": lambda: ovce(112, 125, 1.4), "kniha": lambda: kniha(112, 145, .8), "kovadlina": lambda: kovadlina(120, 145, .85), "kufr": lambda: kufr(112, 130, 1.4),
     # velké předměty do popředí
     "pytel": lambda: pytel(112, 150, .5),
@@ -626,8 +870,8 @@ def srovnani(slozka=os.path.join("data", "ilustrace")):
             if f'viewBox="0 0 {SIRKA} {VYSKA}"' in t:
                 kresby.append((n, t[t.index("<svg"):]))
     sl, w, h = 3, 380, 172
-    okna = "".join(f'<g transform="translate({i % sl * w},{i // sl * h})">{t.replace("<svg", "<svg width='360' height='144'", 1)}'
-                   f'<text x="4" y="162" font-family="sans-serif" font-size="13">{n}</text></g>' for i, (n, t) in enumerate((n, t.rstrip()) for n, t in kresby))
+    okna = "".join(f'<g transform="translate({i % sl * w},{i // sl * h})">{t}'
+                   f'<text x="4" y="162" font-family="sans-serif" font-size="13">{n}</text></g>' for i, (n, t) in enumerate((n, t.rstrip().replace('<svg', '<svg width="360" height="144"', 1)) for n, t in kresby))
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 {sl * w} {-(-len(kresby) // sl) * h + 10}"><rect x="-10" y="-10" width="100%" height="100%" fill="#fff"/>{okna}</svg>'
 
 

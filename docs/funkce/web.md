@@ -74,14 +74,16 @@ k několika domům a najdete ho na stránce každého z nich.
 
 ## Přepínač webů
 
-Má-li rodina víc webů, třeba o dvou domech, přechází se mezi nimi klepnutím na název webu nahoře.
-Každý web může mít svou ikonu: domek, nebo cedulku s číslem domu. Je i na kartě prohlížeče, takže se weby nepletou.
+Má-li rodina víc webů, třeba o dvou domech nebo i rodokmeny, přechází se mezi nimi klepnutím na název webu nahoře.
 
-<img src="../fork_weby.jpg" alt="Rozbalený název webu se dvěma weby jedné rodiny, jeden s cedulkou a druhý s domkem" width="620">
+<img src="../fork_weby.jpg" alt="Rozbalený název webu: společný web rodiny, dva rodokmeny a dva domy" width="620">
+
+Rodokmeny ze skillu [rodokmen](https://github.com/mosladil/rodokmen-skill) mají fotku toho, od koho začínají, domy jsou pod nimi zvlášť. Má-li rodina
+[společný web](https://github.com/mosladil/rodokmen-skill/blob/main/docs/funkce/sdileni.md#společný-web-rodiny), je seznam jen v něm a ostatní weby ho přebírají i s fotkami.
 
 - **Na webu:** název webu v hlavičce.
-- **Řekněte asistentovi:** „Propoj tenhle web s webem našeho druhého domu.“ „Dej do ikony číslo domu.“
-- **Potřebuje:** stejný seznam `weby` ve `web.json` všech projektů. Web, který ještě neběží, zůstane bez adresy a zatím se neukáže. Číslo do ikony: `znak`, funguje i u jediného webu.
+- **Řekněte asistentovi:** „Propoj tenhle web s webem našeho druhého domu.“
+- **Potřebuje:** složku společného webu (`rodina` ve `web.json`), nebo bez něj stejný seznam `weby` ve všech projektech. Web, který ještě neběží, zůstane bez adresy a zatím se neukáže.
 
 ## Barva hlavičky
 
@@ -115,6 +117,16 @@ Nasazení na Cloudflare Workers pod vlastní adresou a za heslem.
 
 - **Řekněte asistentovi:** „Nasaď web na Cloudflare na moji doménu.“
 - **Potřebuje:** účet Cloudflare a doménu v něm. Podklady jsou v `skills/dejiny-domu/nasazeni_cloudflare/`.
+
+## Přihlášení účtem Google
+
+Místo společného hesla se každý přihlásí svým účtem Google a dovnitř pustíte jen lidi, které vyjmenujete. Komu přístup odeberete, ten se
+příště nedostane, a ostatní si nemusí pamatovat nové heslo. Stejně funguje i na webech rodokmenu.
+
+- **Na webu:** přihlašovací stránka Cloudflare před celým webem.
+- **Řekněte asistentovi:** „Chci přihlášení účtem Google.“
+- **Potřebuje:** web na vlastní doméně v Cloudflare. Účty a seznam e-mailů nastavujete sami a zůstanou jen u Cloudflare. Nejdřív jde nechat heslo
+  i Google zároveň, a když vše funguje, heslo zrušit.
 
 ## Neveřejný web se žijícími
 

@@ -16,6 +16,7 @@ if not os.path.exists(os.path.join(ROOT, "data", "STAV.md")):   # spuštěno ze 
 DATA = os.path.join(ROOT, "data")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from platnost import bez_brany, chyba_adresy_menu, chyba_odkazu, chyba_odpovedi, chyby_odkazu_v_textu, chyby_vyhrad, chyba_polohy, chyba_vyrezu, chyby_adres_domu, chyby_cisel_domu, cislo_domu, nemozna_data, obracene_rozpeti, obraceny_interval, otevreny_web, pristup_nerozhodnuty, proc_neprolinat, skupiny_map  # noqa: E402
+import pristup  # noqa: E402
 from platnost import nacti_domy, nacti_json, odhad_roku  # noqa: E402
 STAVY = ("doc", "lit", "prob", "fam", "unk")
 DRUHY = set("NOZISGKMCLJ")
@@ -247,12 +248,17 @@ def main():
             err.append(f"místo {name}: {c}")
 
     cfg = jload("web.json", {})
-    if c := chyba_odpovedi(cfg.get("prihlaseni")):
+    if c := chyba_odpovedi(cfg.get("prihlaseni")) or pristup.chyba_google(cfg.get("prihlaseni")):
         err.append(f"web.json: {c}")
     elif (login := cfg.get("prihlaseni") or {}).get("otevreny") and login.get("hosting"):
         err.append("web.json: prihlaseni má otevreny i hosting – web je buď otevřený, nebo za heslem hostingu")
     elif pristup_nerozhodnuty(login):
         warn.append("web.json: není nastavená odpověď na přihlašovací otázku – nasazení webu skončí chybou")
+    brana = os.path.join(ROOT, "nasazeni", "brana.sablona.js")
+    if (cfg.get("prihlaseni") or {}).get("google") and os.path.exists(brana):
+        with open(brana, encoding="utf-8") as f:
+            if "{{PRISTUP}}" not in f.read():
+                err.append("nasazeni/brana.sablona.js neumí přihlášení účtem Google – zkopíruj ze skillu novou (nasazeni_cloudflare/) i s nasadit.sh")
     if cfg.get("hlavni_dum") and str(cfg["hlavni_dum"]) not in D:
         err.append(f"web.json: hlavni_dum '{cfg['hlavni_dum']}' není v domy.py")
     menu = cfg.get("menu") or {}

@@ -100,6 +100,8 @@ chybějící věc dokresli stejně; soubor v `data/ilustrace/`. Před zveřejně
 - Ukazuje okamžik, kterým se příběh liší od ostatních, ne místo děje: má jít poznat i bez názvu.
 - Střídej rozvržení (`KOMPOZICE`): sousední příběhy mají různé. Výhled z okna a domek na kopci jsou nouzovka.
 - Pozadí jen z palety `NEBE`, výrazná je jedna věc. Hotové porovnej (`kresba.py srovnani`).
+- Lidé, stavení a věci odpovídají roku děje: `rok=` u scény, postav i stavení (hlavička nástroje). Skutečný dům kresli
+  podle plánu nebo fotky, když je máš.
 - Žádná podoba skutečného člověka. `kresba_popis` řekne, co na ní je, a končí „Volná kresba.“ **Proč:** vedle
   archivních snímků si ji čtenář nesmí splést s dokladem.
 
